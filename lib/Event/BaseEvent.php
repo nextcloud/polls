@@ -53,10 +53,11 @@ abstract class BaseEvent extends Event {
 	}
 
 	/**
-	 * True for anonymous polls, including locked anonymous polls (anonymous < 0)
+	 * True for locked anonymous polls (anonymous < 0), which stay anonymous
+	 * even for the poll owner
 	 */
-	public function isPollAnonymous(): bool {
-		return $this->poll->getAnonymous() !== 0;
+	public function isPollRealAnonymous(): bool {
+		return $this->poll->getAnonymous() < 0;
 	}
 
 	public function getActor(): string {

@@ -25,13 +25,15 @@ class VoteListener extends BaseListener {
 	}
 
 	/**
-	 * Do not publish vote activities for anonymous polls.
+	 * Do not publish vote activities for locked anonymous polls.
 	 * The activity names the voter and is delivered to the poll owner, who could
 	 * then match it against the changing results and de-anonymize the vote.
+	 * Regular anonymous polls are only anonymous towards participants; the owner
+	 * may see who voted there, so their activities are kept.
 	 * See https://github.com/nextcloud/polls/issues/5192
 	 */
 	protected function addActivity() : void {
-		if ($this->event instanceof VoteEvent && $this->event->isPollAnonymous()) {
+		if ($this->event instanceof VoteEvent && $this->event->isPollRealAnonymous()) {
 			return;
 		}
 		parent::addActivity();
