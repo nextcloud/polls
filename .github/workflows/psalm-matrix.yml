@@ -30,7 +30,7 @@ jobs:
 
       - name: Get version matrix
         id: versions
-        uses: icewind1991/nextcloud-version-matrix@cd0211ffcef1065e2020cd579e4843b8746e7a58 # v1.3.3
+        uses: icewind1991/nextcloud-version-matrix@496b897175b6b6d0d1205764676cfa0a4fadf2bb # v1.3.5
 
   static-analysis:
     runs-on: ubuntu-latest
