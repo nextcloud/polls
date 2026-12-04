@@ -423,7 +423,7 @@ OC.L10N.register(
     "Poll information" : "Umfrageinformation",
     "Archived" : "Archiviert",
     "Unpublished" : "Unveröffentlicht",
-    "A private poll from {name}" : "Eine private Umfrage von  {name}",
+    "A private poll from {name}" : "Eine private Umfrage von {name}",
     "An openly accessible poll from {name}" : "Eine öffentlich zugängliche Umfrage von {name}",
     "Closing {relativeExpirationTime}" : "Schließt {relativeExpirationTime}",
     "Proposal period ended {timeRelative}" : "Die Vorschlagsfrist endete {timeRelative}.",
