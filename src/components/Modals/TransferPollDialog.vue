@@ -29,11 +29,11 @@ async function dialogOK() {
 			pollId: poll.id,
 			userId: newUser.value ? newUser.value.id : '',
 		})
-		showSuccess(t('polls', 'Transfered poll to {user}.', {
+		showSuccess(t('polls', 'Transferred poll to {user}.', {
 			user: newUser.value ? newUser.value.displayName : '',
 		}))
 	} catch {
-		showError(t('polls', 'Error transfering poll.'))
+		showError(t('polls', 'Error transferring poll.'))
 	} finally {
 		try {
 			// reload the poll to refresh the configuration
@@ -51,13 +51,13 @@ const dialogText = computed(() => {
 		if (!newUser.value) {
 			return t(
 				'polls',
-				'Transfering a poll to another user may result in loss of access to this poll.',
+				'Transferring a poll to another user may result in loss of access to this poll.',
 			)
 		}
 
 		return t(
 			'polls',
-			'Transfering a poll to {user} may result in loss of access to this poll.',
+			'Transferring a poll to {user} may result in loss of access to this poll.',
 			{
 				user: newUser.value.displayName,
 			},
