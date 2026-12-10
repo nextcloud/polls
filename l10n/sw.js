@@ -325,6 +325,7 @@ OC.L10N.register(
     "Week" : "Wiki",
     "Month" : "Mwezi",
     "Year" : "Mwaka",
+    "Date poll" : "Kura ya maoni ya tarehe",
     "Title must not be empty!" : "Title must not be empty!",
     "Invalid Group ID" : "Invalid Group ID",
     "Created" : "Imetengenezwa",
