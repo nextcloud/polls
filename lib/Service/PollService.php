@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Service;
 
+use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\UserMapper;
@@ -163,6 +164,10 @@ class PollService {
 		$poll = $this->pollMapper->update($poll);
 
 		$this->eventDispatcher->dispatchTyped(new PollOwnerChangeEvent($poll, $oldOwner, $poll->getOwner()));
+		$this->eventDispatcher->dispatchTyped(Operation::PollOwnerChanged->event(
+			'Ownership of poll %s was transferred from %s to %s',
+			['pollId' => $poll->getId(), 'previousOwner' => $oldOwner, 'newOwner' => $poll->getOwner()],
+		));
 
 		return $poll;
 	}
@@ -360,6 +365,10 @@ class PollService {
 		$this->eventDispatcher->dispatchTyped(new PollDeletedEvent($this->poll));
 
 		$this->pollMapper->delete($this->poll);
+		$this->eventDispatcher->dispatchTyped(Operation::PollDeleted->event(
+			'Poll %s of user %s was deleted',
+			['pollId' => $this->poll->getId(), 'owner' => $this->poll->getOwner()],
+		));
 		return $this->poll;
 	}
 
