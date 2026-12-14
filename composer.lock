@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "478853764949fb9c5365fdfc645ccd3d",
+    "content-hash": "f904f7702c9cf4f6e672e5a1222490dc",
     "packages": [
         {
             "name": "dflydev/dot-access-data",
@@ -1229,29 +1229,31 @@
         },
         {
             "name": "league/factory-muffin-faker",
-            "version": "v2.3.0",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/factory-muffin-faker.git",
-                "reference": "258068c840e8fdc45d1cb1636a0890e92f2e864a"
+                "reference": "8fc9fe581a4b2c9db5c6317f379ff5716e83b6ae"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/factory-muffin-faker/zipball/258068c840e8fdc45d1cb1636a0890e92f2e864a",
-                "reference": "258068c840e8fdc45d1cb1636a0890e92f2e864a",
+                "url": "https://api.github.com/repos/thephpleague/factory-muffin-faker/zipball/8fc9fe581a4b2c9db5c6317f379ff5716e83b6ae",
+                "reference": "8fc9fe581a4b2c9db5c6317f379ff5716e83b6ae",
                 "shasum": ""
             },
             "require": {
-                "fakerphp/faker": "^1.9.1",
-                "php": ">=5.4.0"
+                "fakerphp/faker": "^1.24.1",
+                "php": "^7.4 || ^8.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^4.8.36 || ^5.7.27 || ^6.5.14 || ^7.5.20"
+                "bamarni/composer-bin-plugin": "^1.8.2",
+                "phpunit/phpunit": "^9.6.34"
             },
             "type": "library",
             "extra": {
-                "branch-alias": {
-                    "dev-master": "2.3-dev"
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": false
                 }
             },
             "autoload": {
@@ -1266,7 +1268,7 @@
             "authors": [
                 {
                     "name": "Graham Campbell",
-                    "email": "graham@alt-three.com"
+                    "email": "hello@gjcampbell.co.uk"
                 }
             ],
             "description": "The goal of this package is to wrap faker to make it super easy to use with factory muffin.",
@@ -1278,7 +1280,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/factory-muffin-faker/issues",
-                "source": "https://github.com/thephpleague/factory-muffin-faker/tree/v2.3.0"
+                "source": "https://github.com/thephpleague/factory-muffin-faker/tree/v3.0.0"
             },
             "funding": [
                 {
@@ -1290,7 +1292,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2020-12-13T15:53:28+00:00"
+            "time": "2026-12-05T23:32:28+00:00"
         },
         {
             "name": "nextcloud/ocp",
