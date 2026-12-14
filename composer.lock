@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "542404dba78a730a1f4b7bf9c0b9d343",
+    "content-hash": "89c296737533a0b4f9d6f489e2433cc6",
     "packages": [
         {
             "name": "dflydev/dot-access-data",
@@ -1151,29 +1151,28 @@
         },
         {
             "name": "league/factory-muffin",
-            "version": "v3.3.0",
+            "version": "v4.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/factory-muffin.git",
-                "reference": "62c8c31d47667523da14e83df36cc897d34173cd"
+                "reference": "7484dee1ae508622be817ab5356021b74b2fc71d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/factory-muffin/zipball/62c8c31d47667523da14e83df36cc897d34173cd",
-                "reference": "62c8c31d47667523da14e83df36cc897d34173cd",
+                "url": "https://api.github.com/repos/thephpleague/factory-muffin/zipball/7484dee1ae508622be817ab5356021b74b2fc71d",
+                "reference": "7484dee1ae508622be817ab5356021b74b2fc71d",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.4.0"
-            },
-            "replace": {
-                "zizaco/factory-muff": "self.version"
+                "php": "^7.4 || ^8.0"
             },
             "require-dev": {
-                "doctrine/orm": "^2.5",
-                "illuminate/database": "5.0.* || 5.1.* || 5.5.* || ^6.0",
-                "league/factory-muffin-faker": "^2.3",
-                "phpunit/phpunit": "^4.8.36 || ^5.7.27 || ^6.5.14 || ^7.5.20"
+                "bamarni/composer-bin-plugin": "^1.8.2",
+                "doctrine/orm": "^2.20 || ^3.0",
+                "illuminate/database": "^8.83 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0",
+                "league/factory-muffin-faker": "^3.0",
+                "phpunit/phpunit": "^9.6.34",
+                "symfony/cache": "^5.4 || ^6.0 || ^7.0 || ^8.0"
             },
             "suggest": {
                 "doctrine/orm": "Factory Muffin supports doctrine through the repository store.",
@@ -1182,8 +1181,9 @@
             },
             "type": "library",
             "extra": {
-                "branch-alias": {
-                    "dev-master": "3.3-dev"
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": false
                 }
             },
             "autoload": {
@@ -1198,7 +1198,7 @@
             "authors": [
                 {
                     "name": "Graham Campbell",
-                    "email": "graham@alt-three.com"
+                    "email": "hello@gjcampbell.co.uk"
                 },
                 {
                     "name": "Scott Robertson",
@@ -1213,7 +1213,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/factory-muffin/issues",
-                "source": "https://github.com/thephpleague/factory-muffin/tree/v3.3.0"
+                "source": "https://github.com/thephpleague/factory-muffin/tree/v4.0.0"
             },
             "funding": [
                 {
@@ -1225,7 +1225,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2020-12-13T18:38:47+00:00"
+            "time": "2026-12-05T23:37:58+00:00"
         },
         {
             "name": "league/factory-muffin-faker",
