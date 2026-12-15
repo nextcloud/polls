@@ -55,7 +55,7 @@ const sections = {
 		name: t('polls', 'Public poll registration dialog options'),
 		description: t(
 			'polls',
-			'These options regard the appearence of the registration dialog of public polls.',
+			'These options regard the appearance of the registration dialog of public polls.',
 		),
 	},
 	emailSettings: {
