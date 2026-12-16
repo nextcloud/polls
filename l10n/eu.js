@@ -333,6 +333,7 @@ OC.L10N.register(
     "_%n \"Maybe\" vote_::_%n \"Maybe\" votes_" : ["\"Agian\" boto %n","%n \"Agian\" boto"],
     "Extended title" : "Izenburu luzatua",
     "Description" : "Deskripzioa",
+    "No access" : "Sarbiderik ez",
     "Archived {relativeTime}" : "{relativeTime} artxibatuta",
     "never" : "inoiz ez",
     "Error archiving/restoring poll." : "Errorea galdeketa artxibatzen/berreskuratzen.",
