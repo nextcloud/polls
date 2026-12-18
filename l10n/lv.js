@@ -48,6 +48,7 @@ OC.L10N.register(
     "All day" : "Visas dienas",
     "Preview" : "Priekšskatīt",
     "Submit" : "Iesniegt",
+    "Archived" : "Arhivēta",
     "Poll owner:" : "Aptaujas īpašnieks",
     "Description" : "Apraksts",
     "Expired {dateTime}" : "Derīgums beidzās {dateTime}",

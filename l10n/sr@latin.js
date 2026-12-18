@@ -21,6 +21,7 @@ OC.L10N.register(
     "OK" : "U redu",
     "Preview" : "Pregled",
     "Submit" : "Pošalji",
+    "Archived" : "Arhiviran",
     "Description" : "Opis",
     "Expired {dateTime}" : "Istekao {dateTime}",
     "never" : "never",

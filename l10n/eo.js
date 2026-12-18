@@ -36,6 +36,7 @@ OC.L10N.register(
     "All day" : "Tuttage",
     "Preview" : "Antaŭvidi",
     "Submit" : "Sendi",
+    "Archived" : "Arĥivita",
     "Description" : "Priskribo",
     "Expired {dateTime}" : "Senvalidiĝis {dateTime}",
     "never" : "neniam",

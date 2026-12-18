@@ -22,6 +22,7 @@ OC.L10N.register(
     "OK" : "OK",
     "Preview" : "Førehandsvisning",
     "Submit" : "Send inn",
+    "Archived" : "Arkivert",
     "Description" : "Skildring",
     "Expired {dateTime}" : "Gjekk ut {dateTime}",
     "never" : "aldri",
