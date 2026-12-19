@@ -183,6 +183,7 @@ OC.L10N.register(
     "As an admin you may edit this poll" : "Možete urediti ovu anketu kao administrator",
     "Shift all date options" : "Mogućnosti pomicanja svih datuma",
     "No vote options" : "Nema mogućnosti glasanja",
+    "Add a date" : "Dodaj datum",
     "Receive notification email on activity to {emailAddress}" : "Primaj obavijesti o aktivnostima e-poštom na {emailAddress}",
     "Receive notification email on activity" : "Primaj obavijesti o aktivnostima e-poštom",
     "Change name" : "Promijeni ime",

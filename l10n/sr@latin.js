@@ -31,6 +31,7 @@ OC.L10N.register(
     "Privacy policy" : "Politika privatnosti",
     "Show QR code" : "Prikaži QR kôd",
     "No activity yet" : "Još nema aktivnosti",
+    "Add a date" : "Dodaj datum",
     "Navigation" : "Navigacija",
     "Show all" : "Prikaži sve",
     "Details" : "Detalji",

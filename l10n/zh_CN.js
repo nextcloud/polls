@@ -327,6 +327,7 @@ OC.L10N.register(
     "As an admin you may edit this poll" : "作为管理员，您可以编辑此投票",
     "Shift all date options" : "更改所有日期选项",
     "No vote options" : "无投票选项",
+    "Add a date" : "添加日期",
     "Receive notification email on activity to {emailAddress}" : "接收 {emailAddress} 活动的通知邮件",
     "Receive notification email on activity" : "有活动时接收邮件提醒",
     "Change name" : "更改名称",

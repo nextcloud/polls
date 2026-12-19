@@ -36,6 +36,7 @@ OC.L10N.register(
     "Shares" : "Delingar",
     "No activity yet" : "Ingen aktivitetar enno",
     "Configuration" : "Innstillingar",
+    "Add a date" : "Legg til dato",
     "Other settings" : "Andre innstillingar",
     "Navigation" : "Navigasjon",
     "Show all" : "Vis alle",

@@ -270,6 +270,7 @@ OC.L10N.register(
     "No comments" : "No comments",
     "Be the first." : "Be the first.",
     "Configuration" : "Usanidi",
+    "Add a date" : "Ongeza tarehe",
     "Receive notification email on activity to {emailAddress}" : "Receive notification email on activity to {emailAddress}",
     "Receive notification email on activity" : "Receive notification email on activity",
     "Change name" : "Change name",

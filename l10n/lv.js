@@ -70,6 +70,7 @@ OC.L10N.register(
     "Shares" : "Koplietots",
     "No activity yet" : "Vēl nav darbības",
     "Configuration" : "Konfigurācija",
+    "Add a date" : "Pievienot datumu",
     "Receive notification email on activity" : "Saņemiet paziņojuma e-pastu par darbību",
     "Public link" : "Publiskā saite",
     "Other settings" : "Citi iestatījumi",
