@@ -73,6 +73,7 @@ OC.L10N.register(
     "Add a date" : "Pievienot datumu",
     "Receive notification email on activity" : "Saņemiet paziņojuma e-pastu par darbību",
     "Public link" : "Publiskā saite",
+    "Switch to list view" : "Pārslēgties uz saraksta skatu",
     "Other settings" : "Citi iestatījumi",
     "No description provided" : "Apraksts nav sniegts",
     "Navigation" : "Navigācija",

@@ -57,6 +57,7 @@ OC.L10N.register(
     "Receive notification email on activity" : "Ricevi sciigojn retpoŝte okaze de aktivaĵo",
     "Change name" : "Ŝanĝi nomon",
     "Public link" : "Publika ligilo",
+    "Switch to list view" : "Ŝalti al lista vido",
     "participated" : "partoprenis",
     "Details" : "Detaloj",
     "Sharing" : "Kunhavigo",

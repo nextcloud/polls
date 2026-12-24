@@ -37,6 +37,7 @@ OC.L10N.register(
     "No activity yet" : "Ingen aktivitetar enno",
     "Configuration" : "Innstillingar",
     "Add a date" : "Legg til dato",
+    "Switch to list view" : "Byt til listevising",
     "Other settings" : "Andre innstillingar",
     "Navigation" : "Navigasjon",
     "Show all" : "Vis alle",
