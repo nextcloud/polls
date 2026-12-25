@@ -65,6 +65,19 @@ Manage your polls and create new ones | Many configuration options | Share your 
 :-:|:-:|:-:|:-:
 ![Manage Polls](screenshots/overview.png) | ![Vote](screenshots/edit-poll.png) | ![Edit poll](screenshots/share.png) | ![Share poll](screenshots/vote.png)
 
+## Audit log
+When the `admin_audit` app is enabled, Polls writes these entries to the audit log:
+
+| Operation | Logged when |
+|-----------|-------------|
+| `polls.poll.deleted` | A poll is deleted permanently |
+| `polls.poll.owner_changed` | The ownership of a poll is transferred or taken over |
+| `polls.share.created` | A poll is shared (including public links) |
+| `polls.share.deleted` | A poll share is deleted |
+| `polls.share.role_changed` | A share is promoted to poll admin or demoted to user |
+| `polls.votes.deleted` | The votes of a participant are deleted by another user |
+| `polls.app_settings.updated` | An administrator changes the app settings |
+
 ## Contribution Guidelines
 Please read the [Code of Conduct](https://nextcloud.com/community/code-of-conduct/). This document offers some guidance to ensure Nextcloud participants can cooperate effectively in a positive and inspiring atmosphere, and to explain how together we can strengthen and support each other.
 

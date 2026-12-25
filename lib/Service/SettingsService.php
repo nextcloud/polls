@@ -8,13 +8,16 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Service;
 
+use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Model\Settings\AppSettings;
+use OCP\EventDispatcher\IEventDispatcher;
 
 class SettingsService {
 
 	/** @psalm-suppress PossiblyUnusedMethod */
 	public function __construct(
 		private AppSettings $appSettings,
+		private IEventDispatcher $eventDispatcher,
 	) {
 	}
 
@@ -29,6 +32,7 @@ class SettingsService {
 	 * Write app settings
 	 */
 	public function writeAppSettings(array $settingsArray): void {
+		$previousSettings = $this->appSettings->jsonSerialize();
 		$this->appSettings->setBooleanSetting(AppSettings::SETTING_SHOW_MAIL_ADDRESSES, $settingsArray[AppSettings::SETTING_SHOW_MAIL_ADDRESSES]);
 		$this->appSettings->setBooleanSetting(AppSettings::SETTING_ALLOW_PUBLIC_SHARES, $settingsArray[AppSettings::SETTING_ALLOW_PUBLIC_SHARES]);
 		$this->appSettings->setBooleanSetting(AppSettings::SETTING_ALLOW_COMBO, $settingsArray[AppSettings::SETTING_ALLOW_COMBO]);
@@ -59,5 +63,17 @@ class SettingsService {
 		$this->appSettings->setStringSetting(AppSettings::SETTING_PRIVACY_URL, $settingsArray[AppSettings::SETTING_PRIVACY_URL]);
 		$this->appSettings->setStringSetting(AppSettings::SETTING_IMPRINT_URL, $settingsArray[AppSettings::SETTING_IMPRINT_URL]);
 		$this->appSettings->setStringSetting(AppSettings::SETTING_DISCLAIMER, $settingsArray[AppSettings::SETTING_DISCLAIMER]);
+
+		$changedKeys = array_keys(array_filter(
+			array_intersect_key($this->appSettings->jsonSerialize(), $settingsArray),
+			static fn (mixed $value, string $key): bool => json_encode($value) !== json_encode($previousSettings[$key] ?? null),
+			ARRAY_FILTER_USE_BOTH,
+		));
+		if ($changedKeys !== []) {
+			$this->eventDispatcher->dispatchTyped(Operation::AppSettingsUpdated->event(
+				'Polls app settings were changed: %s',
+				['changedKeys' => implode(', ', $changedKeys)],
+			));
+		}
 	}
 }

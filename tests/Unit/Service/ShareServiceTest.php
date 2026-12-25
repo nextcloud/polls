@@ -15,6 +15,7 @@ use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Exceptions\InvalidShareTypeException;
 use OCA\Polls\Model\Settings\SystemSettings;
 use OCA\Polls\Service\ShareService;
+use OCA\Polls\Tests\Unit\AuditLog\RecordsAuditEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
 use OCP\ISession;
@@ -23,6 +24,8 @@ use OCP\IUserSession;
 use OCP\Server;
 
 class ShareServiceTest extends UnitTestCase {
+	use RecordsAuditEvents;
+
 	private ShareService $shareService;
 	private ShareMapper $shareMapper;
 	private PollMapper $pollMapper;
@@ -116,6 +119,20 @@ class ShareServiceTest extends UnitTestCase {
 		$this->assertNotSame($first->getId(), $second->getId());
 	}
 
+	public function testAddPublicShareLogsAuditEvent(): void {
+		$share = null;
+		$events = $this->recordAuditEvents(function () use (&$share): void {
+			$share = $this->shareService->add($this->poll->getId(), Share::TYPE_PUBLIC);
+		});
+
+		$this->assertAuditEvent($events, 'polls.share.created', 'Share %s of type %s for %s was created in poll %s', [
+			'shareId' => $share->getId(),
+			'shareType' => Share::TYPE_PUBLIC,
+			'userId' => $share->getUserId(),
+			'pollId' => $this->poll->getId(),
+		]);
+	}
+
 	// --- get ---
 
 	public function testGetShareByToken(): void {
@@ -139,6 +156,17 @@ class ShareServiceTest extends UnitTestCase {
 	public function testDeleteByTokenSetsDeletedTimestamp(): void {
 		$deleted = $this->shareService->deleteByToken($this->userShare->getToken());
 		$this->assertGreaterThan(0, $deleted->getDeleted());
+	}
+
+	public function testDeleteByTokenLogsAuditEvent(): void {
+		$events = $this->recordAuditEvents(fn () => $this->shareService->deleteByToken($this->userShare->getToken()));
+
+		$this->assertAuditEvent($events, 'polls.share.deleted', 'Share %s of type %s for %s in poll %s was deleted', [
+			'shareId' => $this->userShare->getId(),
+			'shareType' => Share::TYPE_USER,
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+		]);
 	}
 
 	public function testRestoreByTokenClearsDeletedTimestamp(): void {
@@ -165,6 +193,17 @@ class ShareServiceTest extends UnitTestCase {
 	public function testSetTypeChangesUserShareToAdmin(): void {
 		$updated = $this->shareService->setType($this->userShare->getToken(), Share::TYPE_ADMIN);
 		$this->assertSame(Share::TYPE_ADMIN, $updated->getType());
+	}
+
+	public function testSetTypeLogsAuditEvent(): void {
+		$events = $this->recordAuditEvents(fn () => $this->shareService->setType($this->userShare->getToken(), Share::TYPE_ADMIN));
+
+		$this->assertAuditEvent($events, 'polls.share.role_changed', 'Share %s of user %s in poll %s was changed to type %s', [
+			'shareId' => $this->userShare->getId(),
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+			'type' => Share::TYPE_ADMIN,
+		]);
 	}
 
 	public function testSetTypeChangesAdminShareToUser(): void {
