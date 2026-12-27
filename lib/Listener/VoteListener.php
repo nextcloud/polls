@@ -25,6 +25,10 @@ class VoteListener extends BaseListener {
 			// participants may delete their own votes
 			return;
 		}
+		if ($this->event->isPollRealAnonymous()) {
+			// neither name participants nor reveal the time of their actions
+			return;
+		}
 		$this->auditManager->log(
 			Operation::VotesDeleted,
 			$this->event->isOrphanedOnly()

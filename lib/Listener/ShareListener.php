@@ -49,6 +49,10 @@ class ShareListener extends BaseListener {
 			);
 		} elseif ($this->event instanceof ShareAutoCreateEvent || $this->event instanceof ShareRegistrationEvent) {
 			// Users and guests get a personal share, when they enter a poll via a public share
+			if ($this->event->isPollRealAnonymous()) {
+				// neither name participants nor reveal the time of their actions
+				return;
+			}
 			$this->auditManager->log(
 				Operation::ShareCreated,
 				'Share %s of type %s for %s was created in poll %s via public share %s by %s',

@@ -12,9 +12,12 @@ use OCA\Polls\AuditLog\AuditManager;
 use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Event\AppSettingsUpdatedEvent;
 use OCA\Polls\Event\PollOwnerChangeEvent;
+use OCA\Polls\Event\ShareAutoCreateEvent;
+use OCA\Polls\Event\ShareRegistrationEvent;
 use OCA\Polls\Event\VotesDeletedEvent;
 use OCA\Polls\Listener\BaseListener;
 use OCA\Polls\Listener\PollListener;
+use OCA\Polls\Listener\ShareListener;
 use OCA\Polls\Listener\VoteListener;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Service\ActivityService;
@@ -75,7 +78,23 @@ class AuditTest extends TestCase {
 		$this->createListener(VoteListener::class)->handle($this->votesDeletedEvent('bob'));
 	}
 
-	private function votesDeletedEvent(string $actorId): VotesDeletedEvent {
+	public function testVotesDeletedFromLockedAnonymousPollAreNotLogged(): void {
+		$event = $this->votesDeletedEvent('admin');
+		$event->method('isPollRealAnonymous')->willReturn(true);
+		$this->auditManager->expects($this->never())->method('log');
+		$this->createListener(VoteListener::class)->handle($event);
+	}
+
+	public function testRegistrationToLockedAnonymousPollIsNotLogged(): void {
+		$this->auditManager->expects($this->never())->method('log');
+		foreach ([ShareAutoCreateEvent::class, ShareRegistrationEvent::class] as $class) {
+			$event = $this->createMock($class);
+			$event->method('isPollRealAnonymous')->willReturn(true);
+			$this->createListener(ShareListener::class)->handle($event);
+		}
+	}
+
+	private function votesDeletedEvent(string $actorId): VotesDeletedEvent&MockObject {
 		$event = $this->createMock(VotesDeletedEvent::class);
 		$event->method('getActor')->willReturn($actorId);
 		$event->method('getParticipantId')->willReturn('bob');

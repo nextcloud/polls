@@ -83,6 +83,14 @@ When the `admin_audit` app is enabled, Polls writes these entries to the audit l
 
 Every entry names the actor: the user id of an account, `[share]` with the id of a public participant, `[console]` for `occ` commands, `[cron]` for background jobs or `[unknown]`. Entries are written with the log level `info`, so logging has to be enabled for `admin_audit` (see `log.condition` in the Nextcloud documentation).
 
+### Locked anonymous polls
+In locked anonymous polls, anonymity deliberately takes precedence over the audit log. Actions of participants are not logged, because even an entry without a name would reveal the time of the action and could be used to identify the voter. These entries are missing for such polls:
+- Access via a public link: neither the registration of guests nor the personal share created for users of this Nextcloud
+- The deletion of the votes of a participant by another user
+
+So the audit log does not show who entered a locked anonymous poll via a public link, or when. Actions of the poll owner and poll admins, like creating or locking shares, are still logged. Entries written before the poll was locked remain in the audit log.
+
+### Background jobs
 Polls deleted by background jobs are logged with the reason: the retention time of archived polls expired or the account of the owner was deleted. Other changes made by background jobs, like the cleanup of shares after the deletion of a user or group, are not logged.
 
 ## Contribution Guidelines
