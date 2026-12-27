@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
  - Deleting votes was published as voting in the activities
  - Adding an already existing share was published as a new share
  - The previous owner was not notified, if a poll was transferred by occ
+ - Mail notifications announced archived polls as deleted
  - No invitation mail was sent after successful registration with email address
  - Require edit permission for shifting date options
 
