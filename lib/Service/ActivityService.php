@@ -243,7 +243,7 @@ class ActivityService {
 				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} has voted'),
 			],
 			VoteEvent::DELETED_ORPHANED => [
-				self::FIRST_PERSON_FULL => $this->l10n->t('One or more orphaned votes heve been deleted from {pollTitle}'),
+				self::FIRST_PERSON_FULL => $this->l10n->t('One or more orphaned votes have been deleted from {pollTitle}'),
 				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} has deleted your orphaned polls from poll {pollTitle}'),
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('Orphaned votes deleted'),
 				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} deleted orphaned votes'),
