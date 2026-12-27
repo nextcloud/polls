@@ -3,6 +3,7 @@ OC.L10N.register(
     {
     "Group" : "Grupa",
     "Team" : "Tim",
+    "Contact" : "Kontakt",
     "User" : "User",
     "Delete" : "Obriši",
     "Unknown error" : "Nepoznata greška",
