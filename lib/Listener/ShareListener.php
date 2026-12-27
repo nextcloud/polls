@@ -45,7 +45,7 @@ class ShareListener extends BaseListener {
 			$this->auditManager->log(
 				Operation::ShareCreated,
 				'Share %s of type %s for %s was created in poll %s by %s',
-				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
+				['shareId' => $share->getId(), 'shareType' => $share->getStoredType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
 			);
 		} elseif ($this->event instanceof ShareAutoCreateEvent || $this->event instanceof ShareRegistrationEvent) {
 			// Users and guests get a personal share, when they enter a poll via a public share
@@ -56,7 +56,7 @@ class ShareListener extends BaseListener {
 			$this->auditManager->log(
 				Operation::ShareCreated,
 				'Share %s of type %s for %s was created in poll %s via public share %s by %s',
-				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'publicShareId' => $this->event->getPublicShareId(), 'actor' => $this->auditManager->getActor($share->getUserId())],
+				['shareId' => $share->getId(), 'shareType' => $share->getStoredType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'publicShareId' => $this->event->getPublicShareId(), 'actor' => $this->auditManager->getActor($share->getUserId())],
 			);
 		} elseif ($this->event instanceof ShareDeletedEvent) {
 			// the event is used for restored shares as well
@@ -65,7 +65,7 @@ class ShareListener extends BaseListener {
 				$share->getDeleted()
 					? 'Share %s of type %s for %s in poll %s was deleted by %s'
 					: 'Share %s of type %s for %s in poll %s was restored by %s',
-				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
+				['shareId' => $share->getId(), 'shareType' => $share->getStoredType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
 			);
 		} elseif ($this->event instanceof ShareLockedEvent) {
 			// the event is used for unlocked shares as well
@@ -74,13 +74,13 @@ class ShareListener extends BaseListener {
 				$share->getLocked()
 					? 'Share %s of type %s for %s in poll %s was locked by %s'
 					: 'Share %s of type %s for %s in poll %s was unlocked by %s',
-				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
+				['shareId' => $share->getId(), 'shareType' => $share->getStoredType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
 			);
 		} elseif ($this->event instanceof ShareTypeChangedEvent) {
 			$this->auditManager->log(
 				Operation::ShareRoleChanged,
 				'Share %s of user %s in poll %s was changed to type %s by %s',
-				['shareId' => $share->getId(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'type' => $share->getType(), 'actor' => $this->auditManager->getActor()],
+				['shareId' => $share->getId(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'type' => $share->getStoredType(), 'actor' => $this->auditManager->getActor()],
 			);
 		}
 	}

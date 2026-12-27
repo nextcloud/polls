@@ -10,10 +10,13 @@ namespace OCA\Polls\Tests\Unit\Listener;
 
 use OCA\Polls\AuditLog\AuditManager;
 use OCA\Polls\AuditLog\Operation;
+use OCA\Polls\Db\Share;
 use OCA\Polls\Event\AppSettingsUpdatedEvent;
 use OCA\Polls\Event\PollOwnerChangeEvent;
 use OCA\Polls\Event\ShareAutoCreateEvent;
+use OCA\Polls\Event\ShareLockedEvent;
 use OCA\Polls\Event\ShareRegistrationEvent;
+use OCA\Polls\Event\ShareTypeChangedEvent;
 use OCA\Polls\Event\VotesDeletedEvent;
 use OCA\Polls\Listener\BaseListener;
 use OCA\Polls\Listener\PollListener;
@@ -92,6 +95,25 @@ class AuditTest extends TestCase {
 			$event->method('isPollRealAnonymous')->willReturn(true);
 			$this->createListener(ShareListener::class)->handle($event);
 		}
+	}
+
+	public function testStoredTypeOfLockedAdminShareIsLogged(): void {
+		$share = $this->createMock(Share::class);
+		$share->method('getType')->willReturn(Share::TYPE_USER);
+		$share->method('getStoredType')->willReturn(Share::TYPE_ADMIN);
+		$types = [];
+		$this->auditManager->method('log')->willReturnCallback(
+			function (Operation $operation, string $message, array $parameters) use (&$types): void {
+				$types[] = $parameters['shareType'] ?? $parameters['type'];
+			}
+		);
+
+		foreach ([ShareLockedEvent::class, ShareTypeChangedEvent::class] as $class) {
+			$event = $this->createMock($class);
+			$event->method('getShare')->willReturn($share);
+			$this->createListener(ShareListener::class)->handle($event);
+		}
+		$this->assertSame([Share::TYPE_ADMIN, Share::TYPE_ADMIN], $types);
 	}
 
 	private function votesDeletedEvent(string $actorId): VotesDeletedEvent&MockObject {

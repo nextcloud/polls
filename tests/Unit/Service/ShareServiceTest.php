@@ -276,6 +276,14 @@ class ShareServiceTest extends UnitTestCase {
 		]);
 	}
 
+	public function testDeletedAdminShareIsLoggedAsAdmin(): void {
+		$this->shareService->setType($this->userShare->getToken(), Share::TYPE_ADMIN);
+		$events = $this->recordAuditEvents(fn () => $this->shareService->deleteByToken($this->userShare->getToken()));
+
+		$this->assertCount(1, $events);
+		$this->assertSame(Share::TYPE_ADMIN, $events[0]->getParameters()['shareType']);
+	}
+
 	public function testRestoreByTokenLogsAuditEvent(): void {
 		$this->shareService->deleteByToken($this->userShare->getToken());
 		$events = $this->recordAuditEvents(fn () => $this->shareService->deleteByToken($this->userShare->getToken(), restore: true));
