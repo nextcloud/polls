@@ -191,10 +191,21 @@ class TableManager extends DbManager {
 			// postSchemaChange() are skipped on first time installations and by occ db:convert-type.
 			// Existing tables have to be cleaned first and are left to IndexManager::ensureUniqueIndices()
 			foreach ($uniqueIndices as $definition) {
-				$table->addUniqueIndex($definition['columns']);
+				$table->addUniqueIndex($definition['columns'], $this->getUniqueIndexName($tableName, $definition['columns']));
 			}
 		}
 		return $messages;
+	}
+
+	/**
+	 * Get a name for a unique index, which is created by a migration
+	 * Nextcloud 31 and 32 reject migrations with index names longer than 30 characters, but generated names can be longer.
+	 * The prefixed table name is part of the hash, since index names have to be unique per database in SQLite and PostgreSQL.
+	 *
+	 * @param string[] $columns
+	 */
+	private function getUniqueIndexName(string $prefixedTableName, array $columns): string {
+		return 'UNIQ_' . strtoupper(substr(md5($prefixedTableName . ':' . implode(',', $columns)), 0, 25));
 	}
 
 	/**

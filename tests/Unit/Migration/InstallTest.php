@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Tests\Unit\Migration;
 
+use Doctrine\DBAL\Schema\Schema;
+use OCA\Polls\Db\V12\TableManager;
 use OCA\Polls\Migration\V12\TableSchema;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -48,6 +50,29 @@ class InstallTest extends TestCase {
 		}
 
 		$this->assertSame([], $missing);
+	}
+
+	/**
+	 * Nextcloud 31 and 32 reject migrations with longer index names
+	 */
+	public function testIndexNamesOfNewTables(): void {
+		$schema = new Schema();
+		$tableManager = Server::get(TableManager::class);
+		$tableManager->setSchema($schema);
+		$tableManager->createTables();
+
+		$names = [];
+		foreach ($schema->getTables() as $table) {
+			foreach ($table->getIndexes() as $index) {
+				if (!$index->isPrimary()) {
+					$names[] = $index->getName();
+					$this->assertLessThanOrEqual(30, strlen($index->getName()), $index->getName());
+				}
+			}
+		}
+
+		$this->assertCount(array_sum(array_map('count', TableSchema::UNIQUE_INDICES)), $names);
+		$this->assertSame($names, array_unique($names));
 	}
 
 	public function testForeignKeysExist(): void {
