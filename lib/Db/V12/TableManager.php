@@ -140,6 +140,7 @@ class TableManager extends DbManager {
 		$messages = [];
 		$columns = TableSchema::TABLES[$tableName];
 		$uniqueIndices = TableSchema::UNIQUE_INDICES[$tableName] ?? [];
+		$foreignKeyColumns = array_column(array_column(TableSchema::FK_INDICES, $tableName), 'constraintColumn');
 
 		// Ensure the table name is prefixed correctly
 		$tableName = $this->getTableName($tableName);
@@ -192,6 +193,11 @@ class TableManager extends DbManager {
 			// Existing tables have to be cleaned first and are left to IndexManager::ensureUniqueIndices()
 			foreach ($uniqueIndices as $definition) {
 				$table->addUniqueIndex($definition['columns'], $this->getUniqueIndexName($tableName, $definition['columns']));
+			}
+			// Foreign keys implicitly add an index, which is expected by occ db:schema:check. The foreign keys
+			// themselves can't be part of the migration, because occ db:convert-type copies child tables first.
+			foreach ($foreignKeyColumns as $column) {
+				$table->addIndex([$column]);
 			}
 		}
 		return $messages;

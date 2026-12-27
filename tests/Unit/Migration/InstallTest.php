@@ -62,16 +62,21 @@ class InstallTest extends TestCase {
 		$tableManager->createTables();
 
 		$names = [];
+		$foreignKeyIndices = 0;
 		foreach ($schema->getTables() as $table) {
+			// occ db:convert-type copies child tables first
+			$this->assertSame([], $table->getForeignKeys());
 			foreach ($table->getIndexes() as $index) {
 				if (!$index->isPrimary()) {
 					$names[] = $index->getName();
+					$foreignKeyIndices += $index->isUnique() ? 0 : 1;
 					$this->assertLessThanOrEqual(30, strlen($index->getName()), $index->getName());
 				}
 			}
 		}
 
-		$this->assertCount(array_sum(array_map('count', TableSchema::UNIQUE_INDICES)), $names);
+		$this->assertSame(array_sum(array_map('count', TableSchema::FK_INDICES)), $foreignKeyIndices);
+		$this->assertCount(array_sum(array_map('count', TableSchema::UNIQUE_INDICES)) + $foreignKeyIndices, $names);
 		$this->assertSame($names, array_unique($names));
 	}
 
