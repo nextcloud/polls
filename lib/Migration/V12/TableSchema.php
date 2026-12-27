@@ -83,6 +83,14 @@ abstract class TableSchema {
 		],
 		Vote::TABLE => [
 			'polls_votes_answers', // redundant: leftmost prefix of UNIQ_votes (poll_id, user_id, vote_option_hash)
+			'UNIQ_votes_bin', // duplicate of UNIQ_votes, introduced by a development version of 8.3
+		],
+		Option::TABLE => [
+			'polls_options', // renamed to polls_options_non_deleted in 8.3.10
+			'UNIQ_options_bin', // duplicate of UNIQ_options, introduced by a development version of 8.3
+		],
+		PollGroup::RELATION_TABLE => [
+			'polls_groups_polls', // redundant: same columns as UNIQ_poll_group_relation (poll_id, group_id)
 		],
 	];
 
