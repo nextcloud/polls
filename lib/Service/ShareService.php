@@ -825,7 +825,7 @@ class ShareService {
 					return $this->share;
 				}
 				// return existing undeleted share
-				throw new ShareAlreadyExistsException('Share already exists', $share);
+				throw new ShareAlreadyExistsException($share);
 			}
 			// other error
 			throw $e;
