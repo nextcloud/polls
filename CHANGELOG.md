@@ -18,6 +18,8 @@ All notable changes to this project will be documented in this file.
  - No activity was published, if a logged in user was automatically registered via a public share
  - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
+ - Indices and foreign keys were not created on first time installations
+ - Unique indices could be missing after failed repairs or a conversion of the database type, missing ones are reported in the admin overview now
  - Require edit permission for shifting date options
  - Do not publish vote activities in locked anonymous polls
 

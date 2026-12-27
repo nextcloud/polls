@@ -66,6 +66,7 @@ use OCA\Polls\Model\Settings\SystemSettings;
 use OCA\Polls\Notification\Notifier;
 use OCA\Polls\Provider\ReferenceProvider;
 use OCA\Polls\Provider\SearchProvider;
+use OCA\Polls\SetupChecks\UniqueIndices;
 use OCA\Polls\UserSession;
 use OCP\App\IAppManager;
 use OCP\AppFramework\App;
@@ -120,6 +121,7 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(RenderReferenceEvent::class, PollsReferenceListener::class);
 		$context->registerMiddleWare(RequestAttributesMiddleware::class);
 		$context->registerNotifierService(Notifier::class);
+		$context->registerSetupCheck(UniqueIndices::class);
 
 		$context->registerEventListener(CommentEvent::class, CommentListener::class);
 		$context->registerEventListener(CommentAddEvent::class, CommentListener::class);

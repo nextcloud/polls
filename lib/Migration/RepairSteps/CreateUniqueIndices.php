@@ -8,15 +8,13 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Migration\RepairSteps;
 
-use OCA\Polls\Db\V11\IndexManager;
-use OCP\IDBConnection;
+use OCA\Polls\Db\V12\IndexManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 
 class CreateUniqueIndices implements IRepairStep {
 	public function __construct(
 		private IndexManager $indexManager,
-		private IDBConnection $connection,
 	) {
 	}
 
@@ -25,16 +23,12 @@ class CreateUniqueIndices implements IRepairStep {
 	}
 
 	public function run(IOutput $output): void {
-		$schema = $this->connection->createSchema();
-		$this->indexManager->setSchema($schema);
-
-		$messages = $this->indexManager->createUniqueIndices();
-		$this->connection->migrateToSchema($schema);
-
-		foreach ($messages as $message) {
-			$output->info($message);
+		foreach ($this->indexManager->ensureUniqueIndices() as $message) {
+			$output->info('Polls - ' . $message);
 		}
 
-		$output->info('Polls - Indices created.');
+		foreach (array_keys($this->indexManager->getMissingUniqueIndices()) as $tableName) {
+			$output->warning('Polls - Unique indices are missing in table ' . $tableName . '. Run \'occ polls:index:create\'');
+		}
 	}
 }
