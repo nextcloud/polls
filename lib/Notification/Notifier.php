@@ -147,6 +147,7 @@ class Notifier implements INotifier {
 					'actorId' => $actorId,
 				]);
 				$this->notificationService->removeNotification($notification);
+				return $notification;
 			}
 			if ($actor instanceof Console) {
 				$actor->setLanguageCode($languageCode);

@@ -80,6 +80,14 @@ class NotifierTest extends UnitTestCase {
 		$this->assertSame('Console User', $notification->getRichSubjectParameters()['actor']['name']);
 	}
 
+	public function testNotificationWithUnknownActorIsNotParsed(): void {
+		$notification = $this->notifier->prepare($this->notification(Notifier::NOTIFY_INVITATION, [
+			'actor' => 'unknown-user',
+		]), 'en');
+
+		$this->assertSame('', $notification->getParsedSubject());
+	}
+
 	/**
 	 * The owner of the poll must not be named instead
 	 */
