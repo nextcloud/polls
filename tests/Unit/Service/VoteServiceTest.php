@@ -224,7 +224,7 @@ class VoteServiceTest extends UnitTestCase {
 		$this->assertCount(0, $this->recordEvents(VoteSetEvent::class, $delete));
 	}
 
-	public function testOwnerDeletingOrphanedVotesOfOthersLogsAuditEvent(): void {
+	public function testOwnerDeletingOrphanedVotesOfOthersLogsNoAuditEvent(): void {
 		$this->loginAsExternalUser();
 		$this->voteService->set($this->option->getId(), Vote::VOTE_YES);
 
@@ -234,7 +234,7 @@ class VoteServiceTest extends UnitTestCase {
 			fn () => $this->voteService->deleteUserFromPoll($this->poll->getId(), self::EXTERNAL_USER_ID, deleteOnlyOrphaned: true)
 		);
 
-		$this->assertAuditEvent($events, 'polls.votes.deleted', 'Orphaned votes of user %s were deleted from poll %s by %s', ['userId' => self::EXTERNAL_USER_ID, 'pollId' => $this->poll->getId(), 'actor' => 'admin']);
+		$this->assertSame([], $events);
 	}
 
 	public function testDeletingOrphanedVotesDispatchesEventOnlyIfVotesWereDeleted(): void {

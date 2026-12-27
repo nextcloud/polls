@@ -25,15 +25,17 @@ class VoteListener extends BaseListener {
 			// participants may delete their own votes
 			return;
 		}
+		if ($this->event->isOrphanedOnly()) {
+			// only a cleanup, votes without an option do not affect the result
+			return;
+		}
 		if ($this->event->isPollRealAnonymous()) {
 			// neither name participants nor reveal the time of their actions
 			return;
 		}
 		$this->auditManager->log(
 			Operation::VotesDeleted,
-			$this->event->isOrphanedOnly()
-				? 'Orphaned votes of user %s were deleted from poll %s by %s'
-				: 'Votes of user %s were deleted from poll %s by %s',
+			'Votes of user %s were deleted from poll %s by %s',
 			['userId' => $this->event->getParticipantId(), 'pollId' => $this->event->getPollId(), 'actor' => $this->auditManager->getActor()],
 		);
 	}
