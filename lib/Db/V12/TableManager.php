@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Db\V12;
 
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Type;
 use Exception;
 use OCA\Polls\AppInfo\Application;
@@ -390,11 +392,14 @@ class TableManager extends DbManager {
 	 */
 	public function deleteAllDuplicates(?IOutput $output = null): array {
 		$messages = [];
+		// Rely on the actual state of the database, to be sure about the existing unique indices
+		$liveSchema = $this->connection->createSchema();
+
 		foreach (TableSchema::UNIQUE_INDICES as $tableName => $uniqueIndices) {
 			foreach ($uniqueIndices as $definition) {
 
 				// delete all duplicates based on the unique index definition
-				$count = $this->deleteDuplicates($tableName, $definition['columns']);
+				$count = $this->deleteDuplicates($liveSchema, $tableName, $definition['columns']);
 
 				if ($count) {
 					$messages[] = 'Removed ' . $count . ' duplicate records from ' . $this->dbPrefix . $tableName;
@@ -432,24 +437,41 @@ class TableManager extends DbManager {
 	}
 
 	/**
+	 * @param string[] $columns
+	 */
+	private function hasUniqueIndex(Table $table, array $columns): bool {
+		sort($columns);
+		foreach ($table->getIndexes() as $index) {
+			$indexColumns = $index->getUnquotedColumns();
+			sort($indexColumns);
+			if ($index->isUnique() && $indexColumns === $columns) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Delete duplicate entries in $table based on $columns
-	 * Keep the entry with the lowest id
+	 * Keep the entry with the highest id
 	 *
 	 * @param string $table
 	 * @param array $columns
 	 * @return int number of deleted entries
 	 */
-	private function deleteDuplicates(string $table, array $columns):int {
-		$this->needsSchema();
-		if (!$this->schema->hasTable($this->dbPrefix . $table)) {
+	private function deleteDuplicates(Schema $liveSchema, string $table, array $columns):int {
+		if (!$liveSchema->hasTable($this->dbPrefix . $table)) {
 			return 0;
 		}
+		$liveTable = $liveSchema->getTable($this->dbPrefix . $table);
+		$hasUniqueIndex = $this->hasUniqueIndex($liveTable, $columns);
 
 		$qb = $this->connection->getQueryBuilder();
 		$partition = [];
+		$unsetConditions = [];
 
 		foreach ($columns as $column) {
-			if (!$this->schema->getTable($this->dbPrefix . $table)->hasColumn($column)) {
+			if (!$liveTable->hasColumn($column)) {
 				$this->logger->warning('Column {column} does not exist in table {table} - cannot check for duplicates based on this column', ['column' => $column, 'table' => $this->dbPrefix . $table]);
 				return 0;
 			}
@@ -465,11 +487,24 @@ class TableManager extends DbManager {
 			// through the declared default via COALESCE. Without a known default,
 			// two NULLs are equal, since PARTITION BY puts them into the same partition.
 			$default = TableSchema::TABLES[$table][$column]['options']['default'] ?? null;
+			$isNullable = !$liveTable->getColumn($column)->getNotnull();
+			if ($isNullable) {
+				$unsetConditions[] = $columnName . ' IS NULL';
+			}
 			if ($default !== null) {
 				$defaultType = is_int($default) ? IQueryBuilder::PARAM_INT : IQueryBuilder::PARAM_STR;
-				$columnName = 'COALESCE(' . $columnName . ', ' . $qb->createNamedParameter($default, $defaultType) . ')';
+				$defaultParameter = $qb->createNamedParameter($default, $defaultType);
+				if ($isNullable) {
+					$unsetConditions[] = $columnName . ' = ' . $defaultParameter;
+				}
+				$columnName = 'COALESCE(' . $columnName . ', ' . $defaultParameter . ')';
 			}
 			$partition[] = $columnName;
+		}
+
+		if ($hasUniqueIndex && $unsetConditions === []) {
+			// The database already prevents duplicates
+			return 0;
 		}
 
 		// Number the records of each set of duplicates, starting with the newest one, which is kept.
@@ -479,6 +514,11 @@ class TableManager extends DbManager {
 		$numbered->select('id')
 			->selectAlias($numbered->createFunction('ROW_NUMBER() OVER (PARTITION BY ' . implode(', ', $partition) . ' ORDER BY ' . $numbered->getColumnName('id') . ' DESC)'), 'row_num')
 			->from($table);
+
+		if ($hasUniqueIndex) {
+			// Only NULL values bypass the unique index, so all possible duplicates have an unset column
+			$numbered->where($numbered->createFunction('(' . implode(' OR ', $unsetConditions) . ')'));
+		}
 
 		$qb->select('d.id')
 			->from($qb->createFunction('(' . $numbered->getSQL() . ')'), 'd')
