@@ -74,6 +74,9 @@ When the `admin_audit` app is enabled, Polls writes these entries to the audit l
 | `polls.poll.owner_changed` | The ownership of a poll is transferred or taken over |
 | `polls.share.created` | A poll is shared (including public links) or somebody is registered via a public link |
 | `polls.share.deleted` | A poll share is deleted |
+| `polls.share.restored` | A deleted poll share is restored |
+| `polls.share.locked` | A poll share is locked |
+| `polls.share.unlocked` | A locked poll share is unlocked |
 | `polls.share.role_changed` | A share is promoted to poll admin or demoted to user |
 | `polls.votes.deleted` | The votes of a participant are deleted by another user |
 | `polls.app_settings.updated` | An administrator changes the app settings |

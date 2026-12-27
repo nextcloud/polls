@@ -15,6 +15,7 @@ use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareCreateEvent;
 use OCA\Polls\Event\ShareDeletedEvent;
 use OCA\Polls\Event\ShareEvent;
+use OCA\Polls\Event\ShareLockedEvent;
 use OCA\Polls\Event\ShareRegistrationEvent;
 use OCA\Polls\Event\ShareTypeChangedEvent;
 use OCA\Polls\Exceptions\InvalidClassException;
@@ -53,11 +54,22 @@ class ShareListener extends BaseListener {
 				'Share %s of type %s for %s was created in poll %s via public share %s by %s',
 				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'publicShareId' => $this->event->getPublicShareId(), 'actor' => $this->auditManager->getActor($share->getUserId())],
 			);
-		} elseif ($this->event instanceof ShareDeletedEvent && $share->getDeleted()) {
+		} elseif ($this->event instanceof ShareDeletedEvent) {
 			// the event is used for restored shares as well
 			$this->auditManager->log(
-				Operation::ShareDeleted,
-				'Share %s of type %s for %s in poll %s was deleted by %s',
+				$share->getDeleted() ? Operation::ShareDeleted : Operation::ShareRestored,
+				$share->getDeleted()
+					? 'Share %s of type %s for %s in poll %s was deleted by %s'
+					: 'Share %s of type %s for %s in poll %s was restored by %s',
+				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
+			);
+		} elseif ($this->event instanceof ShareLockedEvent) {
+			// the event is used for unlocked shares as well
+			$this->auditManager->log(
+				$share->getLocked() ? Operation::ShareLocked : Operation::ShareUnlocked,
+				$share->getLocked()
+					? 'Share %s of type %s for %s in poll %s was locked by %s'
+					: 'Share %s of type %s for %s in poll %s was unlocked by %s',
 				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
 			);
 		} elseif ($this->event instanceof ShareTypeChangedEvent) {

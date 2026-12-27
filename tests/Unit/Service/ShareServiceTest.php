@@ -276,11 +276,17 @@ class ShareServiceTest extends UnitTestCase {
 		]);
 	}
 
-	public function testRestoreByTokenLogsNoAuditEvent(): void {
+	public function testRestoreByTokenLogsAuditEvent(): void {
 		$this->shareService->deleteByToken($this->userShare->getToken());
 		$events = $this->recordAuditEvents(fn () => $this->shareService->deleteByToken($this->userShare->getToken(), restore: true));
 
-		$this->assertSame([], $events);
+		$this->assertAuditEvent($events, 'polls.share.restored', 'Share %s of type %s for %s in poll %s was restored by %s', [
+			'shareId' => $this->userShare->getId(),
+			'shareType' => Share::TYPE_USER,
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+			'actor' => 'admin',
+		]);
 	}
 
 	public function testRestoreByTokenClearsDeletedTimestamp(): void {
@@ -294,6 +300,31 @@ class ShareServiceTest extends UnitTestCase {
 	public function testLockByTokenSetsLockedTimestamp(): void {
 		$locked = $this->shareService->lockByToken($this->userShare->getToken());
 		$this->assertGreaterThan(0, $locked->getLocked());
+	}
+
+	public function testLockByTokenLogsAuditEvent(): void {
+		$events = $this->recordAuditEvents(fn () => $this->shareService->lockByToken($this->userShare->getToken()));
+
+		$this->assertAuditEvent($events, 'polls.share.locked', 'Share %s of type %s for %s in poll %s was locked by %s', [
+			'shareId' => $this->userShare->getId(),
+			'shareType' => Share::TYPE_USER,
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+			'actor' => 'admin',
+		]);
+	}
+
+	public function testUnlockByTokenLogsAuditEvent(): void {
+		$this->shareService->lockByToken($this->userShare->getToken());
+		$events = $this->recordAuditEvents(fn () => $this->shareService->lockByToken($this->userShare->getToken(), unlock: true));
+
+		$this->assertAuditEvent($events, 'polls.share.unlocked', 'Share %s of type %s for %s in poll %s was unlocked by %s', [
+			'shareId' => $this->userShare->getId(),
+			'shareType' => Share::TYPE_USER,
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+			'actor' => 'admin',
+		]);
 	}
 
 	public function testUnlockByTokenClearsLockedTimestamp(): void {
