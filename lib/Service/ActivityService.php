@@ -16,6 +16,7 @@ use OCA\Polls\Event\OptionEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\ShareEvent;
 use OCA\Polls\Event\VoteEvent;
+use OCA\Polls\Model\User\Console;
 use OCA\Polls\UserSession;
 use OCP\Activity\IEvent as ActivityEvent;
 use OCP\Activity\IManager as ActivityManager;
@@ -48,7 +49,8 @@ class ActivityService {
 		$this->l10n = $this->transFactory->get($this->activityEvent->getApp(), $language);
 
 		try {
-			$this->userIsActor = $this->activityEvent->getAuthor() === $this->userSession->getCurrentUserId();
+			$this->userIsActor = $this->activityEvent->getAuthor() !== ''
+				&& $this->activityEvent->getAuthor() === $this->userSession->getCurrentUserId();
 		} catch (\Exception $e) {
 			$this->userIsActor = false;
 		}
@@ -82,8 +84,11 @@ class ActivityService {
 	}
 
 	private function publishActivityEvent(): void {
-		$this->activityEvent->setAffectedUser($this->baseEvent->getActor());
-		$this->activityManager->publish($this->activityEvent);
+		// only persons have an activity stream
+		if (!in_array($this->baseEvent->getActor(), ['', Console::ID], true)) {
+			$this->activityEvent->setAffectedUser($this->baseEvent->getActor());
+			$this->activityManager->publish($this->activityEvent);
+		}
 
 		// add additional event for poll owner if not actor
 		if ($this->baseEvent->getActor() !== $this->baseEvent->getPollOwner()) {
@@ -160,7 +165,7 @@ class ActivityService {
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have changed the configuration'),
 				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} has changed the configuration'),
 			],
-			PollEvent::DELETE => [
+			PollEvent::ARCHIVE => [
 				self::FIRST_PERSON_FULL => $this->l10n->t('You have archived poll {pollTitle}'),
 				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} has archived poll {pollTitle}'),
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have archived this poll'),
@@ -230,6 +235,12 @@ class ActivityService {
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have changed the registration constraints for the public share labeled {sharee}'),
 				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} has changed the registration constraints for the public share labeled {sharee}'),
 			],
+			ShareEvent::AUTO_ADD => [
+				self::FIRST_PERSON_FULL => $this->l10n->t('You were automatically registered to poll {pollTitle} via a public share'),
+				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} was automatically registered to poll {pollTitle} via a public share'),
+				self::FIRST_PERSON_FILTERED => $this->l10n->t('You were automatically registered via a public share'),
+				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} was automatically registered via a public share'),
+			],
 			ShareEvent::REGISTRATION => [
 				self::FIRST_PERSON_FULL => $this->l10n->t('You have registered to poll {pollTitle}'),
 				self::THIRD_PERSON_FULL => $this->l10n->t('{sharee} registered to poll {pollTitle}'),
@@ -241,6 +252,12 @@ class ActivityService {
 				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} has voted in poll {pollTitle}'),
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have voted'),
 				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} has voted'),
+			],
+			VoteEvent::DELETED => [
+				self::FIRST_PERSON_FULL => $this->l10n->t('You have deleted votes from poll {pollTitle}'),
+				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} has deleted votes from poll {pollTitle}'),
+				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have deleted votes'),
+				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} has deleted votes'),
 			],
 			VoteEvent::DELETED_ORPHANED => [
 				self::FIRST_PERSON_FULL => $this->l10n->t('One or more orphaned votes have been deleted from {pollTitle}'),

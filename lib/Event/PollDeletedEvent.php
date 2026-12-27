@@ -15,7 +15,7 @@ class PollDeletedEvent extends PollEvent {
 		protected Poll $poll,
 	) {
 		parent::__construct($poll);
-		$this->eventId = self::DELETE;
+		// no event id, a deleted poll has neither a log nor activities
 	}
 
 	public function getNotification(): array {

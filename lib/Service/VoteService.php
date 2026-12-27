@@ -14,6 +14,7 @@ use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\Vote;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\VotesDeletedEvent;
 use OCA\Polls\Event\VoteSetEvent;
 use OCA\Polls\Exceptions\ForbiddenException;
 use OCA\Polls\Exceptions\NotFoundException;
@@ -153,17 +154,14 @@ class VoteService {
 			foreach ($votes as $vote) {
 				$this->voteMapper->delete($vote);
 			}
+			if (count($votes) > 0) {
+				$this->eventDispatcher->dispatchTyped(new VotesDeletedEvent($pollId, $userId));
+			}
 			return $userId;
 		}
-		// fake a vote so that the event can be triggered
-		// suppress logging of this action
-		$this->vote = new Vote();
 
-		$this->vote->setPollId($pollId);
-		$this->vote->setUserId($userId);
 		$this->voteMapper->deleteByPollAndUserId($pollId, $userId);
-
-		$this->eventDispatcher->dispatchTyped(new VoteSetEvent($this->vote, false));
+		$this->eventDispatcher->dispatchTyped(new VotesDeletedEvent($pollId, $userId));
 		return $userId;
 	}
 }

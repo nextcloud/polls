@@ -12,6 +12,7 @@ use OCA\Polls\AppInfo\Application;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\UserMapper;
+use OCA\Polls\Model\User\Console;
 use OCA\Polls\Model\User\Ghost;
 use OCA\Polls\Service\NotificationService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -68,15 +69,26 @@ class Notifier implements INotifier {
 			return $parameters['poll'];
 		}
 
+		// flat array, created by NotificationService
+		if ($notification->getObjectType() === 'poll' && $parameters !== []) {
+			return $parameters;
+		}
+
 		throw new UnknownNotificationException('Invalid parameters for Poll notification');
 	}
 
 	/**
 	 * Extracts the poll from the notification
 	 *
+	 * @return Poll|null null, if the notification is about the deletion of the poll
 	 * @throws DoesNotExistException
 	 */
-	private function extractPoll(INotification $notification): Poll {
+	private function extractPoll(INotification $notification): ?Poll {
+		if ($notification->getSubject() === self::NOTIFY_POLL_DELETED_BY_OTHER) {
+			// A deleted poll can't be loaded anymore, rely on the parameters in this case
+			return null;
+		}
+
 		if ($notification->getObjectType() !== 'poll') {
 			// probably an 'activity_notification' notification
 			$pollId = $this->extractParameters($notification)['id'] ?? null;
@@ -84,19 +96,6 @@ class Notifier implements INotifier {
 			$pollId = $notification->getObjectId();
 		}
 		return $this->pollMapper->get(intval($pollId));
-	}
-
-	private function extractActorId(INotification $notification): ?string {
-		// actor is set in the subject parameters
-		$parameters = $this->extractParameters($notification);
-		if (isset($parameters['actor']) && $parameters['actor'] !== '') {
-			return $parameters['actor'];
-		}
-		// fallback to owner, if no actor is set
-		if (isset($parameters['owner']) && $parameters['owner'] !== '') {
-			return $parameters['owner'];
-		}
-		return null;
 	}
 
 	/**
@@ -133,29 +132,43 @@ class Notifier implements INotifier {
 			return $notification;
 		}
 
-		$actorId = $this->extractActorId($notification) ?? $poll->getOwner();
-		$actor = $this->userMapper->getUser($actorId);
+		$actorId = $parameters['actor'] ?? '';
+		if ($actorId === '') {
+			// The actor is unknown, don't attribute the action to someone else
+			$actorName = $l->t('Someone');
+			$actorParameter = ['type' => 'highlight', 'id' => 'unknown', 'name' => $actorName];
+		} else {
+			$actor = $this->userMapper->getUser($actorId);
 
-		if ($actor instanceof Ghost) {
-			// no valid actor, withdraw notification
-			$this->logger->info('Notification silently removed, actor not found', [
-				'notification' => $notification->getObjectId(),
-				'actorId' => $actorId,
-			]);
-			$this->notificationService->removeNotification($notification);
+			if ($actor instanceof Ghost) {
+				// no valid actor, withdraw notification
+				$this->logger->info('Notification silently removed, actor not found', [
+					'notification' => $notification->getObjectId(),
+					'actorId' => $actorId,
+				]);
+				$this->notificationService->removeNotification($notification);
+				return $notification;
+			}
+			if ($actor instanceof Console) {
+				$actor->setLanguageCode($languageCode);
+			}
+			$actorName = $actor->getDisplayName();
+			$actorParameter = $actor->getRichObjectString();
 		}
 
-		$pollTitle = $poll->getTitle();
-		$notification->setLink($poll->getVoteUrl());
+		$pollTitle = $poll?->getTitle() ?? $parameters['pollTitle'];
+		if ($poll !== null) {
+			$notification->setLink($poll->getVoteUrl());
+		}
 
 		// TODO: tidy subjects and parameters
 		$subjects = match ($notification->getSubject()) {
 			self::NOTIFY_INVITATION => [
-				self::SUBJECT_PARSED => $l->t('%s invited you to a poll', $actor->getDisplayName()),
+				self::SUBJECT_PARSED => $l->t('%s invited you to a poll', $actorName),
 				self::SUBJECT_RICH => $l->t('{actor} has invited you to the poll "%s".', $pollTitle),
 			],
 			self::NOTIFY_POLL_TAKEOVER => [
-				self::SUBJECT_PARSED => $l->t('%s took over your poll', $actor->getDisplayName()),
+				self::SUBJECT_PARSED => $l->t('%s took over your poll', $actorName),
 				self::SUBJECT_RICH => $l->t('{actor} took over your poll "%s" and is the new owner.', $pollTitle),
 			],
 			self::NOTIFY_POLL_CHANGED_OWNER => [
@@ -163,11 +176,11 @@ class Notifier implements INotifier {
 				self::SUBJECT_RICH => $l->t('{actor} transferred your poll "%s" to {newOwner}. You are no more the owner.', $pollTitle),
 			],
 			self::NOTIFY_POLL_DELETED_BY_OTHER => [
-				self::SUBJECT_PARSED => $l->t('%s deleted your poll', $actor->getDisplayName()),
+				self::SUBJECT_PARSED => $l->t('%s deleted your poll', $actorName),
 				self::SUBJECT_RICH => $l->t('{actor} deleted your poll "%s".', $pollTitle),
 			],
 			self::NOTIFY_POLL_ARCHIVED_BY_OTHER => [
-				self::SUBJECT_PARSED => $l->t('%s archived your poll', $actor->getDisplayName()),
+				self::SUBJECT_PARSED => $l->t('%s archived your poll', $actorName),
 				self::SUBJECT_RICH => $l->t('{actor} archived your poll "%s".', $pollTitle),
 			],
 			// Unknown subject => Unknown notification => throw
@@ -190,7 +203,7 @@ class Notifier implements INotifier {
 				$notification->setRichSubject(
 					$subjects[self::SUBJECT_RICH],
 					[
-						'actor' => $actor->getRichObjectString(),
+						'actor' => $actorParameter,
 						'newOwner' => $newOwner->getRichObjectString(),
 					]
 				);
@@ -201,7 +214,7 @@ class Notifier implements INotifier {
 				$notification->setRichSubject(
 					$subjects[self::SUBJECT_RICH],
 					[
-						'actor' => $actor->getRichObjectString(),
+						'actor' => $actorParameter,
 					]
 				);
 				break;

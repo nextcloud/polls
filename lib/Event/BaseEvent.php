@@ -61,10 +61,8 @@ abstract class BaseEvent extends Event {
 	}
 
 	public function getActor(): string {
-		if ($this->userSession->getCurrentUserId() !== '') {
-			return $this->userSession->getCurrentUserId();
-		}
-		return $this->eventObject->getUserId();
+		// empty, if nobody can be named (i.e. background jobs)
+		return $this->userSession->getActorId();
 	}
 
 	public function getLogId(): string {

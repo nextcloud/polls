@@ -400,7 +400,6 @@ class OptionService {
 			if ($pollId === intval($loadedOption->getPollId())) {
 				$loadedOption->setOrder(++$i);
 				$this->optionMapper->update($loadedOption);
-				$this->eventDispatcher->dispatchTyped(new OptionUpdatedEvent($loadedOption));
 			} else {
 				$this->logger->error('Option {optionId} does not belong to poll {pollId}', [
 					'optionId' => $loadedOption->getId(),
@@ -409,6 +408,8 @@ class OptionService {
 				throw new DoesNotExistException('Option does not belong to poll');
 			}
 		}
+
+		$this->eventDispatcher->dispatchTyped(new PollOptionReorderedEvent($this->poll));
 
 		return $this->optionMapper->findByPoll($pollId);
 	}
