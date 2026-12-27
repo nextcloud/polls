@@ -1,0 +1,25 @@
+SPDX-FileCopyrightText: 2026 Nextcloud contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+--- a/.github/workflows/sync-workflow-templates.yml
++++ b/.github/workflows/sync-workflow-templates.yml
+@@ -11,6 +11,8 @@
+ name: Update workflows
+ on:
+   workflow_dispatch:
++  schedule:
++    - cron: '45 22 * * 6'
+ 
+ permissions:
+   contents: read
+@@ -24,9 +26,7 @@
+       matrix:
+         branches:
+           - ${{ github.event.repository.default_branch }}
+-          - 'stable35'
+-          - 'stable34'
+-          - 'stable33'
++          - 'stable-8'
+ 
+     name: Update workflows in ${{ matrix.branches }}
+ 
