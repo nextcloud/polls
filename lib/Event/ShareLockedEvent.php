@@ -14,6 +14,6 @@ class ShareLockedEvent extends ShareEvent {
 		protected Share $share,
 	) {
 		parent::__construct($share);
-		$this->eventId = $share->getLocked() ? self::UNLOCKED : self::LOCKED;
+		$this->eventId = $share->getLocked() ? self::LOCKED : self::UNLOCKED;
 	}
 }
