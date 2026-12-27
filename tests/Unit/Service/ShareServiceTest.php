@@ -12,17 +12,22 @@ use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
+use OCA\Polls\Event\ShareCreateEvent;
 use OCA\Polls\Exceptions\InvalidShareTypeException;
 use OCA\Polls\Model\Settings\SystemSettings;
 use OCA\Polls\Service\ShareService;
+use OCA\Polls\Tests\Unit\RecordsEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
+use OCP\DB\Exception;
 use OCP\ISession;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Server;
 
 class ShareServiceTest extends UnitTestCase {
+	use RecordsEvents;
+
 	private ShareService $shareService;
 	private ShareMapper $shareMapper;
 	private PollMapper $pollMapper;
@@ -114,6 +119,36 @@ class ShareServiceTest extends UnitTestCase {
 		$first = $this->shareService->add($this->poll->getId(), Share::TYPE_PUBLIC);
 		$second = $this->shareService->add($this->poll->getId(), Share::TYPE_PUBLIC);
 		$this->assertNotSame($first->getId(), $second->getId());
+	}
+
+	public function testAddDispatchesCreateEventOnlyForNewOrRestoredShares(): void {
+		$add = fn () => $this->shareService->add($this->poll->getId(), Share::TYPE_USER, 'admin');
+
+		$this->requireUniqueShareIndex();
+
+		// admin already has a share, nothing changes
+		$this->assertCount(0, $this->recordEvents(ShareCreateEvent::class, $add));
+
+		// adding a deleted share again grants access again
+		$this->userShare->setDeleted(time());
+		$this->shareMapper->update($this->userShare);
+		$this->assertCount(1, $this->recordEvents(ShareCreateEvent::class, $add));
+	}
+
+	/**
+	 * Existing shares are detected by the unique index, which may be missing in the test instance
+	 */
+	private function requireUniqueShareIndex(): void {
+		$duplicate = $this->fm->instance('OCA\Polls\Db\Share');
+		$duplicate->setPollId($this->poll->getId());
+		$duplicate->setUserId('admin');
+		try {
+			$duplicate = $this->shareMapper->insert($duplicate);
+		} catch (Exception) {
+			return;
+		}
+		$this->shareMapper->delete($duplicate);
+		$this->markTestSkipped('Unique index for shares is missing, run occ polls:index:create');
 	}
 
 	// --- get ---

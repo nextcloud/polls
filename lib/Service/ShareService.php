@@ -558,11 +558,12 @@ class ShareService {
 
 		try {
 			$share = $this->createNewShare($pollId, $shareUser);
+			$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 		} catch (ShareAlreadyExistsException $e) {
+			// nothing changed, so no event is needed
 			$share = $e->getShare();
 		}
 
-		$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 		return $share;
 	}
 
@@ -592,13 +593,14 @@ class ShareService {
 
 		try {
 			$share = $this->createNewShare($pollOrPollGroupId, $userGroup, $preventInvitation, $purpose);
+			if ($share->getPollId()) {
+				$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
+			}
 		} catch (ShareAlreadyExistsException $e) {
+			// nothing changed, so no event is needed
 			$share = $e->getShare();
 		}
 
-		if ($share->getPollId()) {
-			$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
-		}
 		return $share;
 	}
 
@@ -814,7 +816,9 @@ class ShareService {
 					if ($share->getType() === UserBase::TYPE_ADMIN) {
 						$share->setType(UserBase::TYPE_USER);
 					}
-					$share = $this->shareMapper->update($share);
+					// The share grants access again, so treat it as a new share
+					$this->share = $this->shareMapper->update($share);
+					return $this->share;
 				}
 				// return existing undeleted share
 				throw new ShareAlreadyExistsException('Share already exists', $share);
