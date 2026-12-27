@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this file.
  - Mail notifications announced archived polls as deleted
  - Activities for locking and unlocking shares were swapped
  - No activity was published, if a logged in user was automatically registered via a public share
+ - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
  - Require edit permission for shifting date options
 
