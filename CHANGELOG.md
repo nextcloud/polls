@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
  - Notifications about invitations, owner changes, archived and deleted polls were not shown
+ - Creating and archiving polls and changing or unconfirming options did not trigger activities, mail notifications and live updates
  - The previous owner was not notified, if a poll was transferred by occ
  - No invitation mail was sent after successful registration with email address
  - Require edit permission for shifting date options

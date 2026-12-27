@@ -24,7 +24,12 @@ use OCA\Polls\Event\OptionConfirmedEvent;
 use OCA\Polls\Event\OptionCreatedEvent;
 use OCA\Polls\Event\OptionDeletedEvent;
 use OCA\Polls\Event\OptionEvent;
+use OCA\Polls\Event\OptionUnconfirmedEvent;
+use OCA\Polls\Event\OptionUpdatedEvent;
+use OCA\Polls\Event\PollArchivedEvent;
 use OCA\Polls\Event\PollCloseEvent;
+use OCA\Polls\Event\PollCreatedEvent;
+use OCA\Polls\Event\PollDeletedEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\PollExpiredEvent;
 use OCA\Polls\Event\PollOptionReorderedEvent;
@@ -122,8 +127,13 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(OptionConfirmedEvent::class, OptionListener::class);
 		$context->registerEventListener(OptionCreatedEvent::class, OptionListener::class);
 		$context->registerEventListener(OptionDeletedEvent::class, OptionListener::class);
+		$context->registerEventListener(OptionUnconfirmedEvent::class, OptionListener::class);
+		$context->registerEventListener(OptionUpdatedEvent::class, OptionListener::class);
 
 		$context->registerEventListener(PollEvent::class, PollListener::class);
+		$context->registerEventListener(PollArchivedEvent::class, PollListener::class);
+		$context->registerEventListener(PollCreatedEvent::class, PollListener::class);
+		$context->registerEventListener(PollDeletedEvent::class, PollListener::class);
 		$context->registerEventListener(PollExpiredEvent::class, PollListener::class);
 		$context->registerEventListener(PollOptionReorderedEvent::class, PollListener::class);
 		$context->registerEventListener(PollOwnerChangeEvent::class, PollListener::class);
