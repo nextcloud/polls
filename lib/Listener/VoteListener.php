@@ -8,8 +8,10 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Listener;
 
+use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Db\Watch;
 use OCA\Polls\Event\VoteEvent;
+use OCA\Polls\Event\VotesDeletedEvent;
 use OCA\Polls\Exceptions\InvalidClassException;
 
 class VoteListener extends BaseListener {
@@ -17,6 +19,20 @@ class VoteListener extends BaseListener {
 		Watch::OBJECT_VOTES,
 		Watch::OBJECT_OPTIONS,
 	];
+
+	protected function addAudit() : void {
+		if (!($this->event instanceof VotesDeletedEvent) || $this->event->getActor() === $this->event->getParticipantId()) {
+			// participants may delete their own votes
+			return;
+		}
+		$this->auditManager->log(
+			Operation::VotesDeleted,
+			$this->event->isOrphanedOnly()
+				? 'Orphaned votes of user %s were deleted from poll %s by another user'
+				: 'Votes of user %s were deleted from poll %s by another user',
+			['userId' => $this->event->getParticipantId(), 'pollId' => $this->event->getPollId()],
+		);
+	}
 
 	protected function checkClass() : void {
 		if (!($this->event instanceof VoteEvent)) {

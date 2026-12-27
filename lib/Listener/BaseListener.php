@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Listener;
 
+use OCA\Polls\AuditLog\AuditManager;
 use OCA\Polls\Event\BaseEvent;
 use OCA\Polls\Event\PollArchivedEvent;
 use OCA\Polls\Event\PollDeletedEvent;
@@ -39,6 +40,7 @@ abstract class BaseListener implements IEventListener {
 	public function __construct(
 		protected ActivityService $activityService,
 		protected AppSettings $appSettings,
+		protected AuditManager $auditManager,
 		protected IJobList $jobList,
 		protected LogService $logService,
 		protected NotificationService $notificationService,
@@ -52,6 +54,8 @@ abstract class BaseListener implements IEventListener {
 		try {
 			// check if event is child of \OCA\Polls\Event\BaseEvent
 			$this->checkClass();
+			// before addLog(), which skips the following steps for repeated events
+			$this->addAudit();
 			$this->updateLastInteraction();
 			$this->addLog();
 			$this->addActivity();
@@ -117,6 +121,14 @@ abstract class BaseListener implements IEventListener {
 				$this->event->getActor()
 			);
 		}
+	}
+
+	/**
+	 * Write an entry to the audit log
+	 * No default, define in child class, which events have to be logged
+	 */
+	protected function addAudit() : void {
+		return;
 	}
 
 	/**

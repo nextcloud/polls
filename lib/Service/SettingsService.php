@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Service;
 
-use OCA\Polls\AuditLog\Operation;
+use OCA\Polls\Event\AppSettingsUpdatedEvent;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -70,10 +70,7 @@ class SettingsService {
 			ARRAY_FILTER_USE_BOTH,
 		));
 		if ($changedKeys !== []) {
-			$this->eventDispatcher->dispatchTyped(Operation::AppSettingsUpdated->event(
-				'Polls app settings were changed: %s',
-				['changedKeys' => implode(', ', $changedKeys)],
-			));
+			$this->eventDispatcher->dispatchTyped(new AppSettingsUpdatedEvent($changedKeys));
 		}
 	}
 }

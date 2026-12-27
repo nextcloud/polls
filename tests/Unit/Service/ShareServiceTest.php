@@ -238,6 +238,13 @@ class ShareServiceTest extends UnitTestCase {
 		]);
 	}
 
+	public function testRestoreByTokenLogsNoAuditEvent(): void {
+		$this->shareService->deleteByToken($this->userShare->getToken());
+		$events = $this->recordAuditEvents(fn () => $this->shareService->deleteByToken($this->userShare->getToken(), restore: true));
+
+		$this->assertSame([], $events);
+	}
+
 	public function testRestoreByTokenClearsDeletedTimestamp(): void {
 		$this->shareService->deleteByToken($this->userShare->getToken());
 		$restored = $this->shareService->deleteByToken($this->userShare->getToken(), restore: true);

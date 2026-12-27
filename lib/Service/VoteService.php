@@ -8,7 +8,6 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Service;
 
-use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Db\Option;
 use OCA\Polls\Db\OptionMapper;
 use OCA\Polls\Db\Poll;
@@ -140,14 +139,7 @@ class VoteService {
 
 		$this->pollMapper->get($pollId)->request($checkRight);
 
-		$userId = $this->delete($pollId, $userId, $deleteOnlyOrphaned);
-		if ($checkRight === Poll::PERMISSION_VOTE_FOREIGN_CHANGE) {
-			$this->eventDispatcher->dispatchTyped(Operation::VotesDeleted->event(
-				$deleteOnlyOrphaned ? 'Orphaned votes of user %s were deleted from poll %s by another user' : 'Votes of user %s were deleted from poll %s by another user',
-				['userId' => $userId, 'pollId' => $pollId],
-			));
-		}
-		return $userId;
+		return $this->delete($pollId, $userId, $deleteOnlyOrphaned);
 	}
 
 	/**
@@ -163,7 +155,7 @@ class VoteService {
 				$this->voteMapper->delete($vote);
 			}
 			if (count($votes) > 0) {
-				$this->eventDispatcher->dispatchTyped(new VotesDeletedEvent($pollId, $userId));
+				$this->eventDispatcher->dispatchTyped(new VotesDeletedEvent($pollId, $userId, orphanedOnly: true));
 			}
 			return $userId;
 		}

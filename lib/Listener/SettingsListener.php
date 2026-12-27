@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * SPDX-FileCopyrightText: 2026 Nextcloud contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\Polls\Listener;
+
+use OCA\Polls\AuditLog\Operation;
+use OCA\Polls\Event\AppSettingsUpdatedEvent;
+use OCP\EventDispatcher\Event;
+
+class SettingsListener extends BaseListener {
+	public function handle(Event $event) : void {
+		// App settings do not belong to a poll, so there is no log, activity or watch entry to write
+		$this->event = $event;
+		$this->addAudit();
+	}
+
+	protected function addAudit() : void {
+		if (!($this->event instanceof AppSettingsUpdatedEvent)) {
+			return;
+		}
+		$this->auditManager->log(
+			Operation::AppSettingsUpdated,
+			'Polls app settings were changed: %s',
+			['changedKeys' => implode(', ', $this->event->getChangedKeys())],
+		);
+	}
+}

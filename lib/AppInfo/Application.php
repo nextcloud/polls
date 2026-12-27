@@ -17,6 +17,7 @@ use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\SubscriptionMapper;
 use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\AppSettingsUpdatedEvent;
 use OCA\Polls\Event\CommentAddEvent;
 use OCA\Polls\Event\CommentDeleteEvent;
 use OCA\Polls\Event\CommentEvent;
@@ -57,6 +58,7 @@ use OCA\Polls\Listener\GroupDeletedListener;
 use OCA\Polls\Listener\OptionListener;
 use OCA\Polls\Listener\PollListener;
 use OCA\Polls\Listener\PollsReferenceListener;
+use OCA\Polls\Listener\SettingsListener;
 use OCA\Polls\Listener\ShareListener;
 use OCA\Polls\Listener\UserDeletedListener;
 use OCA\Polls\Listener\VoteListener;
@@ -143,6 +145,8 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(PollUpdatedEvent::class, PollListener::class);
 		$context->registerEventListener(PollReopenEvent::class, PollListener::class);
 		$context->registerEventListener(PollCloseEvent::class, PollListener::class);
+
+		$context->registerEventListener(AppSettingsUpdatedEvent::class, SettingsListener::class);
 
 		$context->registerEventListener(ShareEvent::class, ShareListener::class);
 		$context->registerEventListener(ShareAutoCreateEvent::class, ShareListener::class);

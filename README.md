@@ -78,6 +78,8 @@ When the `admin_audit` app is enabled, Polls writes these entries to the audit l
 | `polls.votes.deleted` | The votes of a participant are deleted by another user |
 | `polls.app_settings.updated` | An administrator changes the app settings |
 
+Changes made by background jobs, like the automatic deletion of archived polls or the cleanup after the deletion of a user or group, are not logged.
+
 ## Contribution Guidelines
 Please read the [Code of Conduct](https://nextcloud.com/community/code-of-conduct/). This document offers some guidance to ensure Nextcloud participants can cooperate effectively in a positive and inspiring atmosphere, and to explain how together we can strengthen and support each other.
 

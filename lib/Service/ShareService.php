@@ -8,7 +8,6 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Service;
 
-use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Db\CommentMapper;
 use OCA\Polls\Db\OptionMapper;
 use OCA\Polls\Db\Poll;
@@ -213,10 +212,6 @@ class ShareService {
 			$this->share->setType($type);
 			$this->share = $this->shareMapper->update($this->share);
 			$this->eventDispatcher->dispatchTyped(new ShareTypeChangedEvent($this->share));
-			$this->eventDispatcher->dispatchTyped(Operation::ShareRoleChanged->event(
-				'Share %s of user %s in poll %s was changed to type %s',
-				['shareId' => $this->share->getId(), 'userId' => $this->share->getUserId(), 'pollId' => $this->share->getPollId(), 'type' => $type],
-			));
 		}
 
 		return $this->share;
@@ -424,12 +419,6 @@ class ShareService {
 		// skip event when deleting a poll group share
 		if ($pollId) {
 			$this->eventDispatcher->dispatchTyped(new ShareDeletedEvent($share));
-			if (!$restore) {
-				$this->eventDispatcher->dispatchTyped(Operation::ShareDeleted->event(
-					'Share %s of type %s for %s in poll %s was deleted',
-					['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $pollId],
-				));
-			}
 		}
 		return $share;
 	}
@@ -570,7 +559,6 @@ class ShareService {
 
 		try {
 			$share = $this->createNewShare($pollId, $shareUser);
-			$this->dispatchShareCreated($share);
 			$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 		} catch (ShareAlreadyExistsException $e) {
 			// nothing changed, so no event is needed
@@ -607,7 +595,6 @@ class ShareService {
 		try {
 			$share = $this->createNewShare($pollOrPollGroupId, $userGroup, $preventInvitation, $purpose);
 			if ($share->getPollId()) {
-				$this->dispatchShareCreated($share);
 				$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 			}
 		} catch (ShareAlreadyExistsException $e) {
@@ -708,13 +695,6 @@ class ShareService {
 			? UserMapper::createUserObject($type, $userId, $displayName, $emailAddress)
 			: $this->userMapper->getUserFromUserBase($userId);
 		return $this->createShare($pollOrPollGroupId, $shareUser, $purpose);
-	}
-
-	private function dispatchShareCreated(Share $share): void {
-		$this->eventDispatcher->dispatchTyped(Operation::ShareCreated->event(
-			'Share %s of type %s for %s was created in poll %s',
-			['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId()],
-		));
 	}
 
 	private function sortByCategory(): void {
