@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Tests\Unit\Migration;
 
-use OCA\Polls\Migration\V11\TableSchema;
+use OCA\Polls\Migration\V12\TableSchema;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Server;
