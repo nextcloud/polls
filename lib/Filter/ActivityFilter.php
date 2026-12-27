@@ -34,6 +34,7 @@ class ActivityFilter implements \OCP\Activity\IFilter {
 		ShareEvent::CHANGE_REG_CONSTR,
 		ShareEvent::REGISTRATION,
 		ShareEvent::DELETE,
+		ShareEvent::RESTORE,
 		ShareEvent::LOCKED,
 		ShareEvent::UNLOCKED,
 		PollEvent::ADD,
@@ -50,8 +51,13 @@ class ActivityFilter implements \OCP\Activity\IFilter {
 		OptionEvent::CONFIRM,
 		OptionEvent::UNCONFIRM,
 		OptionEvent::DELETE,
+		OptionEvent::RESTORE,
+		CommentEvent::ADD,
 		CommentEvent::DELETE,
+		CommentEvent::RESTORE,
 		VoteEvent::SET,
+		VoteEvent::DELETED,
+		VoteEvent::DELETED_ORPHANED,
 	];
 
 	public function __construct(
