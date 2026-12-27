@@ -70,7 +70,7 @@ When the `admin_audit` app is enabled, Polls writes these entries to the audit l
 
 | Operation | Logged when |
 |-----------|-------------|
-| `polls.poll.deleted` | A poll is deleted permanently |
+| `polls.poll.deleted` | A poll is deleted permanently, by a user or automatically |
 | `polls.poll.owner_changed` | The ownership of a poll is transferred or taken over |
 | `polls.share.created` | A poll is shared (including public links) or somebody is registered via a public link |
 | `polls.share.deleted` | A poll share is deleted |
@@ -78,9 +78,9 @@ When the `admin_audit` app is enabled, Polls writes these entries to the audit l
 | `polls.votes.deleted` | The votes of a participant are deleted by another user |
 | `polls.app_settings.updated` | An administrator changes the app settings |
 
-Every entry names the actor: the user id of an account, `[share]` with the id of a public participant, `[console]` for `occ` commands or `[unknown]`. Entries are written with the log level `info`, so logging has to be enabled for `admin_audit` (see `log.condition` in the Nextcloud documentation).
+Every entry names the actor: the user id of an account, `[share]` with the id of a public participant, `[console]` for `occ` commands, `[cron]` for background jobs or `[unknown]`. Entries are written with the log level `info`, so logging has to be enabled for `admin_audit` (see `log.condition` in the Nextcloud documentation).
 
-Changes made by background jobs, like the automatic deletion of archived polls or the cleanup after the deletion of a user or group, are not logged.
+Polls deleted by background jobs are logged with the reason: the retention time of archived polls expired or the account of the owner was deleted. Other changes made by background jobs, like the cleanup of shares after the deletion of a user or group, are not logged.
 
 ## Contribution Guidelines
 Please read the [Code of Conduct](https://nextcloud.com/community/code-of-conduct/). This document offers some guidance to ensure Nextcloud participants can cooperate effectively in a positive and inspiring atmosphere, and to explain how together we can strengthen and support each other.

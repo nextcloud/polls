@@ -28,6 +28,7 @@ use OCA\Polls\Event\OptionEvent;
 use OCA\Polls\Event\OptionUnconfirmedEvent;
 use OCA\Polls\Event\OptionUpdatedEvent;
 use OCA\Polls\Event\PollArchivedEvent;
+use OCA\Polls\Event\PollAutoDeletedEvent;
 use OCA\Polls\Event\PollCloseEvent;
 use OCA\Polls\Event\PollCreatedEvent;
 use OCA\Polls\Event\PollDeletedEvent;
@@ -136,6 +137,7 @@ class Application extends App implements IBootstrap {
 
 		$context->registerEventListener(PollEvent::class, PollListener::class);
 		$context->registerEventListener(PollArchivedEvent::class, PollListener::class);
+		$context->registerEventListener(PollAutoDeletedEvent::class, PollListener::class);
 		$context->registerEventListener(PollCreatedEvent::class, PollListener::class);
 		$context->registerEventListener(PollDeletedEvent::class, PollListener::class);
 		$context->registerEventListener(PollExpiredEvent::class, PollListener::class);

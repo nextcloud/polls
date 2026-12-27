@@ -10,6 +10,7 @@ namespace OCA\Polls\Listener;
 
 use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Db\Watch;
+use OCA\Polls\Event\PollAutoDeletedEvent;
 use OCA\Polls\Event\PollDeletedEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\PollOwnerChangeEvent;
@@ -25,7 +26,7 @@ class PollListener extends BaseListener {
 	];
 
 	public function handle(Event $event) : void {
-		if ($event instanceof PollDeletedEvent) {
+		if ($event instanceof PollDeletedEvent || $event instanceof PollAutoDeletedEvent) {
 			// The poll is already gone. Log, activity and watch entries
 			// reference the poll and can't be written anymore
 			$this->event = $event;
@@ -48,6 +49,12 @@ class PollListener extends BaseListener {
 				Operation::PollDeleted,
 				'Poll %s of user %s was deleted by %s',
 				['pollId' => $this->event->getPollId(), 'owner' => $this->event->getPollOwner(), 'actor' => $this->auditManager->getActor()],
+			);
+		} elseif ($this->event instanceof PollAutoDeletedEvent) {
+			$this->auditManager->log(
+				Operation::PollDeleted,
+				'Poll %s of user %s was deleted by %s (%s)',
+				['pollId' => $this->event->getPollId(), 'owner' => $this->event->getPollOwner(), 'actor' => '[cron]', 'reason' => $this->event->getReason()],
 			);
 		} elseif ($this->event instanceof PollOwnerChangeEvent) {
 			$this->auditManager->log(
