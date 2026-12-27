@@ -16,6 +16,7 @@ use OCA\Polls\Event\OptionEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\ShareEvent;
 use OCA\Polls\Event\VoteEvent;
+use OCA\Polls\Model\User\Console;
 use OCA\Polls\UserSession;
 use OCP\Activity\IEvent as ActivityEvent;
 use OCP\Activity\IManager as ActivityManager;
@@ -48,7 +49,8 @@ class ActivityService {
 		$this->l10n = $this->transFactory->get($this->activityEvent->getApp(), $language);
 
 		try {
-			$this->userIsActor = $this->activityEvent->getAuthor() === $this->userSession->getCurrentUserId();
+			$this->userIsActor = $this->activityEvent->getAuthor() !== ''
+				&& $this->activityEvent->getAuthor() === $this->userSession->getCurrentUserId();
 		} catch (\Exception $e) {
 			$this->userIsActor = false;
 		}
@@ -82,8 +84,11 @@ class ActivityService {
 	}
 
 	private function publishActivityEvent(): void {
-		$this->activityEvent->setAffectedUser($this->baseEvent->getActor());
-		$this->activityManager->publish($this->activityEvent);
+		// only persons have an activity stream
+		if (!in_array($this->baseEvent->getActor(), ['', Console::ID], true)) {
+			$this->activityEvent->setAffectedUser($this->baseEvent->getActor());
+			$this->activityManager->publish($this->activityEvent);
+		}
 
 		// add additional event for poll owner if not actor
 		if ($this->baseEvent->getActor() !== $this->baseEvent->getPollOwner()) {

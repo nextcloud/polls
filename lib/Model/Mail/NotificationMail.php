@@ -16,6 +16,7 @@ use OCA\Polls\Event\CommentEvent;
 use OCA\Polls\Event\OptionEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\VoteEvent;
+use OCA\Polls\Model\User\Console;
 
 class NotificationMail extends MailBase {
 	protected const TEMPLATE_CLASS = Application::APP_ID . '.Notification';
@@ -55,7 +56,11 @@ class NotificationMail extends MailBase {
 			return $this->l10n->t('A participant');
 		}
 
-		return $this->getUser($logItem->getUserId())->getDisplayName();
+		$user = $this->getUser($logItem->getUserId());
+		if ($user instanceof Console) {
+			$user->setLanguageCode($this->l10n->getLanguageCode());
+		}
+		return $user->getDisplayName();
 	}
 
 	private function getComposedLogString(Log $logItem, string $displayName): string {
