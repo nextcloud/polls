@@ -221,7 +221,9 @@ class ActivityService {
 			],
 			ShareEvent::CHANGE_LABEL => [
 				self::FIRST_PERSON_FULL => $this->l10n->t('You have changed the share label'),
+				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} has changed the share label'),
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have changed the share label'),
+				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} has changed the share label'),
 			],
 			ShareEvent::CHANGE_TYPE => [
 				self::FIRST_PERSON_FULL => $this->l10n->t('You have changed the share type'),
