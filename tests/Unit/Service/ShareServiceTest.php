@@ -137,7 +137,7 @@ class ShareServiceTest extends UnitTestCase {
 		$this->assertAuditEvent($events, 'polls.share.created', 'Share %s of type %s for %s was created in poll %s by %s', [
 			'shareId' => $share->getId(),
 			'shareType' => Share::TYPE_PUBLIC,
-			'userId' => $share->getUserId(),
+			'userId' => '[public]',
 			'pollId' => $this->poll->getId(),
 			'actor' => 'admin',
 		]);

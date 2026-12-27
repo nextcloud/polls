@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace OCA\Polls\Listener;
 
 use OCA\Polls\AuditLog\Operation;
+use OCA\Polls\Db\Share;
 use OCA\Polls\Db\Watch;
 use OCA\Polls\Event\ShareCreateEvent;
 use OCA\Polls\Event\ShareDeletedEvent;
@@ -41,14 +42,14 @@ class ShareListener extends BaseListener {
 			$this->auditManager->log(
 				Operation::ShareCreated,
 				'Share %s of type %s for %s was created in poll %s by %s',
-				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
+				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
 			);
 		} elseif ($this->event instanceof ShareDeletedEvent && $share->getDeleted()) {
 			// the event is used for restored shares as well
 			$this->auditManager->log(
 				Operation::ShareDeleted,
 				'Share %s of type %s for %s in poll %s was deleted by %s',
-				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
+				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
 			);
 		} elseif ($this->event instanceof ShareTypeChangedEvent) {
 			$this->auditManager->log(
@@ -57,5 +58,12 @@ class ShareListener extends BaseListener {
 				['shareId' => $share->getId(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'type' => $share->getType(), 'actor' => $this->auditManager->getActor()],
 			);
 		}
+	}
+
+	/**
+	 * The user id of a public share is its token, which grants access to the poll and must not be logged
+	 */
+	private function getSharee(Share $share) : string {
+		return $share->getType() === Share::TYPE_PUBLIC ? '[public]' : $share->getUserId();
 	}
 }
