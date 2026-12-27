@@ -15,6 +15,7 @@ use OCA\Polls\Model\Group\ContactGroup;
 use OCA\Polls\Model\Group\Group;
 use OCA\Polls\Model\Group\Team;
 use OCA\Polls\Model\User\Admin;
+use OCA\Polls\Model\User\Console;
 use OCA\Polls\Model\User\Contact;
 use OCA\Polls\Model\User\Email;
 use OCA\Polls\Model\User\GenericUser;
@@ -59,6 +60,10 @@ class UserMapper extends QBMapper {
 	public function getUser(string $userId, ?int $pollId = null): UserBase {
 		if ($userId === '') {
 			return new UserBase($userId, UserBase::TYPE_EMPTY);
+		}
+
+		if ($userId === Console::ID) {
+			return new Console();
 		}
 
 		try {

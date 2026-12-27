@@ -19,6 +19,7 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareChangedDisplayNameEvent;
 use OCA\Polls\Event\ShareChangedEmailEvent;
 use OCA\Polls\Event\ShareChangedLabelEvent;
@@ -570,11 +571,12 @@ class ShareService {
 		try {
 			$share = $this->createNewShare($pollId, $shareUser);
 			$this->dispatchShareCreated($share);
+			$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 		} catch (ShareAlreadyExistsException $e) {
+			// nothing changed, so no event is needed
 			$share = $e->getShare();
 		}
 
-		$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 		return $share;
 	}
 
@@ -606,14 +608,13 @@ class ShareService {
 			$share = $this->createNewShare($pollOrPollGroupId, $userGroup, $preventInvitation, $purpose);
 			if ($share->getPollId()) {
 				$this->dispatchShareCreated($share);
+				$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 			}
 		} catch (ShareAlreadyExistsException $e) {
+			// nothing changed, so no event is needed
 			$share = $e->getShare();
 		}
 
-		if ($share->getPollId()) {
-			$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
-		}
 		return $share;
 	}
 
@@ -678,6 +679,7 @@ class ShareService {
 				$this->userSession->getCurrentUser(),
 				preventInvitation: true
 			);
+			$this->eventDispatcher->dispatchTyped(new ShareAutoCreateEvent($this->share));
 		} catch (ShareAlreadyExistsException) {
 			$this->share = $this->shareMapper->findByPollAndUser(
 				$this->share->getPollIdOrFail(),
@@ -836,7 +838,9 @@ class ShareService {
 					if ($share->getType() === UserBase::TYPE_ADMIN) {
 						$share->setType(UserBase::TYPE_USER);
 					}
-					$share = $this->shareMapper->update($share);
+					// The share grants access again, so treat it as a new share
+					$this->share = $this->shareMapper->update($share);
+					return $this->share;
 				}
 				// return existing undeleted share
 				throw new ShareAlreadyExistsException('Share already exists', $share);

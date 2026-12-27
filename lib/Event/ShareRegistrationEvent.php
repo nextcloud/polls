@@ -16,4 +16,11 @@ class ShareRegistrationEvent extends ShareEvent {
 		parent::__construct($share);
 		$this->eventId = self::REGISTRATION;
 	}
+
+	/**
+	 * Guests get their identity with the registration, the session still belongs to the public share
+	 */
+	public function getActor(): string {
+		return $this->share->getUserId();
+	}
 }

@@ -362,13 +362,14 @@ class PollService {
 			throw new AlreadyDeletedException('Poll not found, assume already deleted');
 		}
 
-		$this->eventDispatcher->dispatchTyped(new PollDeletedEvent($this->poll));
-
+		// The event loads the poll, so it has to be created before the deletion
+		$event = new PollDeletedEvent($this->poll);
 		$this->pollMapper->delete($this->poll);
 		$this->eventDispatcher->dispatchTyped(Operation::PollDeleted->event(
 			'Poll %s of user %s was deleted',
 			['pollId' => $this->poll->getId(), 'owner' => $this->poll->getOwner()],
 		));
+		$this->eventDispatcher->dispatchTyped($event);
 		return $this->poll;
 	}
 

@@ -16,6 +16,7 @@ use OCA\Polls\Event\CommentEvent;
 use OCA\Polls\Event\OptionEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\VoteEvent;
+use OCA\Polls\Model\User\Console;
 
 class NotificationMail extends MailBase {
 	protected const TEMPLATE_CLASS = Application::APP_ID . '.Notification';
@@ -55,7 +56,11 @@ class NotificationMail extends MailBase {
 			return $this->l10n->t('A participant');
 		}
 
-		return $this->getUser($logItem->getUserId())->getDisplayName();
+		$user = $this->getUser($logItem->getUserId());
+		if ($user instanceof Console) {
+			$user->setLanguageCode($this->l10n->getLanguageCode());
+		}
+		return $user->getDisplayName();
 	}
 
 	private function getComposedLogString(Log $logItem, string $displayName): string {
@@ -73,7 +78,7 @@ class NotificationMail extends MailBase {
 			Log::MSG_ID_ADDPOLL => $this->l10n->t('%s created the poll.', [$displayName]),
 			PollEvent::ADD => $this->l10n->t('%s created the poll.', [$displayName]),
 			PollEvent::UPDATE => $this->l10n->t('Updated poll configuration. Please check your votes.'),
-			PollEvent::DELETE => $this->l10n->t('The poll has been deleted.'),
+			PollEvent::ARCHIVE => $this->l10n->t('The poll has been archived.'),
 			PollEvent::RESTORE => $this->l10n->t('The poll has been restored.'),
 			PollEvent::EXPIRE => $this->l10n->t('The poll has been closed.'),
 			PollEvent::CLOSE => $this->l10n->t('The poll has been closed.'),
