@@ -3,6 +3,7 @@ OC.L10N.register(
     {
     "Group" : "Gruppo",
     "Team" : "Equipa",
+    "Contact" : "Contacto",
     "User" : "User",
     "Delete" : "Deler",
     "Unknown error" : "Error incognite",
