@@ -36,8 +36,14 @@ class AuditManager {
 	 *
 	 * An unknown actor has to be recognizable in the audit log and must not be attributed to someone else.
 	 * Brackets are not allowed in user ids, so the markers can't be mistaken for an account.
+	 *
+	 * @param string $guestId id of a guest, whose session still belongs to the public share
 	 */
-	public function getActor(): string {
+	public function getActor(string $guestId = ''): string {
+		if ($guestId !== '' && !$this->userSession->getIsLoggedIn()) {
+			return '[share] ' . $guestId;
+		}
+
 		$actorId = $this->userSession->getActorId();
 		if ($actorId === '') {
 			return '[unknown]';

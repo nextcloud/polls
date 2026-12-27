@@ -173,6 +173,42 @@ class ShareServiceTest extends UnitTestCase {
 		$this->assertCount(0, $this->recordEvents(ShareAutoCreateEvent::class, $open));
 	}
 
+	public function testOpeningPublicShareLogsAuditEvent(): void {
+		$publicShare = $this->addForeignPublicShare();
+		$share = null;
+		$events = $this->recordAuditEvents(function () use ($publicShare, &$share): void {
+			$share = $this->shareService->getEffectiveShare($publicShare->getToken());
+		});
+
+		$this->assertAccessViaPublicShare($events, $share, $publicShare, 'admin');
+	}
+
+	public function testGuestRegistrationLogsAuditEvent(): void {
+		$publicShare = $this->addForeignPublicShare();
+		Server::get(IUserSession::class)->setUser(null);
+		$this->userSession->cleanSession();
+		$this->session->set(UserSession::SESSION_KEY_SHARE_TOKEN, $publicShare->getToken());
+
+		$share = null;
+		$events = $this->recordAuditEvents(function () use ($publicShare, &$share): void {
+			$share = $this->shareService->registerGuest($publicShare->getToken(), 'Registered Guest');
+		});
+
+		$this->assertSame(Share::TYPE_EXTERNAL, $share->getType());
+		$this->assertAccessViaPublicShare($events, $share, $publicShare, '[share] ' . $share->getUserId());
+	}
+
+	private function assertAccessViaPublicShare(array $events, Share $share, Share $publicShare, string $actor): void {
+		$this->assertAuditEvent($events, 'polls.share.created', 'Share %s of type %s for %s was created in poll %s via public share %s by %s', [
+			'shareId' => $share->getId(),
+			'shareType' => $share->getType(),
+			'userId' => $share->getUserId(),
+			'pollId' => $publicShare->getPollId(),
+			'publicShareId' => $publicShare->getId(),
+			'actor' => $actor,
+		]);
+	}
+
 	/**
 	 * Public share of a poll, the current user has no access to
 	 */

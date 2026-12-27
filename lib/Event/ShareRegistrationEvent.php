@@ -12,6 +12,7 @@ use OCA\Polls\Db\Share;
 class ShareRegistrationEvent extends ShareEvent {
 	public function __construct(
 		protected Share $share,
+		private int $publicShareId,
 	) {
 		parent::__construct($share);
 		$this->eventId = self::REGISTRATION;
@@ -22,5 +23,12 @@ class ShareRegistrationEvent extends ShareEvent {
 	 */
 	public function getActor(): string {
 		return $this->share->getUserId();
+	}
+
+	/**
+	 * Id of the public share, which was used to get access
+	 */
+	public function getPublicShareId(): int {
+		return $this->publicShareId;
 	}
 }

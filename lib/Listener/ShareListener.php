@@ -11,9 +11,11 @@ namespace OCA\Polls\Listener;
 use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Db\Share;
 use OCA\Polls\Db\Watch;
+use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareCreateEvent;
 use OCA\Polls\Event\ShareDeletedEvent;
 use OCA\Polls\Event\ShareEvent;
+use OCA\Polls\Event\ShareRegistrationEvent;
 use OCA\Polls\Event\ShareTypeChangedEvent;
 use OCA\Polls\Exceptions\InvalidClassException;
 
@@ -43,6 +45,13 @@ class ShareListener extends BaseListener {
 				Operation::ShareCreated,
 				'Share %s of type %s for %s was created in poll %s by %s',
 				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $this->getSharee($share), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
+			);
+		} elseif ($this->event instanceof ShareAutoCreateEvent || $this->event instanceof ShareRegistrationEvent) {
+			// Users and guests get a personal share, when they enter a poll via a public share
+			$this->auditManager->log(
+				Operation::ShareCreated,
+				'Share %s of type %s for %s was created in poll %s via public share %s by %s',
+				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'publicShareId' => $this->event->getPublicShareId(), 'actor' => $this->auditManager->getActor($share->getUserId())],
 			);
 		} elseif ($this->event instanceof ShareDeletedEvent && $share->getDeleted()) {
 			// the event is used for restored shares as well
