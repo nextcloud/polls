@@ -28,9 +28,9 @@ class VoteListener extends BaseListener {
 		$this->auditManager->log(
 			Operation::VotesDeleted,
 			$this->event->isOrphanedOnly()
-				? 'Orphaned votes of user %s were deleted from poll %s by another user'
-				: 'Votes of user %s were deleted from poll %s by another user',
-			['userId' => $this->event->getParticipantId(), 'pollId' => $this->event->getPollId()],
+				? 'Orphaned votes of user %s were deleted from poll %s by %s'
+				: 'Votes of user %s were deleted from poll %s by %s',
+			['userId' => $this->event->getParticipantId(), 'pollId' => $this->event->getPollId(), 'actor' => $this->auditManager->getActor()],
 		);
 	}
 

@@ -189,13 +189,13 @@ class PollServiceTest extends UnitTestCase {
 
 		$events = $this->recordAuditEvents(fn () => $this->pollService->delete($poll->getId()));
 
-		$this->assertAuditEvent($events, 'polls.poll.deleted', 'Poll %s of user %s was deleted', ['pollId' => $poll->getId(), 'owner' => 'admin']);
+		$this->assertAuditEvent($events, 'polls.poll.deleted', 'Poll %s of user %s was deleted by %s', ['pollId' => $poll->getId(), 'owner' => 'admin', 'actor' => 'admin']);
 	}
 
 	public function testTransferPollLogsAuditEvent(): void {
 		$events = $this->recordAuditEvents(fn () => $this->pollService->transferPoll($this->poll->getId(), 'admin'));
 
-		$this->assertAuditEvent($events, 'polls.poll.owner_changed', 'Ownership of poll %s was transferred from %s to %s', ['pollId' => $this->poll->getId(), 'previousOwner' => 'admin', 'newOwner' => 'admin']);
+		$this->assertAuditEvent($events, 'polls.poll.owner_changed', 'Ownership of poll %s was transferred from %s to %s by %s', ['pollId' => $this->poll->getId(), 'previousOwner' => 'admin', 'newOwner' => 'admin', 'actor' => 'admin']);
 	}
 
 	public function testDeleteDispatchesEventAfterDeletion(): void {

@@ -234,7 +234,7 @@ class VoteServiceTest extends UnitTestCase {
 			fn () => $this->voteService->deleteUserFromPoll($this->poll->getId(), self::EXTERNAL_USER_ID, deleteOnlyOrphaned: true)
 		);
 
-		$this->assertAuditEvent($events, 'polls.votes.deleted', 'Orphaned votes of user %s were deleted from poll %s by another user', ['userId' => self::EXTERNAL_USER_ID, 'pollId' => $this->poll->getId()]);
+		$this->assertAuditEvent($events, 'polls.votes.deleted', 'Orphaned votes of user %s were deleted from poll %s by %s', ['userId' => self::EXTERNAL_USER_ID, 'pollId' => $this->poll->getId(), 'actor' => 'admin']);
 	}
 
 	public function testDeletingOrphanedVotesDispatchesEventOnlyIfVotesWereDeleted(): void {
@@ -258,7 +258,7 @@ class VoteServiceTest extends UnitTestCase {
 			$userId = $this->voteService->deleteUserFromPoll($this->poll->getId(), self::EXTERNAL_USER_ID);
 		});
 		$this->assertSame(self::EXTERNAL_USER_ID, $userId);
-		$this->assertAuditEvent($events, 'polls.votes.deleted', 'Votes of user %s were deleted from poll %s by another user', ['userId' => self::EXTERNAL_USER_ID, 'pollId' => $this->poll->getId()]);
+		$this->assertAuditEvent($events, 'polls.votes.deleted', 'Votes of user %s were deleted from poll %s by %s', ['userId' => self::EXTERNAL_USER_ID, 'pollId' => $this->poll->getId(), 'actor' => 'admin']);
 
 		$remainingVotes = $this->voteMapper->findByPollAndUser($this->poll->getId(), self::EXTERNAL_USER_ID);
 		$this->assertEmpty($remainingVotes);

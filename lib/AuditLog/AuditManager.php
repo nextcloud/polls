@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace OCA\Polls\AuditLog;
 
+use OCA\Polls\Model\User\Console;
+use OCA\Polls\UserSession;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -18,6 +20,7 @@ class AuditManager {
 	/** @psalm-suppress PossiblyUnusedMethod */
 	public function __construct(
 		private IEventDispatcher $eventDispatcher,
+		private UserSession $userSession,
 	) {
 	}
 
@@ -26,5 +29,22 @@ class AuditManager {
 	 */
 	public function log(Operation $operation, string $message, array $parameters): void {
 		$this->eventDispatcher->dispatchTyped($operation->event($message, $parameters));
+	}
+
+	/**
+	 * Name who performed the action
+	 *
+	 * An unknown actor has to be recognizable in the audit log and must not be attributed to someone else.
+	 * Brackets are not allowed in user ids, so the markers can't be mistaken for an account.
+	 */
+	public function getActor(): string {
+		$actorId = $this->userSession->getActorId();
+		if ($actorId === '') {
+			return '[unknown]';
+		}
+		if ($actorId === Console::ID || $this->userSession->getIsLoggedIn()) {
+			return $actorId;
+		}
+		return '[share] ' . $actorId;
 	}
 }

@@ -78,6 +78,8 @@ When the `admin_audit` app is enabled, Polls writes these entries to the audit l
 | `polls.votes.deleted` | The votes of a participant are deleted by another user |
 | `polls.app_settings.updated` | An administrator changes the app settings |
 
+Every entry names the actor: the user id of an account, `[share]` with the id of a public participant, `[console]` for `occ` commands or `[unknown]`. Entries are written with the log level `info`, so logging has to be enabled for `admin_audit` (see `log.condition` in the Nextcloud documentation).
+
 Changes made by background jobs, like the automatic deletion of archived polls or the cleanup after the deletion of a user or group, are not logged.
 
 ## Contribution Guidelines

@@ -40,21 +40,21 @@ class ShareListener extends BaseListener {
 		if ($this->event instanceof ShareCreateEvent) {
 			$this->auditManager->log(
 				Operation::ShareCreated,
-				'Share %s of type %s for %s was created in poll %s',
-				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId()],
+				'Share %s of type %s for %s was created in poll %s by %s',
+				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
 			);
 		} elseif ($this->event instanceof ShareDeletedEvent && $share->getDeleted()) {
 			// the event is used for restored shares as well
 			$this->auditManager->log(
 				Operation::ShareDeleted,
-				'Share %s of type %s for %s in poll %s was deleted',
-				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId()],
+				'Share %s of type %s for %s in poll %s was deleted by %s',
+				['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'actor' => $this->auditManager->getActor()],
 			);
 		} elseif ($this->event instanceof ShareTypeChangedEvent) {
 			$this->auditManager->log(
 				Operation::ShareRoleChanged,
-				'Share %s of user %s in poll %s was changed to type %s',
-				['shareId' => $share->getId(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'type' => $share->getType()],
+				'Share %s of user %s in poll %s was changed to type %s by %s',
+				['shareId' => $share->getId(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId(), 'type' => $share->getType(), 'actor' => $this->auditManager->getActor()],
 			);
 		}
 	}

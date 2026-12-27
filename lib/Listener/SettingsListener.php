@@ -25,8 +25,8 @@ class SettingsListener extends BaseListener {
 		}
 		$this->auditManager->log(
 			Operation::AppSettingsUpdated,
-			'Polls app settings were changed: %s',
-			['changedKeys' => implode(', ', $this->event->getChangedKeys())],
+			'Polls app settings (%s) were changed by %s',
+			['changedKeys' => implode(', ', $this->event->getChangedKeys()), 'actor' => $this->auditManager->getActor()],
 		);
 	}
 }
