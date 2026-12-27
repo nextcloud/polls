@@ -137,6 +137,7 @@ class TableManager extends DbManager {
 
 		$messages = [];
 		$columns = TableSchema::TABLES[$tableName];
+		$uniqueIndices = TableSchema::UNIQUE_INDICES[$tableName] ?? [];
 
 		// Ensure the table name is prefixed correctly
 		$tableName = $this->getTableName($tableName);
@@ -184,6 +185,12 @@ class TableManager extends DbManager {
 
 		if ($tableCreated) {
 			$table->setPrimaryKey(['id']);
+			// The app relies on the unique indices, so they have to be part of the schema. Repair steps and
+			// postSchemaChange() are skipped on first time installations and by occ db:convert-type.
+			// Existing tables have to be cleaned first and are left to IndexManager::ensureUniqueIndices()
+			foreach ($uniqueIndices as $definition) {
+				$table->addUniqueIndex($definition['columns']);
+			}
 		}
 		return $messages;
 	}
@@ -439,13 +446,7 @@ class TableManager extends DbManager {
 		}
 
 		$qb = $this->connection->getQueryBuilder();
-
-		// identify duplicates
-		$selection = $qb->selectDistinct('t1.id')
-			->from($table, 't1')
-			->innerJoin('t1', $table, 't2', $qb->expr()->lt('t1.id', 't2.id'));
-
-		$i = 0;
+		$partition = [];
 
 		foreach ($columns as $column) {
 			if (!$this->schema->getTable($this->dbPrefix . $table)->hasColumn($column)) {
@@ -453,52 +454,47 @@ class TableManager extends DbManager {
 				return 0;
 			}
 
+			// Quote column names to avoid conflicts with reserved keywords
+			// like 'table' used as a column name in oc_polls_watch.
+			$columnName = $qb->getColumnName($column);
+
 			// NULL-safe comparison: a UNIQUE index never catches "duplicate" NULLs on
 			// its own. Where the schema declares a default, NULL and that default
 			// represent the same "unset" state (e.g. a nullish and an already
 			// normalized poll_id/group_id = 0 are the same logical value), so compare
-			// both sides through the declared default via COALESCE. Without a known
-			// default, fall back to treating two NULLs as equal.
+			// through the declared default via COALESCE. Without a known default,
+			// two NULLs are equal, since PARTITION BY puts them into the same partition.
 			$default = TableSchema::TABLES[$table][$column]['options']['default'] ?? null;
-
 			if ($default !== null) {
-				// Create quoted columns to avoid conflict with reserved keywords
-				// like 'table' used as a column name in oc_polls_watch.
-				// createFunction() expects raw sql strings
-				$t1column = $qb->getColumnName($column, 't1');
-				$t2column = $qb->getColumnName($column, 't2');
-
 				$defaultType = is_int($default) ? IQueryBuilder::PARAM_INT : IQueryBuilder::PARAM_STR;
-				$columnsMatch = $qb->expr()->eq(
-					$qb->createFunction('COALESCE(' . $t1column . ', ' . $qb->createNamedParameter($default, $defaultType) . ')'),
-					$qb->createFunction('COALESCE(' . $t2column . ', ' . $qb->createNamedParameter($default, $defaultType) . ')')
-				);
-			} else {
-				// expr()->eq()/isNull() quote their column name arguments themselves,
-				$columnsMatch = $qb->expr()->orX(
-					$qb->expr()->eq('t1.' . $column, 't2.' . $column),
-					$qb->expr()->andX(
-						$qb->expr()->isNull('t1.' . $column),
-						$qb->expr()->isNull('t2.' . $column)
-					)
-				);
+				$columnName = 'COALESCE(' . $columnName . ', ' . $qb->createNamedParameter($default, $defaultType) . ')';
 			}
-
-			if ($i > 0) {
-				$selection->andWhere($columnsMatch);
-			} else {
-				$selection->where($columnsMatch);
-			}
-			$i++;
+			$partition[] = $columnName;
 		}
 
-		$duplicates = $qb->executeQuery()->fetchAll(PDO::FETCH_COLUMN);
+		// Number the records of each set of duplicates, starting with the newest one, which is kept.
+		// This needs one pass only, a self join would grow quadratically with the table size,
+		// because the unique index is missing exactly when there are duplicates.
+		$numbered = $this->connection->getQueryBuilder();
+		$numbered->select('id')
+			->selectAlias($numbered->createFunction('ROW_NUMBER() OVER (PARTITION BY ' . implode(', ', $partition) . ' ORDER BY ' . $numbered->getColumnName('id') . ' DESC)'), 'row_num')
+			->from($table);
 
-		$this->connection->getQueryBuilder()
-			->delete($table)
-			->where('id in (:ids)')
-			->setParameter('ids', $duplicates, IQueryBuilder::PARAM_INT_ARRAY)
-			->executeStatement();
+		$qb->select('d.id')
+			->from($qb->createFunction('(' . $numbered->getSQL() . ')'), 'd')
+			->where($qb->expr()->gt('d.row_num', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$duplicates = $result->fetchAll(PDO::FETCH_COLUMN);
+		$result->closeCursor();
+
+		// databases limit the number of parameters per query
+		foreach (array_chunk($duplicates, 1000) as $ids) {
+			$delete = $this->connection->getQueryBuilder();
+			$delete->delete($table)
+				->where($delete->expr()->in('id', $delete->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)))
+				->executeStatement();
+		}
 		return count($duplicates);
 	}
 

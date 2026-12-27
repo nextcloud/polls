@@ -488,4 +488,66 @@ class IndexManager extends DbManager {
 
 		return $messages;
 	}
+
+	/**
+	 * Get all unique indices, which do not exist in the database, regardless of their name
+	 *
+	 * @return array<string, list<string[]>> list of the columns per missing index, by unprefixed table name
+	 */
+	public function getMissingUniqueIndices(): array {
+		$this->createSchema();
+		$missing = [];
+
+		foreach (TableSchema::UNIQUE_INDICES as $tableName => $uniqueIndices) {
+			$prefixedTable = $this->getTableName($tableName);
+			if (!$this->schema->hasTable($prefixedTable)) {
+				continue;
+			}
+
+			$indices = $this->schema->getTable($prefixedTable)->getIndexes();
+			foreach ($uniqueIndices as $definition) {
+				foreach ($indices as $index) {
+					if ($index->isUnique() && $this->columnsMatch($index->getUnquotedColumns(), $definition['columns'])) {
+						continue 2;
+					}
+				}
+				$missing[$tableName][] = $definition['columns'];
+			}
+		}
+
+		return $missing;
+	}
+
+	/**
+	 * Create all missing unique indices directly in the database
+	 * Every table is migrated on its own, so a failure does not affect the indices of the other tables.
+	 *
+	 * @return string[] logged messages
+	 */
+	public function ensureUniqueIndices(): array {
+		$messages = [];
+
+		foreach ($this->getMissingUniqueIndices() as $tableName => $indices) {
+			$nested = $this->connection->inTransaction();
+			try {
+				$this->createSchema();
+				foreach ($indices as $columns) {
+					$messages[] = $this->createIndex($tableName, '', $columns, true);
+				}
+				$this->migrateToSchema();
+			} catch (Exception $e) {
+				// The migrator leaves its transaction open on errors
+				if (!$nested && $this->connection->inTransaction()) {
+					$this->connection->rollBack();
+				}
+				$this->logger->error('Unique indices of table {table} could not be created', [
+					'table' => $this->dbPrefix . $tableName,
+					'exception' => $e,
+				]);
+				$messages[] = 'Failed to create unique indices for ' . $this->dbPrefix . $tableName . ': ' . $e->getMessage();
+			}
+		}
+
+		return $messages ?: ['All unique indices exist'];
+	}
 }
