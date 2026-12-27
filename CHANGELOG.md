@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased] - tbd
 
 ### Fixed
+ - Notifications about invitations, owner changes, archived and deleted polls were not shown
+ - The previous owner was not notified, if a poll was transferred by occ
  - No invitation mail was sent after successful registration with email address
  - Require edit permission for shifting date options
 

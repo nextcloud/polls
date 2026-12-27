@@ -48,12 +48,18 @@ class NotificationService {
 	}
 
 	public function sendInvitation(int $pollId, string $recipient): void {
+		$params = [
+			'pollId' => $pollId,
+			'recipient' => $recipient,
+			'actor' => $this->userSession->getActorId(),
+		];
+
 		$notification = $this->notificationManager->createNotification();
 		$notification->setApp(Application::APP_ID)
 			->setUser($recipient)
 			->setDateTime(new DateTime())
 			->setObject('poll', strval($pollId))
-			->setSubject(Notifier::NOTIFY_INVITATION, ['pollId' => $pollId, 'recipient' => $recipient]);
+			->setSubject(Notifier::NOTIFY_INVITATION, $params);
 		$this->notificationManager->notify($notification);
 	}
 
