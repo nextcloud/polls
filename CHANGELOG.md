@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
  - Settings for mail and push notifications of activities
+ - Setting to disable push notifications for invitations
 
 ### Fixed
  - Notifications about invitations, owner changes, archived and deleted polls were not shown

@@ -16,6 +16,7 @@ use OCA\Polls\Event\VoteEvent;
 use OCA\Polls\Filter\ActivityFilter;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Service\ActivityService;
+use OCA\Polls\Settings\Activity\InvitationSetting;
 use OCA\Polls\Settings\Activity\VoteSetting;
 use OCP\Activity\IManager;
 use OCP\App\IAppManager;
@@ -70,6 +71,16 @@ class ActivitySettingsTest extends TestCase {
 				$this->assertStringNotContainsString('indescribable', $message, $name);
 			}
 		}
+	}
+
+	public function testInvitationMailsCanNotBeDisabled(): void {
+		$setting = Server::get(IManager::class)->getSettingById(InvitationSetting::IDENTIFIER);
+
+		$this->assertSame('polls', $setting->getGroupIdentifier());
+		$this->assertFalse($setting->canChangeMail());
+		$this->assertTrue($setting->isDefaultEnabledMail());
+		$this->assertTrue($setting->canChangeNotification());
+		$this->assertTrue($setting->isDefaultEnabledNotification());
 	}
 
 	public function testSettingsDependOnActivityUsage(): void {
