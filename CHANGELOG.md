@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
  - No invitation mail was sent after successful registration with email address
+ - Indices and foreign keys were not created on first time installations
  - Require edit permission for shifting date options
  - Do not publish vote activities in locked anonymous polls
 
