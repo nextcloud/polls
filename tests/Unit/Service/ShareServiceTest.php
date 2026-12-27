@@ -12,6 +12,7 @@ use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
+use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareCreateEvent;
 use OCA\Polls\Exceptions\InvalidShareTypeException;
 use OCA\Polls\Model\Settings\SystemSettings;
@@ -36,6 +37,7 @@ class ShareServiceTest extends UnitTestCase {
 	private SystemSettings $originalSystemSettings;
 
 	private Poll $poll;
+	private ?Poll $foreignPoll = null;
 	private Share $userShare;
 
 	protected function setUp(): void {
@@ -77,6 +79,9 @@ class ShareServiceTest extends UnitTestCase {
 		// Shares cascade-delete with the poll
 		try {
 			$this->pollMapper->delete($this->poll);
+			if ($this->foreignPoll !== null) {
+				$this->pollMapper->delete($this->foreignPoll);
+			}
 		} catch (\Exception) {
 		}
 		// Restore the real SystemSettings so other test classes are unaffected
@@ -133,6 +138,36 @@ class ShareServiceTest extends UnitTestCase {
 		$this->userShare->setDeleted(time());
 		$this->shareMapper->update($this->userShare);
 		$this->assertCount(1, $this->recordEvents(ShareCreateEvent::class, $add));
+	}
+
+	public function testOpeningPublicShareDispatchesAutoCreateEventOnce(): void {
+		$publicShare = $this->addForeignPublicShare();
+		$personalShare = null;
+		$open = function () use ($publicShare, &$personalShare): void {
+			$personalShare = $this->shareService->getEffectiveShare($publicShare->getToken());
+		};
+
+		$events = $this->recordEvents(ShareAutoCreateEvent::class, $open);
+		$this->assertCount(1, $events);
+		$this->assertSame('admin', $events[0]->getActor());
+		$this->assertSame(Share::TYPE_USER, $personalShare->getType());
+
+		// the user is already involved now
+		$this->assertCount(0, $this->recordEvents(ShareAutoCreateEvent::class, $open));
+	}
+
+	/**
+	 * Public share of a poll, the current user has no access to
+	 */
+	private function addForeignPublicShare(): Share {
+		$poll = $this->fm->instance('OCA\Polls\Db\Poll');
+		$poll->setOwner('someone_else');
+		$this->foreignPoll = $this->pollMapper->insert($poll);
+
+		$share = $this->fm->instance('OCA\Polls\Db\Share');
+		$share->setPollId($this->foreignPoll->getId());
+		$share->setType(Share::TYPE_PUBLIC);
+		return $this->shareMapper->insert($share);
 	}
 
 	/**

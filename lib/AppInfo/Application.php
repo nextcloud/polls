@@ -37,6 +37,7 @@ use OCA\Polls\Event\PollOwnerChangeEvent;
 use OCA\Polls\Event\PollReopenEvent;
 use OCA\Polls\Event\PollRestoredEvent;
 use OCA\Polls\Event\PollUpdatedEvent;
+use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareChangedDisplayNameEvent;
 use OCA\Polls\Event\ShareChangedEmailEvent;
 use OCA\Polls\Event\ShareChangedLabelEvent;
@@ -144,6 +145,7 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(PollCloseEvent::class, PollListener::class);
 
 		$context->registerEventListener(ShareEvent::class, ShareListener::class);
+		$context->registerEventListener(ShareAutoCreateEvent::class, ShareListener::class);
 		$context->registerEventListener(ShareChangedDisplayNameEvent::class, ShareListener::class);
 		$context->registerEventListener(ShareChangedLabelEvent::class, ShareListener::class);
 		$context->registerEventListener(ShareChangedEmailEvent::class, ShareListener::class);

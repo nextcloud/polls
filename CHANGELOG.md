@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
  - The previous owner was not notified, if a poll was transferred by occ
  - Mail notifications announced archived polls as deleted
  - Activities for locking and unlocking shares were swapped
+ - No activity was published, if a logged in user was automatically registered via a public share
  - No invitation mail was sent after successful registration with email address
  - Require edit permission for shifting date options
 

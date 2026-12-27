@@ -13,6 +13,7 @@ use OCA\Polls\Model\UserBase;
 abstract class ShareEvent extends BaseEvent {
 	public const ADD = 'share_add';
 	public const ADD_PUBLIC = 'share_add_public';
+	public const AUTO_ADD = 'share_auto_add';
 	public const CHANGE_EMAIL = 'share_change_email';
 	public const CHANGE_DISPLAY_NAME = 'share_change_display_name';
 	public const CHANGE_LABEL = 'share_change_label';

@@ -18,6 +18,7 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareChangedDisplayNameEvent;
 use OCA\Polls\Event\ShareChangedEmailEvent;
 use OCA\Polls\Event\ShareChangedLabelEvent;
@@ -665,6 +666,7 @@ class ShareService {
 				$this->userSession->getCurrentUser(),
 				preventInvitation: true
 			);
+			$this->eventDispatcher->dispatchTyped(new ShareAutoCreateEvent($this->share));
 		} catch (ShareAlreadyExistsException) {
 			$this->share = $this->shareMapper->findByPollAndUser(
 				$this->share->getPollIdOrFail(),

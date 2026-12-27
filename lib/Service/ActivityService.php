@@ -235,6 +235,12 @@ class ActivityService {
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have changed the registration constraints for the public share labeled {sharee}'),
 				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} has changed the registration constraints for the public share labeled {sharee}'),
 			],
+			ShareEvent::AUTO_ADD => [
+				self::FIRST_PERSON_FULL => $this->l10n->t('You were automatically registered to poll {pollTitle} via a public share'),
+				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} was automatically registered to poll {pollTitle} via a public share'),
+				self::FIRST_PERSON_FILTERED => $this->l10n->t('You were automatically registered via a public share'),
+				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} was automatically registered via a public share'),
+			],
 			ShareEvent::REGISTRATION => [
 				self::FIRST_PERSON_FULL => $this->l10n->t('You have registered to poll {pollTitle}'),
 				self::THIRD_PERSON_FULL => $this->l10n->t('{sharee} registered to poll {pollTitle}'),
