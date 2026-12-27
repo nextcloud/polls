@@ -10,6 +10,8 @@ namespace OCA\Polls\Event;
 use OCA\Polls\Db\Option;
 
 abstract class OptionEvent extends BaseEvent {
+	public const ACTIVITY_TYPE = 'polls_option';
+
 	public const ADD = 'option_add';
 	public const UPDATE = 'option_update';
 	public const CONFIRM = 'option_confirm';

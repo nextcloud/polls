@@ -151,7 +151,7 @@ abstract class BaseListener implements IEventListener {
 	protected function addActivity() : void {
 		if (($this->event instanceof BaseEvent)
 		  && $this->appSettings->getUseActivity()
-		  && boolval($this->event->getActivityType())
+		  && boolval($this->event->getActivitySubject())
 		  && boolval($this->event->getActivityObjectType())) {
 			$this->activityService->addActivity($this->event);
 		}

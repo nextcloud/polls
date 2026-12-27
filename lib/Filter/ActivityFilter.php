@@ -24,6 +24,12 @@ class ActivityFilter implements \OCP\Activity\IFilter {
 	private $l10n;
 	private $urlGenerator;
 	private const ALLOWED_TYPES = [
+		PollEvent::ACTIVITY_TYPE,
+		OptionEvent::ACTIVITY_TYPE,
+		VoteEvent::ACTIVITY_TYPE,
+		CommentEvent::ACTIVITY_TYPE,
+		ShareEvent::ACTIVITY_TYPE,
+		// Types of activities created by former versions
 		ShareEvent::ADD,
 		ShareEvent::ADD_PUBLIC,
 		ShareEvent::AUTO_ADD,

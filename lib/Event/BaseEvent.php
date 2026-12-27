@@ -18,6 +18,9 @@ use OCA\Polls\UserSession;
 use OCP\EventDispatcher\Event;
 
 abstract class BaseEvent extends Event {
+	// Groups the activities, every type has its own activity setting
+	public const ACTIVITY_TYPE = '';
+
 	protected ?string $activityObjectType = 'poll';
 	protected ?string $eventId = null;
 	protected array $activitySubjectParams = [];
@@ -96,7 +99,17 @@ abstract class BaseEvent extends Event {
 		return $this->eventObject->getId();
 	}
 
-	public function getActivityType(): ?string {
+	/**
+	 * Type of the activity, must match the identifier of an activity setting
+	 */
+	public function getActivityType(): string {
+		return static::ACTIVITY_TYPE;
+	}
+
+	/**
+	 * Names the particular event of the activity
+	 */
+	public function getActivitySubject(): ?string {
 		return $this->eventId;
 	}
 

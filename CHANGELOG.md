@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased] - tbd
 
+### Added
+ - Settings for mail and push notifications of activities
+
 ### Fixed
  - Notifications about invitations, owner changes, archived and deleted polls were not shown
  - Creating and archiving polls and changing or unconfirming options did not trigger activities, mail notifications and live updates

@@ -76,10 +76,10 @@ class ActivityService {
 	private function createActivityEvent(): void {
 		$this->activityEvent = $this->activityManager->generateEvent();
 		$this->activityEvent->setApp(Application::APP_ID)
-			->setType($this->baseEvent->getActivityType() ?? '')
+			->setType($this->baseEvent->getActivityType())
 			->setAuthor($this->baseEvent->getActor())
 			->setObject($this->baseEvent->getActivityObjectType() ?? '', $this->baseEvent->getActivityObjectId())
-			->setSubject($this->baseEvent->getActivityType() ?? '', $this->baseEvent->getActivitySubjectParams())
+			->setSubject($this->baseEvent->getActivitySubject() ?? '', $this->baseEvent->getActivitySubjectParams())
 			->setTimestamp(time());
 	}
 
@@ -98,7 +98,7 @@ class ActivityService {
 	}
 
 	private function getMatchedMessages(): array {
-		return match ($this->activityEvent->getType()) {
+		return match ($this->activityEvent->getSubject()) {
 			CommentEvent::ADD => [
 				self::FIRST_PERSON_FULL => $this->l10n->t('You have commented on poll {pollTitle}'),
 				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} has commented on poll {pollTitle}'),
