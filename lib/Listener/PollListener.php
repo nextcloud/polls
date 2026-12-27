@@ -53,8 +53,8 @@ class PollListener extends BaseListener {
 		} elseif ($this->event instanceof PollAutoDeletedEvent) {
 			$this->auditManager->log(
 				Operation::PollDeleted,
-				'Poll %s of user %s was deleted by %s (%s)',
-				['pollId' => $this->event->getPollId(), 'owner' => $this->event->getPollOwner(), 'actor' => '[cron]', 'reason' => $this->event->getReason()],
+				'Poll %s of user %s was deleted by %s via background job (%s)',
+				['pollId' => $this->event->getPollId(), 'owner' => $this->event->getPollOwner(), 'actor' => $this->auditManager->getActor(), 'reason' => $this->event->getReason()],
 			);
 		} elseif ($this->event instanceof PollOwnerChangeEvent) {
 			$this->auditManager->log(

@@ -44,6 +44,11 @@ class AuditManager {
 			return '[share] ' . $guestId;
 		}
 
+		// Background jobs started manually are attributed to the logged in admin
+		if ($this->userSession->getIsCronJob() && !$this->userSession->getIsLoggedIn()) {
+			return '[cron]';
+		}
+
 		$actorId = $this->userSession->getActorId();
 		if ($actorId === '') {
 			return '[unknown]';

@@ -131,6 +131,13 @@ class UserSession {
 		return $user->getId();
 	}
 
+	/**
+	 * Background jobs mark the session while running
+	 */
+	public function getIsCronJob(): bool {
+		return (bool)$this->session->get(self::SESSION_KEY_CRON_JOB);
+	}
+
 	public function getIsLoggedIn(): bool {
 		return $this->userSession->isLoggedIn();
 	}

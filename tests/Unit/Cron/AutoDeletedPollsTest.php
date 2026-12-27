@@ -17,6 +17,8 @@ use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Tests\Unit\AuditLog\RecordsAuditEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IUserManager;
+use OCP\IUserSession;
 use OCP\Server;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -24,7 +26,7 @@ use ReflectionProperty;
 class AutoDeletedPollsTest extends UnitTestCase {
 	use RecordsAuditEvents;
 
-	private const MESSAGE = 'Poll %s of user %s was deleted by %s (%s)';
+	private const MESSAGE = 'Poll %s of user %s was deleted by %s via background job (%s)';
 	// Only affects polls archived before the year 2000, so real polls of the test instance are safe
 	private const RETENTION_DAYS = 10000;
 
@@ -34,6 +36,8 @@ class AutoDeletedPollsTest extends UnitTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		// background jobs run without a user
+		Server::get(IUserSession::class)->setUser(null);
 		$this->pollMapper = Server::get(PollMapper::class);
 	}
 
@@ -67,6 +71,18 @@ class AutoDeletedPollsTest extends UnitTestCase {
 		$this->assertFalse($this->pollExists($expired));
 		$this->assertTrue($this->pollExists($archived));
 		$this->assertTrue($this->pollExists($active));
+	}
+
+	public function testManuallyStartedJobIsAttributedToAdmin(): void {
+		$this->createPoll('deleted_owner', 0);
+		Server::get(IUserSession::class)->setUser(Server::get(IUserManager::class)->get('admin'));
+
+		$events = $this->recordAuditEvents(
+			fn () => $this->runJob(Server::get(UserDeletedJob::class), ['userId' => 'deleted_owner'])
+		);
+
+		$this->assertCount(1, $events);
+		$this->assertSame('admin', $events[0]->getParameters()['actor']);
 	}
 
 	public function testPollsOfDeletedAccountAreLogged(): void {

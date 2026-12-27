@@ -81,7 +81,7 @@ When the `admin_audit` app is enabled, Polls writes these entries to the audit l
 | `polls.votes.deleted` | The votes of a participant are deleted by another user |
 | `polls.app_settings.updated` | An administrator changes the app settings |
 
-Every entry names the actor: the user id of an account, `[share]` with the id of a public participant, `[console]` for `occ` commands, `[cron]` for background jobs or `[unknown]`. Entries are written with the log level `info`, so logging has to be enabled for `admin_audit` (see `log.condition` in the Nextcloud documentation).
+Every entry names the actor: the user id of an account, `[share]` with the id of a public participant, `[console]` for `occ` commands, `[cron]` for background jobs or `[unknown]`. Background jobs started manually in the admin settings are attributed to the admin. Entries are written with the log level `info`, so logging has to be enabled for `admin_audit` (see `log.condition` in the Nextcloud documentation).
 
 ### Locked anonymous polls
 In locked anonymous polls, anonymity deliberately takes precedence over the audit log. Actions of participants are not logged, because even an entry without a name would reveal the time of the action and could be used to identify the voter. These entries are missing for such polls:
