@@ -15,20 +15,26 @@ class FactoryMuffin extends OriginalFactoryMuffin {
 	 *        of the OCP\AppFramework\Db\Entity class
 	 *
 	 * @param object $model The model instance.
-	 * @param array  $attr  The model attributes.
+	 * @param array $attr The model attributes.
+	 * @param callable|null $setter Custom setter of the definition (preparation for factory-muffin 4.x).
 	 *
 	 * @return void
 	 */
-	protected function generate($model, array $attr = []) {
+	protected function generate($model, array $attr = [], ?callable $setter = null): void {
 		foreach ($attr as $key => $kind) {
 			$value = $this->factory->generate($kind, $model, $this);
 
-			$setter = 'set' . ucfirst(static::camelize($key));
+			if ($setter) {
+				$setter($model, (string)$key, $value);
+				continue;
+			}
+
+			$method = 'set' . ucfirst(static::camelize((string)$key));
 			// check if there is a setter and use it instead
-			if ($model instanceof Entity && is_callable([$model, $setter])) {
-				$model->$setter($value);
-			} elseif (method_exists($model, $setter) && is_callable([$model, $setter])) {
-				$model->$setter($value);
+			if ($model instanceof Entity && is_callable([$model, $method])) {
+				$model->$method($value);
+			} elseif (method_exists($model, $method) && is_callable([$model, $method])) {
+				$model->$method($value);
 			} else {
 				$model->$key = $value;
 			}
