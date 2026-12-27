@@ -165,7 +165,7 @@ class ActivityService {
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have changed the configuration'),
 				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} has changed the configuration'),
 			],
-			PollEvent::DELETE => [
+			PollEvent::ARCHIVE => [
 				self::FIRST_PERSON_FULL => $this->l10n->t('You have archived poll {pollTitle}'),
 				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} has archived poll {pollTitle}'),
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have archived this poll'),

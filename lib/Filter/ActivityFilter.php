@@ -37,7 +37,7 @@ class ActivityFilter implements \OCP\Activity\IFilter {
 		ShareEvent::UNLOCKED,
 		PollEvent::ADD,
 		PollEvent::UPDATE,
-		PollEvent::DELETE,
+		PollEvent::ARCHIVE,
 		PollEvent::RESTORE,
 		PollEvent::EXPIRE,
 		PollEvent::CLOSE,
