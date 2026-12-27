@@ -158,6 +158,7 @@ const switchAdmin = computed<ButtonProps>(() => ({
 	activate:
 		!share.groupId
 		&& !share.deleted
+		&& !share.locked
 		&& (share.type === 'user' || share.type === 'admin'),
 	name:
 		share.type === 'user'

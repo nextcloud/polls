@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
  - The previous owner was not notified, if a poll was transferred by occ
  - Mail notifications announced archived polls as deleted
  - Activities for locking and unlocking shares were swapped
+ - Locked poll admins got their admin rights back after unlocking
  - No activity was published, if a logged in user was automatically registered via a public share
  - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
