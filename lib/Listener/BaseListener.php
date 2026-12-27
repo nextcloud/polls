@@ -53,8 +53,10 @@ abstract class BaseListener implements IEventListener {
 			// check if event is child of \OCA\Polls\Event\BaseEvent
 			$this->checkClass();
 			$this->updateLastInteraction();
-			$this->addLog();
-			$this->addActivity();
+			if (!($this->event instanceof BaseEvent && $this->event->isConfidential())) {
+				$this->addLog();
+				$this->addActivity();
+			}
 
 		} catch (InvalidClassException $e) {
 			return;

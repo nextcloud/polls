@@ -12,6 +12,7 @@ use OCA\Polls\Db\Option;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\Share;
 use OCA\Polls\Db\Vote;
+use OCA\Polls\Helper\Anonymity;
 use OCA\Polls\Helper\Container;
 use OCA\Polls\UserSession;
 use OCP\EventDispatcher\Event;
@@ -58,6 +59,14 @@ abstract class BaseEvent extends Event {
 	 */
 	public function isPollRealAnonymous(): bool {
 		return $this->poll->getAnonymous() < 0;
+	}
+
+	/**
+	 * Nobody must be informed about the actions of participants in locked anonymous polls
+	 */
+	public function isConfidential(): bool {
+		return $this->isPollRealAnonymous()
+			&& Anonymity::isParticipantAction((string)$this->eventId, $this->getActor(), $this->getPollOwner());
 	}
 
 	public function getActor(): string {
