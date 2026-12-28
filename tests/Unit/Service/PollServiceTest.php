@@ -143,6 +143,16 @@ class PollServiceTest extends UnitTestCase {
 		$this->assertSame(0, $result->getDeleted());
 	}
 
+	public function testToggleArchiveLogsAuditEvents(): void {
+		$parameters = ['pollId' => $this->poll->getId(), 'owner' => 'admin', 'actor' => 'admin'];
+
+		$events = $this->recordAuditEvents(fn () => $this->pollService->toggleArchive($this->poll->getId()));
+		$this->assertAuditEvent($events, 'polls.poll.archived', 'Poll %s of user %s was archived by %s', $parameters);
+
+		$events = $this->recordAuditEvents(fn () => $this->pollService->toggleArchive($this->poll->getId()));
+		$this->assertAuditEvent($events, 'polls.poll.restored', 'Poll %s of user %s was restored by %s', $parameters);
+	}
+
 	// --- close / reopen ---
 
 	public function testCloseSetsExpiryInPast(): void {

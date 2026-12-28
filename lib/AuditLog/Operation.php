@@ -11,6 +11,8 @@ namespace OCA\Polls\AuditLog;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 
 enum Operation: string {
+	case PollArchived = 'polls.poll.archived';
+	case PollRestored = 'polls.poll.restored';
 	case PollDeleted = 'polls.poll.deleted';
 	case PollOwnerChanged = 'polls.poll.owner_changed';
 	case ShareCreated = 'polls.share.created';
