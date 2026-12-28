@@ -58,11 +58,11 @@ class VoteService {
 	private function checkVoteLimit(Option $option): void {
 		// check, if the optionlimit is reached or exceeded, if one is set
 		if ($option->getIsLockedByOptionLimit()) {
-			throw new VoteLimitExceededException();
+			throw new VoteLimitExceededException(VoteLimitExceededException::REASON_OPTION_LIMIT);
 		}
 
 		if ($option->getIsLockedByVotesLimit()) {
-			throw new VoteLimitExceededException;
+			throw new VoteLimitExceededException(VoteLimitExceededException::REASON_VOTE_LIMIT);
 		}
 	}
 

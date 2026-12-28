@@ -21,4 +21,11 @@ class Exception extends \Exception {
 	public function getStatus(): int {
 		return $this->status;
 	}
+
+	/**
+	 * Machine readable reason, if the status is not specific enough for the client
+	 */
+	public function getReason(): string {
+		return '';
+	}
 }

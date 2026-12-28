@@ -48,7 +48,11 @@ class BaseController extends Controller {
 
 			/** @var HttpStatusCode $status */
 			$status = $e->getStatus();
-			return new JSONResponse(['message' => $e->getMessage()], $status);
+			$data = ['message' => $e->getMessage()];
+			if ($e->getReason() !== '') {
+				$data['reason'] = $e->getReason();
+			}
+			return new JSONResponse($data, $status);
 		}
 	}
 

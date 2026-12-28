@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Tests\Unit\Service;
 
+use OCA\Polls\Controller\PublicController;
+use OCA\Polls\Controller\VoteController;
 use OCA\Polls\Db\Option;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
@@ -24,6 +26,7 @@ use OCA\Polls\Tests\Unit\AuditLog\RecordsAuditEvents;
 use OCA\Polls\Tests\Unit\RecordsEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
+use OCP\AppFramework\Http;
 use OCP\ISession;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -159,6 +162,38 @@ class VoteServiceTest extends UnitTestCase {
 		$result = $this->voteService->set($this->option->getId(), Vote::VOTE_NO);
 		// Service returns null after deletion
 		$this->assertNull($result);
+	}
+
+	// --- limits ---
+
+	/**
+	 * The option is booked out by another participant
+	 */
+	public function testOptionLimitIsReportedInPublicPolls(): void {
+		$this->poll->setOptionLimit(1);
+		$this->pollMapper->update($this->poll);
+		$this->voteService->set($this->option->getId(), Vote::VOTE_YES);
+
+		$this->loginAsExternalUser();
+		$response = Server::get(PublicController::class)->setVote($this->option->getId(), Vote::VOTE_YES);
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(['message' => 'Option limit exceeded', 'reason' => 'optionLimit'], $response->getData());
+	}
+
+	/**
+	 * The participant used all votes for other options
+	 */
+	public function testVoteLimitIsReported(): void {
+		$this->poll->setVoteLimit(1);
+		$this->pollMapper->update($this->poll);
+		$secondOption = $this->optionService->add($this->poll->getId(), (new SimpleOption())->setText('Second option'));
+		$this->voteService->set($this->option->getId(), Vote::VOTE_YES);
+
+		$response = Server::get(VoteController::class)->set($secondOption->getId(), Vote::VOTE_YES);
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(['message' => 'Vote limit exceeded', 'reason' => 'voteLimit'], $response->getData());
 	}
 
 	public function testSetVoteNoStoredWhenUseNoIsTrue(): void {
