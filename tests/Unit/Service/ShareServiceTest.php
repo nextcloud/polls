@@ -14,6 +14,7 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareCreateEvent;
+use OCA\Polls\Event\ShareTypeChangedEvent;
 use OCA\Polls\Exceptions\InvalidShareTypeException;
 use OCA\Polls\Model\Settings\SystemSettings;
 use OCA\Polls\Service\ShareService;
@@ -339,6 +340,52 @@ class ShareServiceTest extends UnitTestCase {
 		$this->shareService->lockByToken($this->userShare->getToken());
 		$unlocked = $this->shareService->lockByToken($this->userShare->getToken(), unlock: true);
 		$this->assertSame(0, $unlocked->getLocked());
+	}
+
+	public function testLockingWithdrawsAdminRightsPermanently(): void {
+		$token = $this->userShare->getToken();
+		$this->shareService->setType($token, Share::TYPE_ADMIN);
+
+		$events = $this->recordEvents(ShareTypeChangedEvent::class, fn () => $this->shareService->lockByToken($token));
+		$this->assertCount(1, $events);
+
+		$this->shareService->lockByToken($token, unlock: true);
+		$this->assertSame(Share::TYPE_USER, $this->shareMapper->findByToken($token)->getStoredType());
+	}
+
+	public function testUnlockingWithdrawsAdminRightsOfFormerlyLockedShares(): void {
+		$this->userShare->setType(Share::TYPE_ADMIN);
+		$this->userShare->setLocked(time());
+		$this->shareMapper->update($this->userShare);
+
+		$this->shareService->lockByToken($this->userShare->getToken(), unlock: true);
+		$this->assertSame(Share::TYPE_USER, $this->shareMapper->findByToken($this->userShare->getToken())->getStoredType());
+	}
+
+	public function testLockedShareCanNotBecomeAdmin(): void {
+		$token = $this->userShare->getToken();
+		$this->shareService->lockByToken($token);
+		$this->shareService->setType($token, Share::TYPE_ADMIN);
+		$this->assertSame(Share::TYPE_USER, $this->shareMapper->findByToken($token)->getStoredType());
+	}
+
+	public function testRestoringKeepsAdminRights(): void {
+		$token = $this->userShare->getToken();
+		$this->shareService->setType($token, Share::TYPE_ADMIN);
+		$this->shareService->deleteByToken($token);
+		$this->shareService->deleteByToken($token, restore: true);
+		$this->assertSame(Share::TYPE_ADMIN, $this->shareMapper->findByToken($token)->getType());
+	}
+
+	public function testAddingDeletedAdminShareAgainCreatesUserShare(): void {
+		$this->requireUniqueShareIndex();
+		$token = $this->userShare->getToken();
+		$this->shareService->setType($token, Share::TYPE_ADMIN);
+		$this->shareService->deleteByToken($token);
+
+		$share = $this->shareService->add($this->poll->getId(), Share::TYPE_USER, 'admin');
+		$this->assertSame($this->userShare->getId(), $share->getId());
+		$this->assertSame(Share::TYPE_USER, $this->shareMapper->findByToken($share->getToken())->getStoredType());
 	}
 
 	// --- setType ---

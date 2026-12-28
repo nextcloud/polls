@@ -207,6 +207,11 @@ class ShareService {
 		$this->pollMapper->get($this->share->getPollIdOrFail())
 			->request(Poll::PERMISSION_POLL_EDIT);
 
+		if ($type === Share::TYPE_ADMIN && $this->share->getLocked()) {
+			// Locked users must be unlocked first
+			return $this->share;
+		}
+
 		// ATM only type user can transform to type admin and vice versa
 		if (($type === Share::TYPE_ADMIN && $this->share->getType() === Share::TYPE_USER)
 		 || ($type === Share::TYPE_USER && $this->share->getType() === Share::TYPE_ADMIN)) {
@@ -436,6 +441,8 @@ class ShareService {
 
 	/**
 	 * Lock or unlock share
+	 * Poll admins lose their admin rights permanently. This is done for unlocking as well,
+	 * because shares locked by former versions are still stored as admin.
 	 * @param Share $share Share to lock/unlock
 	 * @param bool $unlock Set true, if share is to be unlocked
 	 */
@@ -443,8 +450,17 @@ class ShareService {
 		$this->pollMapper->get($share->getPollIdOrFail())
 			->request(Poll::PERMISSION_POLL_EDIT);
 
+		$isAdminShare = $share->getStoredType() === Share::TYPE_ADMIN;
+		if ($isAdminShare) {
+			$share->setType(Share::TYPE_USER);
+		}
+
 		$share->setLocked($unlock ? 0 : time());
 		$this->shareMapper->update($share);
+
+		if ($isAdminShare) {
+			$this->eventDispatcher->dispatchTyped(new ShareTypeChangedEvent($share));
+		}
 		$this->eventDispatcher->dispatchTyped(new ShareLockedEvent($share));
 
 		return $share;

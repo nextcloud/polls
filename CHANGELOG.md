@@ -22,6 +22,7 @@ All notable changes to this project will be documented in this file.
  - Require edit permission for listing and adding shares of poll groups
  - Mail notifications announced archived polls as deleted
  - Activities for locking and unlocking shares were swapped
+ - Locked poll admins got their admin rights back after unlocking
  - No activity was published, if a logged in user was automatically registered via a public share
  - Activities for comments, deleted votes and restored options and shares were missing in the polls filter
  - Activities could not be displayed, if somebody else changed the label of a share
