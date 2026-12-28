@@ -138,10 +138,9 @@ function confirmOption() {
 		</NcActionButton>
 	</NcActions>
 
-	<NcModal v-if="cloneModal" size="small" noClose>
+	<NcModal v-if="cloneModal" size="normal" noClose>
 		<OptionCloneDate
 			:option="option"
-			class="modal__content"
 			@close="cloneModal = false" />
 	</NcModal>
 </template>

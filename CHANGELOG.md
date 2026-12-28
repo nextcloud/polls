@@ -40,6 +40,9 @@ All notable changes to this project will be documented in this file.
  - Do not report any actions of participants in locked anonymous polls, neither as activity nor by mail
  - Report actions of participants in anonymous polls to the owner only
 
+### Changes
+ - Cloning date options shows a preview and uses the same inputs as adding date options
+
 ## [9.3.0] - 2026-09-16
 
 ### Changes

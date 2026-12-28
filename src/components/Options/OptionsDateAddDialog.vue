@@ -18,9 +18,10 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import CheckIcon from 'vue-material-design-icons/Check.vue'
 import InputDiv from '../Base/modules/InputDiv.vue'
 import LuxonPicker from '../Base/modules/LuxonPicker.vue'
+import OptionSequenceInput from './OptionSequenceInput.vue'
 import OptionsPreviewBox from './OptionsPreviewBox.vue'
 import { useResizeObserver } from '../../composables/elementWidth.ts'
-import { ceilDate, dateTimeUnitsKeyed } from '@/helpers/modules/dateHelpers'
+import { ceilDate, dateTimeUnitsKeyed, getDateTimeOptions } from '@/helpers/modules/dateHelpers'
 import { useOptionsStore } from '@/stores/options'
 import { usePollStore } from '@/stores/poll'
 import { useSessionStore } from '@/stores/session'
@@ -53,26 +54,6 @@ const sequenceInput = ref<Sequence>({
 	unit: dateTimeUnitsKeyed.week,
 	stepWidth: 1,
 	repetitions: 0,
-})
-
-/**
- * The available dateTime options for the selects
- */
-const dateTimeOptions = Object.entries(dateTimeUnitsKeyed).map(([key, value]) => ({
-	id: key,
-	value: value.id,
-	name: value.name,
-	timeOption: value.timeOption,
-}))
-
-/**
- * The available dateTime options filtered based on allDay
- */
-const dateTimeOptionsFiltered = computed(() => {
-	if (allDay.value) {
-		return dateTimeOptions.filter((unit) => !unit.timeOption)
-	}
-	return dateTimeOptions
 })
 
 /**
@@ -246,27 +227,7 @@ const DurationTimeUnitSelectProps = computed(() => ({
 	inputLabel: t('polls', 'Duration time unit'),
 	clearable: false,
 	filterable: false,
-	options: dateTimeOptionsFiltered.value,
-	label: 'name',
-}))
-
-const SequenceRepetitionsInputProps = computed(() => ({
-	numMin: 0,
-	useNumModifiers: !isBelowWidthOffset.value,
-	label: t('polls', 'Repetitions'),
-}))
-
-const SequenceStepWidthInputProps = computed(() => ({
-	numMin: 1,
-	useNumModifiers: !isBelowWidthOffset.value,
-	label: t('polls', 'Step width'),
-}))
-
-const SequenceUnitSelectProps = computed(() => ({
-	inputLabel: t('polls', 'Step unit'),
-	clearable: false,
-	filterable: false,
-	options: dateTimeOptionsFiltered.value,
+	options: getDateTimeOptions(allDay.value),
 	label: 'name',
 }))
 </script>
@@ -301,26 +262,11 @@ const SequenceUnitSelectProps = computed(() => ({
 			class="time-unit"
 			label="name" />
 
-		<div class="repetition-input-wrapper">
-			<InputDiv
-				v-model="sequenceInput.repetitions"
-				v-bind="SequenceRepetitionsInputProps"
-				type="number"
-				inputmode="numeric" />
-
-			<InputDiv
-				v-if="sequenceInput.repetitions > 0"
-				v-model="sequenceInput.stepWidth"
-				v-bind="SequenceStepWidthInputProps"
-				type="number"
-				inputmode="numeric" />
-		</div>
-
-		<NcSelect
-			v-if="sequenceInput.repetitions > 0"
-			v-model="sequenceInput.unit"
-			v-bind="SequenceUnitSelectProps"
-			class="time-unit" />
+		<OptionSequenceInput
+			v-model="sequenceInput"
+			:allDay="allDay"
+			:minStepWidth="1"
+			:useNumModifiers="!isBelowWidthOffset" />
 	</div>
 	<div>
 		<NcCheckboxRadioSwitch v-model="voteYes">
