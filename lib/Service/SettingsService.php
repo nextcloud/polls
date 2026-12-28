@@ -9,8 +9,10 @@ declare(strict_types=1);
 namespace OCA\Polls\Service;
 
 use OCA\Polls\Event\AppSettingsUpdatedEvent;
+use OCA\Polls\Exceptions\InvalidSettingsException;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IGroupManager;
 
 class SettingsService {
 
@@ -18,6 +20,7 @@ class SettingsService {
 	public function __construct(
 		private AppSettings $appSettings,
 		private IEventDispatcher $eventDispatcher,
+		private IGroupManager $groupManager,
 	) {
 	}
 
@@ -30,39 +33,26 @@ class SettingsService {
 
 	/**
 	 * Write app settings
+	 * Settings, which are not contained, stay unchanged. Unknown settings are ignored.
+	 *
+	 * @param array $settingsArray Settings to change
+	 * @throws InvalidSettingsException if any value is invalid, nothing is written then
 	 */
 	public function writeAppSettings(array $settingsArray): void {
+		$this->validateSettings($settingsArray);
 		$previousSettings = $this->appSettings->jsonSerialize();
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_SHOW_MAIL_ADDRESSES, $settingsArray[AppSettings::SETTING_SHOW_MAIL_ADDRESSES]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_ALLOW_PUBLIC_SHARES, $settingsArray[AppSettings::SETTING_ALLOW_PUBLIC_SHARES]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_ALLOW_COMBO, $settingsArray[AppSettings::SETTING_ALLOW_COMBO]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_ALLOW_ALL_ACCESS, $settingsArray[AppSettings::SETTING_ALLOW_ALL_ACCESS]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_ALLOW_POLL_CREATION, $settingsArray[AppSettings::SETTING_ALLOW_POLL_CREATION]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_ALLOW_POLL_DOWNLOAD, $settingsArray[AppSettings::SETTING_ALLOW_POLL_DOWNLOAD]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_AUTO_ARCHIVE, $settingsArray[AppSettings::SETTING_AUTO_ARCHIVE]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_AUTO_DELETE, $settingsArray[AppSettings::SETTING_AUTO_DELETE]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_SHOW_LOGIN, $settingsArray[AppSettings::SETTING_SHOW_LOGIN]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_USE_ACTIVITY, $settingsArray[AppSettings::SETTING_USE_ACTIVITY]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_USE_SITE_LEGAL, $settingsArray[AppSettings::SETTING_USE_SITE_LEGAL]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_LEGAL_TERMS_IN_EMAIL, $settingsArray[AppSettings::SETTING_LEGAL_TERMS_IN_EMAIL]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_LOAD_POLLS_IN_NAVIGATION, $settingsArray[AppSettings::SETTING_LOAD_POLLS_IN_NAVIGATION]);
-		$this->appSettings->setBooleanSetting(AppSettings::SETTING_UNRESTRICTED_POLL_OWNER, $settingsArray[AppSettings::SETTING_UNRESTRICTED_POLL_OWNER]);
 
-		$this->appSettings->setGroupSetting(AppSettings::SETTING_SHOW_MAIL_ADDRESSES_GROUPS, array_column($settingsArray[AppSettings::SETTING_SHOW_MAIL_ADDRESSES_GROUPS], 'id'));
-		$this->appSettings->setGroupSetting(AppSettings::SETTING_ALLOW_ALL_ACCESS_GROUPS, array_column($settingsArray[AppSettings::SETTING_ALLOW_ALL_ACCESS_GROUPS], 'id'));
-		$this->appSettings->setGroupSetting(AppSettings::SETTING_ALLOW_PUBLIC_SHARES_GROUPS, array_column($settingsArray[AppSettings::SETTING_ALLOW_PUBLIC_SHARES_GROUPS], 'id'));
-		$this->appSettings->setGroupSetting(AppSettings::SETTING_ALLOW_COMBO_GROUPS, array_column($settingsArray[AppSettings::SETTING_ALLOW_COMBO_GROUPS], 'id'));
-		$this->appSettings->setGroupSetting(AppSettings::SETTING_ALLOW_POLL_CREATION_GROUPS, array_column($settingsArray[AppSettings::SETTING_ALLOW_POLL_CREATION_GROUPS], 'id'));
-		$this->appSettings->setGroupSetting(AppSettings::SETTING_ALLOW_POLL_DOWNLOAD_GROUPS, array_column($settingsArray[AppSettings::SETTING_ALLOW_POLL_DOWNLOAD_GROUPS], 'id'));
-		$this->appSettings->setGroupSetting(AppSettings::SETTING_UNRESTRICTED_POLL_OWNER_GROUPS, array_column($settingsArray[AppSettings::SETTING_UNRESTRICTED_POLL_OWNER_GROUPS], 'id'));
-
-		$this->appSettings->setIntegerSetting(AppSettings::SETTING_AUTO_ARCHIVE_OFFSET_DAYS, intval($settingsArray[AppSettings::SETTING_AUTO_ARCHIVE_OFFSET_DAYS]));
-		$this->appSettings->setIntegerSetting(AppSettings::SETTING_AUTO_DELETE_OFFSET_DAYS, intval($settingsArray[AppSettings::SETTING_AUTO_DELETE_OFFSET_DAYS]));
-
-		$this->appSettings->setStringSetting(AppSettings::SETTING_UPDATE_TYPE, $settingsArray[AppSettings::SETTING_UPDATE_TYPE]);
-		$this->appSettings->setStringSetting(AppSettings::SETTING_PRIVACY_URL, $settingsArray[AppSettings::SETTING_PRIVACY_URL]);
-		$this->appSettings->setStringSetting(AppSettings::SETTING_IMPRINT_URL, $settingsArray[AppSettings::SETTING_IMPRINT_URL]);
-		$this->appSettings->setStringSetting(AppSettings::SETTING_DISCLAIMER, $settingsArray[AppSettings::SETTING_DISCLAIMER]);
+		foreach ($settingsArray as $key => $value) {
+			if (in_array($key, AppSettings::BOOLEAN_SETTINGS, true)) {
+				$this->appSettings->setBooleanSetting($key, $value);
+			} elseif (in_array($key, AppSettings::GROUP_SETTINGS, true)) {
+				$this->appSettings->setGroupSetting($key, array_column($value, 'id'));
+			} elseif (in_array($key, AppSettings::INTEGER_SETTINGS, true)) {
+				$this->appSettings->setIntegerSetting($key, intval($value));
+			} elseif (in_array($key, AppSettings::STRING_SETTINGS, true) || isset(AppSettings::ENUM_SETTINGS[$key])) {
+				$this->appSettings->setStringSetting($key, $value);
+			}
+		}
 
 		$changedKeys = array_keys(array_filter(
 			array_intersect_key($this->appSettings->jsonSerialize(), $settingsArray),
@@ -72,5 +62,58 @@ class SettingsService {
 		if ($changedKeys !== []) {
 			$this->eventDispatcher->dispatchTyped(new AppSettingsUpdatedEvent($changedKeys));
 		}
+	}
+
+	/**
+	 * Check all settings, before any of them is written
+	 *
+	 * @throws InvalidSettingsException listing all invalid settings
+	 */
+	private function validateSettings(array $settingsArray): void {
+		$errors = [];
+
+		foreach ($settingsArray as $key => $value) {
+			$expected = match (true) {
+				in_array($key, AppSettings::BOOLEAN_SETTINGS, true) => is_bool($value) ? null : 'boolean',
+				in_array($key, AppSettings::GROUP_SETTINGS, true) => $this->isGroupList($value) ? null : 'list of existing groups',
+				in_array($key, AppSettings::INTEGER_SETTINGS, true) => $this->isInteger($value) ? null : 'integer',
+				in_array($key, AppSettings::STRING_SETTINGS, true) => is_string($value) ? null : 'string',
+				isset(AppSettings::ENUM_SETTINGS[$key]) => in_array($value, AppSettings::ENUM_SETTINGS[$key], true)
+					? null
+					: implode(' or ', AppSettings::ENUM_SETTINGS[$key]),
+				default => null,
+			};
+
+			if ($expected !== null) {
+				$errors[$key] = $expected;
+			}
+		}
+
+		if ($errors !== []) {
+			throw new InvalidSettingsException($errors);
+		}
+	}
+
+	/**
+	 * Numeric strings are accepted as well
+	 */
+	private function isInteger(mixed $value): bool {
+		return is_int($value) || (is_string($value) && filter_var($value, FILTER_VALIDATE_INT) !== false);
+	}
+
+	/**
+	 * Groups are passed as arrays with at least the id of an existing group
+	 */
+	private function isGroupList(mixed $value): bool {
+		if (!is_array($value)) {
+			return false;
+		}
+		foreach ($value as $group) {
+			$groupId = is_array($group) ? $group['id'] ?? null : null;
+			if (!is_string($groupId) || !$this->groupManager->groupExists($groupId)) {
+				return false;
+			}
+		}
+		return true;
 	}
 }

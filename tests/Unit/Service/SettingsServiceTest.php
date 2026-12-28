@@ -9,22 +9,27 @@ declare(strict_types=1);
 namespace OCA\Polls\Tests\Unit\Service;
 
 use OCA\Polls\Event\AppSettingsUpdatedEvent;
+use OCA\Polls\Exceptions\InvalidSettingsException;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class SettingsServiceTest extends TestCase {
 	private AppSettings&MockObject $appSettings;
 	private IEventDispatcher&MockObject $eventDispatcher;
+	private IGroupManager&MockObject $groupManager;
 	private SettingsService $settingsService;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->appSettings = $this->createMock(AppSettings::class);
 		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
-		$this->settingsService = new SettingsService($this->appSettings, $this->eventDispatcher);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->groupManager->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'admin');
+		$this->settingsService = new SettingsService($this->appSettings, $this->eventDispatcher, $this->groupManager);
 	}
 
 	private function settings(array $overrides = []): array {
@@ -81,5 +86,61 @@ class SettingsServiceTest extends TestCase {
 		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
 
 		$this->settingsService->writeAppSettings($this->settings());
+	}
+
+	public function testMissingSettingsStayUnchanged(): void {
+		$this->appSettings->expects($this->once())->method('setBooleanSetting')->with(AppSettings::SETTING_ALLOW_COMBO, false);
+		$this->appSettings->expects($this->never())->method('setGroupSetting');
+		$this->appSettings->expects($this->never())->method('setIntegerSetting');
+		$this->appSettings->expects($this->never())->method('setStringSetting');
+
+		$this->settingsService->writeAppSettings([AppSettings::SETTING_ALLOW_COMBO => false, 'unknown' => 1]);
+	}
+
+	/**
+	 * Nothing must be written, if a single value is invalid
+	 */
+	public function testInvalidSettingsAreRejectedCompletely(): void {
+		foreach (['setBooleanSetting', 'setGroupSetting', 'setIntegerSetting', 'setStringSetting'] as $method) {
+			$this->appSettings->expects($this->never())->method($method);
+		}
+		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
+
+		try {
+			$this->settingsService->writeAppSettings($this->settings([
+				AppSettings::SETTING_ALLOW_COMBO => null,
+				AppSettings::SETTING_ALLOW_COMBO_GROUPS => ['admin'],
+				AppSettings::SETTING_ALLOW_POLL_CREATION_GROUPS => [['id' => 'admin'], ['id' => 'deleted']],
+				AppSettings::SETTING_AUTO_DELETE_OFFSET_DAYS => '',
+				AppSettings::SETTING_UPDATE_TYPE => 'sometimes',
+				AppSettings::SETTING_DISCLAIMER => 5,
+			]));
+			$this->fail('Invalid settings were accepted');
+		} catch (InvalidSettingsException $e) {
+			$this->assertSame(400, $e->getStatus());
+			$this->assertSame(
+				'Invalid settings: allowCombo (boolean expected), comboGroups (list of existing groups expected), '
+				. 'pollCreationGroups (list of existing groups expected), '
+				. 'autoDeleteOffset (integer expected), updateType (longPolling or noPolling or periodicPolling expected), '
+				. 'disclaimer (string expected)',
+				$e->getMessage(),
+			);
+		}
+	}
+
+	public function testExistingGroupsAreWrittenByTheirId(): void {
+		$this->appSettings->expects($this->once())->method('setGroupSetting')->with(AppSettings::SETTING_ALLOW_COMBO_GROUPS, ['admin']);
+
+		$this->settingsService->writeAppSettings([AppSettings::SETTING_ALLOW_COMBO_GROUPS => [['id' => 'admin', 'displayName' => 'Admins']]]);
+	}
+
+	public function testAllWritableSettingsHaveAType(): void {
+		$this->assertEqualsCanonicalizing(array_keys($this->settings()), array_merge(
+			AppSettings::BOOLEAN_SETTINGS,
+			AppSettings::GROUP_SETTINGS,
+			AppSettings::INTEGER_SETTINGS,
+			AppSettings::STRING_SETTINGS,
+			array_keys(AppSettings::ENUM_SETTINGS),
+		));
 	}
 }

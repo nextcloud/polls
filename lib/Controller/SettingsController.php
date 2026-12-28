@@ -41,12 +41,14 @@ class SettingsController extends BaseController {
 
 	/**
 	 * Write app settings
-	 * @param array $appSettings Settings as array
+	 * @param array $appSettings Settings to change, missing settings stay unchanged
 	 */
 	#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
 	#[FrontpageRoute(verb: 'POST', url: '/settings/app')]
 	public function writeAppSettings(array $appSettings): JSONResponse {
-		$this->settingsService->writeAppSettings($appSettings);
-		return $this->response(fn () => ['appSettings' => $this->settingsService->getAppSettings()]);
+		return $this->response(function () use ($appSettings) {
+			$this->settingsService->writeAppSettings($appSettings);
+			return ['appSettings' => $this->settingsService->getAppSettings()];
+		});
 	}
 }
