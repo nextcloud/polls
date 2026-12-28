@@ -97,6 +97,22 @@ class ShareMapperTest extends UnitTestCase {
 		}
 	}
 
+	public function testFindByTokenContainsPollOwner(): void {
+		$share = $this->shareMapper->findByToken($this->shares[0]->getToken());
+		$this->assertSame($this->polls[0]->getOwner(), $share->getPollOwnerId());
+	}
+
+	public function testFindByTokenOfPollGroupShareHasNoPollOwner(): void {
+		/** @var Share $share */
+		$share = $this->fm->instance('OCA\Polls\Db\Share');
+		$share->setPollId(0);
+		$share->setGroupId(PHP_INT_MAX >> 33);
+		$share = $this->shareMapper->insert($share);
+		$this->shares[] = $share;
+
+		$this->assertEmpty($this->shareMapper->findByToken($share->getToken())->getPollOwnerId());
+	}
+
 	public function testFindByPollAndUser(): void {
 		foreach ($this->shares as $share) {
 			$this->assertInstanceOf(

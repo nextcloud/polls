@@ -428,6 +428,14 @@ class UserBase implements JsonSerializable {
 		return false;
 	}
 
+	/**
+	 * returns true, if the account of the user is disabled
+	 * Only valid for User, false for other user types
+	 */
+	public function getIsDisabled(): bool {
+		return false;
+	}
+
 	// TODO: reactivate this function later
 	/** @psalm-suppress PossiblyUnusedMethod */
 	public function getIsSystemUser(): bool {

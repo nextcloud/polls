@@ -43,6 +43,7 @@ All notable changes to this project will be documented in this file.
  - Remove duplicate indices of former versions
  - Indices of Polls were reported as unexpected by `occ db:schema:check`
  - Require edit permission for shifting date options
+ - Public links of polls stayed accessible after disabling the account of the owner
  - Unclear error message, if a vote was rejected by a limit, and rejected votes were still displayed
  - Votes in public polls, which were rejected by a limit, resulted in a server error
  - Do not report any actions of participants in locked anonymous polls, neither as activity nor by mail
