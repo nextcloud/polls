@@ -103,7 +103,7 @@ abstract class TableSchema {
 			'UNIQ_subscription' => ['columns' => ['poll_id', 'user_id']],
 		],
 		Share::TABLE => [
-			'UNIQ_shares' => ['columns' => ['poll_id', 'group_id', 'user_id']],
+			'UNIQ_shares' => ['columns' => ['poll_id', 'group_id', 'user_id', 'type']],
 			'UNIQ_token' => ['columns' => ['token']],
 		],
 		Vote::TABLE => [
@@ -117,6 +117,16 @@ abstract class TableSchema {
 		],
 		PollGroup::RELATION_TABLE => [
 			'UNIQ_poll_group_relation' => ['columns' => ['poll_id', 'group_id']],
+		],
+	];
+
+	/**
+	 * Columns of former unique indices, which are too strict for the current version
+	 * They are identified by their columns, because their names are generated
+	 */
+	public const GONE_UNIQUE_INDICES = [
+		Share::TABLE => [
+			['poll_id', 'group_id', 'user_id'], // extended by type
 		],
 	];
 

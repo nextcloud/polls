@@ -118,6 +118,14 @@ class Share extends EntityWithUser implements JsonSerializable {
 		self::TYPE_CONTACTGROUP
 	];
 
+	// Share types, that represent a set of users. Their ids may be equal to the id of a user or of another set.
+	// All other types represent a single person, who can only have one share per poll, regardless of the type.
+	public const COLLECTIVE_TYPES = [
+		self::TYPE_GROUP,
+		self::TYPE_TEAM,
+		self::TYPE_CONTACTGROUP,
+	];
+
 	public const GROUP_SHARES = [
 		self::TYPE_USER,
 		self::TYPE_GROUP,

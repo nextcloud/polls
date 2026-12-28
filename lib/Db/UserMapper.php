@@ -147,7 +147,8 @@ class UserMapper extends QBMapper {
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('poll_id', $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)));
+			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+			->andWhere($qb->expr()->notIn('type', $qb->createNamedParameter(Share::COLLECTIVE_TYPES, IQueryBuilder::PARAM_STR_ARRAY)));
 
 		try {
 			return $this->findEntity($qb);

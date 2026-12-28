@@ -274,6 +274,7 @@ class PollMapper extends QBMapper {
 			$qb->expr()->andX(
 				$qb->expr()->eq($joinAlias . '.poll_id', $fromAlias . '.id'),
 				$qb->expr()->eq($joinAlias . '.user_id', $currentUserParam),
+				$qb->expr()->notIn($joinAlias . '.type', $qb->createNamedParameter(Share::COLLECTIVE_TYPES, IQueryBuilder::PARAM_STR_ARRAY)),
 				$qb->expr()->eq($joinAlias . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)),
 			)
 		);

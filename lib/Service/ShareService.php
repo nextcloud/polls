@@ -807,6 +807,13 @@ class ShareService {
 		$this->share->setInvitationSent($preventInvitation ? time() : 0);
 
 		try {
+			// The unique index does not detect persons, who already have a share of another type (i.e. admin)
+			return $this->reuseExistingShare($this->shareMapper->findExisting($this->share));
+		} catch (ShareNotFoundException $e) {
+			// No share exists, create it
+		}
+
+		try {
 			$this->share = $this->shareMapper->insert($this->share);
 			// return new created share
 			return $this->share;
@@ -816,28 +823,33 @@ class ShareService {
 			// UniqueConstraintViolationException
 			// since the exception is from private namespace, we check the type string
 			if (get_class($e) === 'OC\DB\Exceptions\DbalException' && $e->getReason() === Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
-
-				$share = $purpose === 'poll'
-					? $this->shareMapper->findByPollAndUser($pollOrPollGroupId, $this->share->getUserId(), true)
-					: $this->shareMapper->findByPollGroupAndUser($pollOrPollGroupId, $this->share->getUserId(), true);
-				if ($share->getDeleted()) {
-					// Deleted share exist, restore deleted share and generate new token
-					$share->setDeleted(0);
-					$share->setLocked(0);
-					$share->setInvitationSent(0);
-					$share->setToken($this->generateToken());
-					if ($share->getType() === UserBase::TYPE_ADMIN) {
-						$share->setType(UserBase::TYPE_USER);
-					}
-					// The share grants access again, so treat it as a new share
-					$this->share = $this->shareMapper->update($share);
-					return $this->share;
-				}
-				// return existing undeleted share
-				throw new ShareAlreadyExistsException($share);
+				// The share was added by a concurrent request
+				return $this->reuseExistingShare($this->shareMapper->findExisting($this->share));
 			}
 			// other error
 			throw $e;
 		}
+	}
+
+	/**
+	 * Restore the existing share, if it is deleted
+	 *
+	 * @throws ShareAlreadyExistsException if the share is not deleted
+	 */
+	private function reuseExistingShare(Share $share): Share {
+		if (!$share->getDeleted()) {
+			throw new ShareAlreadyExistsException($share);
+		}
+
+		$share->setDeleted(0);
+		$share->setLocked(0);
+		$share->setInvitationSent(0);
+		$share->setToken($this->generateToken());
+		if ($share->getType() === UserBase::TYPE_ADMIN) {
+			$share->setType(UserBase::TYPE_USER);
+		}
+		// The share grants access again, so treat it as a new share
+		$this->share = $this->shareMapper->update($share);
+		return $this->share;
 	}
 }
