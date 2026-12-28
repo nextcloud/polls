@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file.
  - No invitation mail was sent after successful registration with email address
  - Indices and foreign keys were not created on first time installations
  - Unique indices could be missing after failed repairs or a conversion of the database type, missing ones are reported in the admin overview now
+ - Report missing foreign keys in the admin overview, `occ polls:index:create` adds them
  - Remove duplicate indices of former versions
  - Indices of Polls were reported as unexpected by `occ db:schema:check`
  - Require edit permission for shifting date options

@@ -12,25 +12,25 @@ use OCA\Polls\Db\Preferences;
 use OCA\Polls\Db\V12\IndexManager;
 use OCA\Polls\Db\V12\TableManager;
 use OCA\Polls\Db\Watch;
-use OCA\Polls\SetupChecks\UniqueIndices;
+use OCA\Polls\SetupChecks\Indices;
 use OCP\IDBConnection;
 use OCP\Server;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\TestCase;
 
-class UniqueIndicesTest extends TestCase {
+class IndicesTest extends TestCase {
 	private const USER_ID = 'polls_duplicate_user';
 	private IDBConnection $connection;
 	private IndexManager $indexManager;
 	private TableManager $tableManager;
-	private UniqueIndices $setupCheck;
+	private Indices $setupCheck;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->connection = Server::get(IDBConnection::class);
 		$this->indexManager = Server::get(IndexManager::class);
 		$this->tableManager = Server::get(TableManager::class);
-		$this->setupCheck = Server::get(UniqueIndices::class);
+		$this->setupCheck = Server::get(Indices::class);
 	}
 
 	protected function tearDown(): void {
@@ -39,6 +39,7 @@ class UniqueIndicesTest extends TestCase {
 			->where($query->expr()->eq('user_id', $query->createNamedParameter(self::USER_ID)))
 			->executeStatement();
 		$this->indexManager->ensureUniqueIndices();
+		$this->createForeignKeys();
 		parent::tearDown();
 	}
 
@@ -63,6 +64,26 @@ class UniqueIndicesTest extends TestCase {
 
 		$this->indexManager->ensureUniqueIndices();
 		$this->assertSame(SetupResult::SUCCESS, $this->setupCheck->run()->getSeverity());
+	}
+
+	public function testMissingForeignKeysAreReported(): void {
+		$this->assertSame([], $this->indexManager->getMissingForeignKeys());
+
+		$this->indexManager->createSchema();
+		$this->indexManager->removeForeignKeysFromTable(Watch::TABLE);
+		$this->indexManager->migrateToSchema();
+
+		$this->assertSame([Watch::TABLE => ['poll_id']], $this->indexManager->getMissingForeignKeys());
+		$this->assertSame(SetupResult::WARNING, $this->setupCheck->run()->getSeverity());
+
+		$this->createForeignKeys();
+		$this->assertSame(SetupResult::SUCCESS, $this->setupCheck->run()->getSeverity());
+	}
+
+	private function createForeignKeys(): void {
+		$this->indexManager->createSchema();
+		$this->indexManager->createForeignKeyConstraints();
+		$this->indexManager->migrateToSchema();
 	}
 
 	private function insertPreferences(int $timestamp): void {
