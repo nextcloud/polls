@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file.
  - Shares of different types with the same name could not be added to a poll
  - The previous owner was not notified, if a poll was transferred by occ
  - Invalid app settings were saved partially and without an audit log entry
+ - App settings could not be loaded or saved anymore after deleting a group used in them
  - Emptying number and date inputs broke dialogs or saved wrong values
  - Adding a share to a poll group failed and broke its share list, broken shares are removed while updating
  - Require edit permission for listing and adding shares of poll groups

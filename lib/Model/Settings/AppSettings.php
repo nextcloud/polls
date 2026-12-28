@@ -10,6 +10,7 @@ namespace OCA\Polls\Model\Settings;
 
 use JsonSerializable;
 use OCA\Polls\AppInfo\Application;
+use OCA\Polls\Exceptions\NotFoundException;
 use OCA\Polls\Model\Group\Group;
 use OCA\Polls\UserSession;
 use OCP\App\IAppManager;
@@ -440,6 +441,7 @@ class AppSettings implements JsonSerializable {
 
 	/**
 	 * Get the group objects for the given settingsGroup
+	 * Groups, which do not exist anymore, are skipped
 	 * @param string $settingsGroup
 	 * @return Group[]
 	 * @psalm-return array<Group>
@@ -449,7 +451,14 @@ class AppSettings implements JsonSerializable {
 		$groupIds = $this->getGroupSetting($settingsGroup);
 
 		foreach ($groupIds as $group) {
-			$groups[] = new Group($group);
+			try {
+				$groups[] = new Group($group);
+			} catch (NotFoundException) {
+				$this->logger->debug('Skipped deleted group in app settings', [
+					'setting' => $settingsGroup,
+					'group' => $group,
+				]);
+			}
 		}
 
 		return $groups;
