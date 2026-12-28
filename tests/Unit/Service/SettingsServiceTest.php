@@ -13,6 +13,7 @@ use OCA\Polls\Exceptions\InvalidSettingsException;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -21,6 +22,7 @@ class SettingsServiceTest extends TestCase {
 	private AppSettings&MockObject $appSettings;
 	private IEventDispatcher&MockObject $eventDispatcher;
 	private IGroupManager&MockObject $groupManager;
+	private IAppConfig&MockObject $appConfig;
 	private SettingsService $settingsService;
 
 	protected function setUp(): void {
@@ -29,7 +31,8 @@ class SettingsServiceTest extends TestCase {
 		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->groupManager->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'admin');
-		$this->settingsService = new SettingsService($this->appSettings, $this->eventDispatcher, $this->groupManager);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->settingsService = new SettingsService($this->appSettings, $this->eventDispatcher, $this->groupManager, $this->appConfig);
 	}
 
 	private function settings(array $overrides = []): array {
@@ -132,6 +135,53 @@ class SettingsServiceTest extends TestCase {
 		$this->appSettings->expects($this->once())->method('setGroupSetting')->with(AppSettings::SETTING_ALLOW_COMBO_GROUPS, ['admin']);
 
 		$this->settingsService->writeAppSettings([AppSettings::SETTING_ALLOW_COMBO_GROUPS => [['id' => 'admin', 'displayName' => 'Admins']]]);
+	}
+
+	public function testDeletedGroupIsRemovedFromAllSettings(): void {
+		$this->appSettings->method('getGroupSetting')->willReturnCallback(static fn (string $key): array => match ($key) {
+			AppSettings::SETTING_ALLOW_COMBO_GROUPS => ['deleted', 'admin'],
+			AppSettings::SETTING_UNRESTRICTED_POLL_OWNER_GROUPS => ['deleted'],
+			default => ['admin'],
+		});
+		$written = [];
+		$this->appSettings->method('setGroupSetting')->willReturnCallback(function (string $key, array $value) use (&$written): void {
+			$written[$key] = $value;
+		});
+		$this->eventDispatcher->expects($this->once())->method('dispatchTyped')->with($this->callback(
+			function (AppSettingsUpdatedEvent $event) use (&$written): bool {
+				return $event->getChangedKeys() === array_keys($written) && $event->getRemovedGroup() === 'deleted';
+			},
+		));
+
+		$this->settingsService->removeGroup('deleted');
+
+		$this->assertEquals([
+			AppSettings::SETTING_ALLOW_COMBO_GROUPS => ['admin'],
+			AppSettings::SETTING_UNRESTRICTED_POLL_OWNER_GROUPS => [],
+		], $written);
+	}
+
+	public function testGroupIsRemovedFromCurrentSettings(): void {
+		$groupIds = ['deleted'];
+		$this->appConfig->expects($this->once())->method('clearCache')->willReturnCallback(static function () use (&$groupIds): void {
+			$groupIds = ['deleted', 'added'];
+		});
+		$this->appSettings->method('getGroupSetting')->willReturnCallback(static function () use (&$groupIds): array {
+			return $groupIds;
+		});
+		$this->appSettings->expects($this->exactly(count(AppSettings::GROUP_SETTINGS)))
+			->method('setGroupSetting')
+			->with($this->anything(), ['added']);
+
+		$this->settingsService->removeGroup('deleted');
+	}
+
+	public function testRemovingUnusedGroupChangesNothing(): void {
+		$this->appSettings->method('getGroupSetting')->willReturn(['admin']);
+		$this->appSettings->expects($this->never())->method('setGroupSetting');
+		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
+
+		$this->settingsService->removeGroup('deleted');
 	}
 
 	public function testAllWritableSettingsHaveAType(): void {

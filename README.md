@@ -79,7 +79,7 @@ When the `admin_audit` app is enabled, Polls writes these entries to the audit l
 | `polls.share.unlocked` | A locked poll share is unlocked |
 | `polls.share.role_changed` | A share is promoted to poll admin or demoted to user |
 | `polls.votes.deleted` | The votes of a participant are deleted by another user |
-| `polls.app_settings.updated` | An administrator changes the app settings |
+| `polls.app_settings.updated` | An administrator changes the app settings or a deleted group is removed from them |
 
 Every entry names the actor: the user id of an account, `[share]` with the id of a public participant, `[console]` for `occ` commands, `[cron]` for background jobs or `[unknown]`. Background jobs started manually in the admin settings are attributed to the admin. Entries are written with the log level `info`, so logging has to be enabled for `admin_audit` (see `log.condition` in the Nextcloud documentation).
 

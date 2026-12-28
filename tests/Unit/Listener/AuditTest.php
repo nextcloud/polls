@@ -60,6 +60,16 @@ class AuditTest extends TestCase {
 		$this->assertSame('allowCombo, disclaimer', $events[0]->getParameters()['changedKeys']);
 	}
 
+	public function testRemovedGroupIsNamedInAppSettingsEntry(): void {
+		$events = $this->recordAuditEvents(
+			fn () => Server::get(IEventDispatcher::class)->dispatchTyped(new AppSettingsUpdatedEvent(['comboGroups'], 'deleted'))
+		);
+
+		$this->assertCount(1, $events);
+		$this->assertSame('deleted', $events[0]->getParameters()['group']);
+		$this->assertSame('comboGroups', $events[0]->getParameters()['changedKeys']);
+	}
+
 	public function testRepeatedOwnerChangeIsLogged(): void {
 		$violation = $this->createMock(Exception::class);
 		$violation->method('getReason')->willReturn(Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION);

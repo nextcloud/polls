@@ -12,6 +12,7 @@ use OCA\Polls\Event\AppSettingsUpdatedEvent;
 use OCA\Polls\Exceptions\InvalidSettingsException;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
 use OCP\IGroupManager;
 
 class SettingsService {
@@ -21,6 +22,7 @@ class SettingsService {
 		private AppSettings $appSettings,
 		private IEventDispatcher $eventDispatcher,
 		private IGroupManager $groupManager,
+		private IAppConfig $appConfig,
 	) {
 	}
 
@@ -61,6 +63,30 @@ class SettingsService {
 		));
 		if ($changedKeys !== []) {
 			$this->eventDispatcher->dispatchTyped(new AppSettingsUpdatedEvent($changedKeys));
+		}
+	}
+
+	/**
+	 * Remove a deleted group from all group settings,
+	 * otherwise a new group with the same id would inherit the permissions
+	 *
+	 * The settings are read from the database, as long running background jobs may have cached outdated ones
+	 */
+	public function removeGroup(string $groupId): void {
+		$this->appConfig->clearCache();
+		$changedKeys = [];
+
+		foreach (AppSettings::GROUP_SETTINGS as $key) {
+			$groupIds = $this->appSettings->getGroupSetting($key);
+
+			if (in_array($groupId, $groupIds, true)) {
+				$this->appSettings->setGroupSetting($key, array_values(array_diff($groupIds, [$groupId])));
+				$changedKeys[] = $key;
+			}
+		}
+
+		if ($changedKeys !== []) {
+			$this->eventDispatcher->dispatchTyped(new AppSettingsUpdatedEvent($changedKeys, $groupId));
 		}
 	}
 
