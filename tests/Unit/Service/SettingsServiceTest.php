@@ -17,12 +17,14 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 class SettingsServiceTest extends TestCase {
 	private AppSettings&MockObject $appSettings;
 	private IEventDispatcher&MockObject $eventDispatcher;
 	private IGroupManager&MockObject $groupManager;
 	private IAppConfig&MockObject $appConfig;
+	private LoggerInterface&MockObject $logger;
 	private SettingsService $settingsService;
 
 	protected function setUp(): void {
@@ -30,9 +32,13 @@ class SettingsServiceTest extends TestCase {
 		$this->appSettings = $this->createMock(AppSettings::class);
 		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
-		$this->groupManager->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'admin');
+		$this->groupManager->method('groupExists')->willReturnCallback(static fn (string $gid): bool => match ($gid) {
+			'unavailable' => throw new \RuntimeException('Server not available'),
+			default => $gid === 'admin',
+		});
 		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->settingsService = new SettingsService($this->appSettings, $this->eventDispatcher, $this->groupManager, $this->appConfig);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->settingsService = new SettingsService($this->appSettings, $this->eventDispatcher, $this->groupManager, $this->appConfig, $this->logger);
 	}
 
 	private function settings(array $overrides = []): array {
@@ -182,6 +188,47 @@ class SettingsServiceTest extends TestCase {
 		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
 
 		$this->settingsService->removeGroup('deleted');
+	}
+
+	/**
+	 * @return array<string, array{bool, bool, array<string, string>, bool}>
+	 */
+	public static function ldapStates(): array {
+		return [
+			'never installed' => [false, false, [], true],
+			'active' => [true, true, ['s01ldap_configuration_active' => '1', 's01ldap_host' => ''], true],
+			'app or all configurations disabled' => [true, false, ['s01ldap_configuration_active' => '0'], false],
+			'one configuration disabled' => [true, true, ['s01ldap_configuration_active' => '1', 's02ldap_configuration_active' => '0'], false],
+		];
+	}
+
+	/**
+	 * @dataProvider ldapStates
+	 */
+	public function testMissingGroupsAreRemovedUnlessLdapIsInactive(bool $installed, bool $active, array $ldapConfig, bool $removed): void {
+		$this->appConfig->method('hasKey')->with('user_ldap', 'installed_version')->willReturn($installed);
+		$this->appConfig->method('getKeys')->with('user_ldap')->willReturn(array_keys($ldapConfig));
+		$this->appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key): string => $ldapConfig[$key]);
+		$this->groupManager->method('isBackendUsed')->willReturn($active);
+		$this->appSettings->method('getGroupSetting')->willReturnCallback(static fn (string $key): array => match ($key) {
+			AppSettings::SETTING_ALLOW_COMBO_GROUPS => ['deleted', 'admin'],
+			default => ['admin'],
+		});
+		$this->appSettings->expects($this->exactly($removed ? 1 : 0))->method('setGroupSetting')->with(AppSettings::SETTING_ALLOW_COMBO_GROUPS, ['admin']);
+		$this->logger->expects($this->once())->method('warning');
+
+		$this->settingsService->removeMissingGroups();
+	}
+
+	/**
+	 * Groups must not be treated as deleted, if their backend is not available
+	 */
+	public function testNothingIsRemovedIfGroupBackendFails(): void {
+		$this->appSettings->method('getGroupSetting')->willReturn(['deleted', 'unavailable']);
+		$this->appSettings->expects($this->never())->method('setGroupSetting');
+		$this->logger->expects($this->once())->method('error');
+
+		$this->settingsService->removeMissingGroups();
 	}
 
 	public function testAllWritableSettingsHaveAType(): void {

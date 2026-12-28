@@ -14,8 +14,12 @@ use OCA\Polls\Model\Settings\AppSettings;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use Psr\Log\LoggerInterface;
 
 class SettingsService {
+	private const LDAP_APP_ID = 'user_ldap';
+	private const LDAP_GROUP_BACKEND = 'OCA\User_LDAP\Group_Proxy';
+	private const LDAP_ACTIVE_KEY_SUFFIX = 'ldap_configuration_active';
 
 	/** @psalm-suppress PossiblyUnusedMethod */
 	public function __construct(
@@ -23,6 +27,7 @@ class SettingsService {
 		private IEventDispatcher $eventDispatcher,
 		private IGroupManager $groupManager,
 		private IAppConfig $appConfig,
+		private LoggerInterface $logger,
 	) {
 	}
 
@@ -88,6 +93,65 @@ class SettingsService {
 		if ($changedKeys !== []) {
 			$this->eventDispatcher->dispatchTyped(new AppSettingsUpdatedEvent($changedKeys, $groupId));
 		}
+	}
+
+	/**
+	 * Remove all groups, which do not exist anymore, from all group settings
+	 * Nothing is removed, if it is not certain, that the groups are deleted
+	 */
+	public function removeMissingGroups(): void {
+		$this->appConfig->clearCache();
+		$groupIds = array_merge(...array_map(
+			fn (string $key): array => $this->appSettings->getGroupSetting($key),
+			AppSettings::GROUP_SETTINGS,
+		));
+
+		try {
+			// Check all groups, before any of them is removed
+			$missingGroupIds = array_filter(
+				array_unique($groupIds),
+				fn (string $groupId): bool => !$this->groupManager->groupExists($groupId),
+			);
+		} catch (\Exception $e) {
+			$this->logger->error('Deleted groups were not removed from the app settings, because a group backend is not available', ['exception' => $e]);
+			return;
+		}
+
+		if ($missingGroupIds === []) {
+			return;
+		}
+
+		if ($this->isLdapInactive()) {
+			$this->logger->warning('Missing groups were not removed from the app settings, because user_ldap or one of its configurations is not active. These could be LDAP groups: {groups}', [
+				'groups' => implode(', ', $missingGroupIds),
+			]);
+			return;
+		}
+
+		foreach ($missingGroupIds as $groupId) {
+			$this->logger->warning('Group {group} does not exist anymore and is removed from the app settings', ['group' => $groupId]);
+			$this->removeGroup($groupId);
+		}
+	}
+
+	/**
+	 * LDAP groups can not be found, if user_ldap or the configuration they belong to is disabled.
+	 * The installed version remains in the app config, while the app is disabled.
+	 */
+	private function isLdapInactive(): bool {
+		if (!$this->appConfig->hasKey(self::LDAP_APP_ID, 'installed_version', null)) {
+			return false;
+		}
+		if (!$this->groupManager->isBackendUsed(self::LDAP_GROUP_BACKEND)) {
+			return true;
+		}
+		foreach ($this->appConfig->getKeys(self::LDAP_APP_ID) as $key) {
+			if (str_ends_with($key, self::LDAP_ACTIVE_KEY_SUFFIX)
+				&& $this->appConfig->getValueString(self::LDAP_APP_ID, $key) !== '1') {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

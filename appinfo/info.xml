@@ -39,6 +39,7 @@
       <step>OCA\Polls\Migration\RepairSteps\CreateUniqueIndices</step>
       <step>OCA\Polls\Migration\RepairSteps\UpdateHashes</step>
       <step>OCA\Polls\Migration\RepairSteps\MigratePublicToOpen</step>
+      <step>OCA\Polls\Migration\RepairSteps\CleanGroupSettings</step>
     </post-migration>
     <install>
       <step>OCA\Polls\Migration\RepairSteps\CleanTables</step>
