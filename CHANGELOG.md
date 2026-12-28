@@ -30,6 +30,9 @@ All notable changes to this project will be documented in this file.
  - Invitations sent via API did not trigger a notification
  - Indices and foreign keys were not created on first time installations
  - Unique indices could be missing after failed repairs or a conversion of the database type, missing ones are reported in the admin overview now
+ - Report missing foreign keys in the admin overview, `occ polls:index:create` adds them
+ - Remove duplicate indices of former versions
+ - Indices of Polls were reported as unexpected by `occ db:schema:check`
  - Require edit permission for shifting date options
  - Do not report any actions of participants in locked anonymous polls, neither as activity nor by mail
  - Report actions of participants in anonymous polls to the owner only

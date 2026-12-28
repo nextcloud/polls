@@ -10,6 +10,7 @@ namespace OCA\Polls\Command\Db;
 
 use Doctrine\DBAL\Schema\Schema;
 use OCA\Polls\Command\Command;
+use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\V12\IndexManager;
 use OCA\Polls\Db\V12\TableManager;
 use OCA\Polls\Db\Watch;
@@ -50,6 +51,9 @@ class ResetWatch extends Command {
 		foreach (TableSchema::UNIQUE_INDICES[$tableName] as $definition) {
 			$messages[] = $this->indexManager->createIndex($tableName, '', $definition['columns'], true);
 		}
+
+		$foreignKey = TableSchema::FK_INDICES[Poll::TABLE][$tableName];
+		$messages[] = $this->indexManager->createForeignKeyConstraint(Poll::TABLE, $tableName, $foreignKey['constraintColumn']);
 
 		$this->connection->migrateToSchema($this->schema);
 

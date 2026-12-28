@@ -85,7 +85,7 @@ class IndexManager extends DbManager {
 	 * @param string $childTableName name of referring table
 	 * @return string log message
 	 */
-	private function createForeignKeyConstraint(string $parentTableName, string $childTableName, string $constraintColumn): string {
+	public function createForeignKeyConstraint(string $parentTableName, string $childTableName, string $constraintColumn): string {
 		$this->needsSchema();
 		$parentTableName = $this->getTableName($parentTableName);
 		$childTableName = $this->getTableName($childTableName);
@@ -93,13 +93,8 @@ class IndexManager extends DbManager {
 		$parentTable = $this->schema->getTable($parentTableName);
 		$childTable = $this->schema->getTable($childTableName);
 
-		foreach ($childTable->getForeignKeys() as $fk) {
-			if ($fk->getForeignTableName() === $parentTableName
-				&& $fk->getLocalColumns() === [$constraintColumn]
-				&& $fk->getForeignColumns() === ['id']
-			) {
-				return 'Foreign key ' . $childTableName . '[' . $constraintColumn . '] -> ' . $parentTableName . '[id] already exists';
-			}
+		if ($this->hasForeignKey($childTableName, $parentTableName, $constraintColumn)) {
+			return 'Foreign key ' . $childTableName . '[' . $constraintColumn . '] -> ' . $parentTableName . '[id] already exists';
 		}
 
 		// $parentTable is always of the same concrete type as $childTable, since both
@@ -119,6 +114,41 @@ class IndexManager extends DbManager {
 			$this->addForeignKeyConstraintOnTable($childTable, $parentTable, $constraintColumn);
 		}
 		return 'Added ' . $parentTableName . '[' . $constraintColumn . '] <- ' . $childTableName . '[id]';
+	}
+
+	private function hasForeignKey(string $prefixedChildTable, string $prefixedParentTable, string $constraintColumn): bool {
+		foreach ($this->schema->getTable($prefixedChildTable)->getForeignKeys() as $fk) {
+			if ($fk->getForeignTableName() === $prefixedParentTable
+				&& $fk->getLocalColumns() === [$constraintColumn]
+				&& $fk->getForeignColumns() === ['id']
+			) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Get all foreign keys, which do not exist in the database
+	 *
+	 * @return array<string, list<string>> list of the constraint columns, by unprefixed table name
+	 */
+	public function getMissingForeignKeys(): array {
+		$this->createSchema();
+		$missing = [];
+
+		foreach (TableSchema::FK_INDICES as $parentTable => $children) {
+			foreach ($children as $tableName => $definition) {
+				$prefixedTable = $this->getTableName($tableName);
+				if ($this->schema->hasTable($prefixedTable)
+					&& !$this->hasForeignKey($prefixedTable, $this->getTableName($parentTable), $definition['constraintColumn'])
+				) {
+					$missing[$tableName][] = $definition['constraintColumn'];
+				}
+			}
+		}
+
+		return $missing;
 	}
 
 	/**
