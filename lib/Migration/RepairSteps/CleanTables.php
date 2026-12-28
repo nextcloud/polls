@@ -43,6 +43,9 @@ class CleanTables implements IRepairStep {
 				$this->tableManager->removeOrphaned();
 				$this->tableManager->deleteAllDuplicates();
 				$this->tableManager->fixNullishShares();
+				foreach ($this->tableManager->removeInvalidPollGroupShares() as $message) {
+					$output->info('Polls - ' . $message);
+				}
 				$this->tableManager->fixNullishPollGroupRelations();
 				$this->tableManager->tidyWatchTable(time());
 			} catch (Exception $e) {

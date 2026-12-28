@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
  - Deleting votes was published as voting in the activities
  - Adding an already existing share was published as a new share
  - The previous owner was not notified, if a poll was transferred by occ
+ - Adding a share to a poll group failed and broke its share list, broken shares are removed while updating
+ - Require edit permission for listing and adding shares of poll groups
  - Mail notifications announced archived polls as deleted
  - Activities for locking and unlocking shares were swapped
  - No activity was published, if a logged in user was automatically registered via a public share

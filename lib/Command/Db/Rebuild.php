@@ -99,6 +99,9 @@ class Rebuild extends Command {
 		$messages = $this->tableManager->fixNullishShares();
 		$this->printInfo($messages, '   ');
 
+		$messages = $this->tableManager->removeInvalidPollGroupShares();
+		$this->printInfo($messages, '   ');
+
 		$messages = $this->tableManager->fixNullishPollGroupRelations();
 		$this->printInfo($messages, '   ');
 	}

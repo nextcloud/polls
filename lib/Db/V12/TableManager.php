@@ -635,6 +635,27 @@ class TableManager extends DbManager {
 	}
 
 	/**
+	 * Remove all shares of poll groups without a user
+	 * They were created by version 9.3.0, do not grant access to anybody,
+	 * but break the share list of the poll group
+	 *
+	 * @return string[] Messages as array
+	 */
+	public function removeInvalidPollGroupShares(): array {
+		$query = $this->connection->getQueryBuilder();
+		$query->delete(Share::TABLE)
+			->where($query->expr()->gt('group_id', $query->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->eq('poll_id', $query->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->emptyString('user_id'));
+		$count = $query->executeStatement();
+
+		if ($count > 0) {
+			return ['Removed ' . $count . ' poll group share(s) without a user'];
+		}
+		return ['All poll group shares are valid'];
+	}
+
+	/**
 	 * Fix all poll group relations with nullish group_id or poll_id
 	 * Precondition have to be checked before
 	 *

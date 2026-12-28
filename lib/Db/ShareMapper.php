@@ -142,6 +142,29 @@ class ShareMapper extends QBMapper {
 	}
 
 	/**
+	 * @throws ShareNotFoundException if not found
+	 */
+	public function findByPollGroupAndUser(int $pollGroupId, string $userId, bool $findDeleted = false): Share {
+		$qb = $this->db->getQueryBuilder();
+
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('poll_id', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('group_id', $qb->createNamedParameter($pollGroupId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)));
+
+		if (!$findDeleted) {
+			$qb->andWhere($qb->expr()->eq('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+		}
+
+		try {
+			return $this->findEntity($qb);
+		} catch (DoesNotExistException $e) {
+			throw new ShareNotFoundException('Share not found by userId and pollGroupId');
+		}
+	}
+
+	/**
 	 * @throws ShareNotFoundException
 	 */
 	public function findByToken(string $token, bool $getDeleted = false): Share {
