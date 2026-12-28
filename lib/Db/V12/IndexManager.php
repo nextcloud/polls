@@ -245,7 +245,7 @@ class IndexManager extends DbManager {
 	}
 
 	/**
-	 * Remove indices listed in TableSchema::GONE_INDICES
+	 * Remove indices listed in TableSchema::GONE_INDICES and TableSchema::GONE_GENERIC_INDICES
 	 *
 	 * @return string[] logged messages
 	 */
@@ -261,6 +261,14 @@ class IndexManager extends DbManager {
 					$dropped = true;
 					$messages[] = $message;
 				}
+			}
+		}
+
+		foreach (array_keys(TableSchema::GONE_GENERIC_INDICES) as $tableName) {
+			$removed = $this->removeGoneGenericIndices($tableName);
+			if ($removed) {
+				$dropped = true;
+				$messages = array_merge($messages, $removed);
 			}
 		}
 
@@ -568,6 +576,35 @@ class IndexManager extends DbManager {
 				if ($index->isUnique() && $this->columnsMatch($index->getUnquotedColumns(), $columns)) {
 					$table->dropIndex($index->getName());
 					$messages[] = 'Removed obsolete unique index ' . $index->getName() . ' from ' . $prefixedTable;
+				}
+			}
+		}
+		return $messages;
+	}
+
+	/**
+	 * Remove generic indices listed in TableSchema::GONE_GENERIC_INDICES
+	 *
+	 * @return string[] logged messages
+	 */
+	private function removeGoneGenericIndices(string $tableName): array {
+		$messages = [];
+		$prefixedTable = $this->getTableName($tableName);
+
+		if (!$this->schema->hasTable($prefixedTable)) {
+			return $messages;
+		}
+
+		$table = $this->schema->getTable($prefixedTable);
+		foreach (TableSchema::GONE_GENERIC_INDICES[$tableName] as $columns) {
+			foreach ($table->getIndexes() as $index) {
+				// PostgreSQL reports the names in lower case
+				if (stripos($index->getName(), 'IDX_') === 0
+					&& !$index->isUnique()
+					&& $this->columnsMatch($index->getUnquotedColumns(), $columns)
+				) {
+					$table->dropIndex($index->getName());
+					$messages[] = 'Removed obsolete index ' . $index->getName() . ' from ' . $prefixedTable;
 				}
 			}
 		}
