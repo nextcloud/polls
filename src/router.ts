@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2019 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import type { AxiosError } from '@nextcloud/axios'
 import type {
 	RouteLocationNormalized,
 	RouteRecordRaw,
@@ -16,7 +17,12 @@ import {
 	createWebHistory,
 } from 'vue-router'
 import NavigationView from './views/NavigationView.vue'
-import { getCookieValue, setCookie } from './helpers/modules/cookieHelper.ts'
+import {
+	deleteCookieByValue,
+	getCookieValue,
+	setCookie,
+	SHARE_TOKEN_COOKIE_LIFETIME,
+} from './helpers/modules/cookieHelper.ts'
 import { Logger } from './helpers/modules/logger.ts'
 import { activeRoute } from './routerState.ts'
 import { useOptionsStore } from './stores/options.ts'
@@ -197,8 +203,7 @@ async function validateToken(to: RouteLocationNormalized) {
 
 		if (personalToken) {
 			// extend expiry time for 30 days after successful access
-			const cookieExpiration = 30 * 24 * 60 * 1000
-			setCookie(to.params.token as string, personalToken, cookieExpiration)
+			setCookie(to.params.token as string, personalToken, SHARE_TOKEN_COOKIE_LIFETIME)
 			// participant has already access to the poll and a private token
 			// reroute to the public vote page using the personal token
 			return {
@@ -359,6 +364,19 @@ router.beforeEach(async (to: RouteLocationNormalized, from: RouteLocationNormali
 		Logger.info('Context loaded')
 	} catch (error) {
 		Logger.error('Could not load context', { error })
+
+		// The personal share does not exist anymore: Forget the stored token
+		// and return to the public share, so the participant can register again
+		if (to.meta.publicPage && (error as AxiosError)?.response?.status === 404) {
+			const publicToken = deleteCookieByValue(to.params.token as string)
+			if (publicToken) {
+				return {
+					name: 'publicVote',
+					params: { token: publicToken },
+					replace: true,
+				}
+			}
+		}
 
 		if (!sessionStore.userStatus.isLoggedin) {
 			// if the user is not logged in, redirect to the login page

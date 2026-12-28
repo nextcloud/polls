@@ -4,14 +4,26 @@
  */
 
 /**
+ * Lifetime of the cookie, which stores the personal token of a public share, in seconds (30 days)
+ */
+const SHARE_TOKEN_COOKIE_LIFETIME = 30 * 24 * 60 * 60
+
+/**
  * @param cookieName Cookie name
  * @param cookieValue Cookie value
  * @param cookieExpiration expiration from now in seconds
  */
 function setCookie(cookieName: string, cookieValue: string = '', cookieExpiration: number = 360) {
 	const expirationTime = new Date()
-	expirationTime.setTime(expirationTime.getTime() + cookieExpiration)
+	expirationTime.setTime(expirationTime.getTime() + cookieExpiration * 1000)
 	document.cookie = `${cookieName}=${cookieValue};expires=${expirationTime.toUTCString()};path=/`
+}
+
+/**
+ * @return All cookies as 'name=value' strings
+ */
+function getCookies(): string[] {
+	return document.cookie.split(';').map((cookie) => cookie.trim())
 }
 
 /**
@@ -19,15 +31,11 @@ function setCookie(cookieName: string, cookieValue: string = '', cookieExpiratio
  * @return Cookie string ('name=value')
  */
 function findCookie(cookieName: string): string | undefined {
-	return document.cookie
-		.split(';')
-		.find((cookie) => cookie.split('=')[0] === cookieName)
+	return getCookies().find((cookie) => cookie.split('=')[0] === cookieName)
 }
 
 function findCookieByValue(searchValue: string): string | undefined {
-	return document.cookie
-		.split(';')
-		.find((cookie) => cookie.split('=')[1] === searchValue)
+	return getCookies().find((cookie) => cookie.split('=')[1] === searchValue)
 }
 
 /**
@@ -62,8 +70,14 @@ function deleteCookieByValue(searchValue: string): string | void {
 
 	if (cookieValue === searchValue) {
 		deleteCookie(cookieName)
-		return cookieName.trim()
+		return cookieName
 	}
 }
 
-export { deleteCookieByValue, findCookieByValue, getCookieValue, setCookie }
+export {
+	deleteCookieByValue,
+	findCookieByValue,
+	getCookieValue,
+	setCookie,
+	SHARE_TOKEN_COOKIE_LIFETIME,
+}
