@@ -50,7 +50,7 @@
     "luxon": "^3.7.2",
     "marked": "^18.3.0",
     "marked-gfm-heading-id": "^4.1.4",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "qrcode": "^1.5.3",
     "sortablejs": "^1.15.7",
     "vue": "^3.5.46",
