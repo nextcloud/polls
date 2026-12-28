@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
  - Deleting votes was published as voting in the activities
  - Adding an already existing share was published as a new share
  - User search listed the same user multiple times
+ - Shares of different types with the same name could not be added to a poll
  - The previous owner was not notified, if a poll was transferred by occ
  - Adding a share to a poll group failed and broke its share list, broken shares are removed while updating
  - Require edit permission for listing and adding shares of poll groups

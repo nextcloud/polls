@@ -514,6 +514,7 @@ class IndexManager extends DbManager {
 			foreach ($uniqueIndices as $name => $definition) {
 				$messages[] = $this->createIndex($tableName, $namedIndices ? $name : '', $definition['columns'], true);
 			}
+			$messages = array_merge($messages, $this->removeGoneUniqueIndices($tableName));
 		}
 
 		return $messages;
@@ -549,6 +550,31 @@ class IndexManager extends DbManager {
 	}
 
 	/**
+	 * Remove unique indices listed in TableSchema::GONE_UNIQUE_INDICES
+	 *
+	 * @return string[] logged messages
+	 */
+	private function removeGoneUniqueIndices(string $tableName): array {
+		$messages = [];
+		$prefixedTable = $this->getTableName($tableName);
+
+		if (!isset(TableSchema::GONE_UNIQUE_INDICES[$tableName]) || !$this->schema->hasTable($prefixedTable)) {
+			return $messages;
+		}
+
+		$table = $this->schema->getTable($prefixedTable);
+		foreach (TableSchema::GONE_UNIQUE_INDICES[$tableName] as $columns) {
+			foreach ($table->getIndexes() as $index) {
+				if ($index->isUnique() && $this->columnsMatch($index->getUnquotedColumns(), $columns)) {
+					$table->dropIndex($index->getName());
+					$messages[] = 'Removed obsolete unique index ' . $index->getName() . ' from ' . $prefixedTable;
+				}
+			}
+		}
+		return $messages;
+	}
+
+	/**
 	 * Create all missing unique indices directly in the database
 	 * Every table is migrated on its own, so a failure does not affect the indices of the other tables.
 	 *
@@ -575,6 +601,19 @@ class IndexManager extends DbManager {
 					'exception' => $e,
 				]);
 				$messages[] = 'Failed to create unique indices for ' . $this->dbPrefix . $tableName . ': ' . $e->getMessage();
+			}
+		}
+
+		// Keep the former indices, until their successors exist
+		$missing = $this->getMissingUniqueIndices();
+		foreach (array_keys(TableSchema::GONE_UNIQUE_INDICES) as $tableName) {
+			if (!isset($missing[$tableName])) {
+				$this->createSchema();
+				$removed = $this->removeGoneUniqueIndices($tableName);
+				if ($removed) {
+					$this->migrateToSchema();
+					$messages = array_merge($messages, $removed);
+				}
 			}
 		}
 
