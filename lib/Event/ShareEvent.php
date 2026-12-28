@@ -11,6 +11,8 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Model\UserBase;
 
 abstract class ShareEvent extends BaseEvent {
+	public const ACTIVITY_TYPE = 'polls_share';
+
 	public const ADD = 'share_add';
 	public const ADD_PUBLIC = 'share_add_public';
 	public const AUTO_ADD = 'share_auto_add';

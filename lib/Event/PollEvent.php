@@ -10,6 +10,8 @@ namespace OCA\Polls\Event;
 use OCA\Polls\Db\Poll;
 
 abstract class PollEvent extends BaseEvent {
+	public const ACTIVITY_TYPE = 'polls_poll';
+
 	public const ADD = 'poll_add';
 	public const UPDATE = 'poll_update';
 	// Keep the value, it is stored in existing activities

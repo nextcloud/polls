@@ -7,6 +7,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased] - tbd
 
+### Added
+ - Settings for mail and push notifications of activities
+ - Setting to disable push notifications for invitations
+
 ### Fixed
  - Notifications about invitations, owner changes, archived and deleted polls were not shown
  - Creating and archiving polls and changing or unconfirming options did not trigger activities, mail notifications and live updates
@@ -19,12 +23,16 @@ All notable changes to this project will be documented in this file.
  - Mail notifications announced archived polls as deleted
  - Activities for locking and unlocking shares were swapped
  - No activity was published, if a logged in user was automatically registered via a public share
+ - Activities for comments, deleted votes and restored options and shares were missing in the polls filter
+ - Activities could not be displayed, if somebody else changed the label of a share
  - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
+ - Invitations sent via API did not trigger a notification
  - Indices and foreign keys were not created on first time installations
  - Unique indices could be missing after failed repairs or a conversion of the database type, missing ones are reported in the admin overview now
  - Require edit permission for shifting date options
- - Do not publish vote activities in locked anonymous polls
+ - Do not report any actions of participants in locked anonymous polls, neither as activity nor by mail
+ - Report actions of participants in anonymous polls to the owner only
 
 ## [9.3.0] - 2026-09-16
 

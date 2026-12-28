@@ -11,7 +11,9 @@ namespace OCA\Polls\Service;
 use DateTime;
 use OCA\Polls\AppInfo\Application;
 use OCA\Polls\Notification\Notifier;
+use OCA\Polls\Settings\Activity\InvitationSetting;
 use OCA\Polls\UserSession;
+use OCP\IConfig;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 
@@ -20,6 +22,7 @@ class NotificationService {
 	public function __construct(
 		protected IManager $notificationManager,
 		protected UserSession $userSession,
+		private IConfig $config,
 	) {
 	}
 
@@ -47,7 +50,21 @@ class NotificationService {
 		$this->notificationManager->markProcessed($notification);
 	}
 
+	/**
+	 * Invitation notifications can be disabled in the activity settings
+	 * There is no public API to read them, so use the same fallbacks as the activity app
+	 */
+	private function wantsInvitation(string $userId): bool {
+		$key = 'notify_notification_' . InvitationSetting::IDENTIFIER;
+		$default = $this->config->getAppValue('activity', $key, '1');
+		return boolval($this->config->getUserValue($userId, 'activity', $key, $default));
+	}
+
 	public function sendInvitation(int $pollId, string $recipient): void {
+		if (!$this->wantsInvitation($recipient)) {
+			return;
+		}
+
 		$params = [
 			'pollId' => $pollId,
 			'recipient' => $recipient,

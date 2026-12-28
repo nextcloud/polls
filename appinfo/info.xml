@@ -67,6 +67,14 @@
     <personal-section>OCA\Polls\Settings\PersonalSection</personal-section>
   </settings>
   <activity>
+    <settings>
+      <setting>OCA\Polls\Settings\Activity\PollSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\OptionSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\VoteSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\CommentSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\ShareSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\InvitationSetting</setting>
+    </settings>
     <filters>
       <filter>OCA\Polls\Filter\ActivityFilter</filter>
     </filters>

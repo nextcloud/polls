@@ -57,8 +57,10 @@ abstract class BaseListener implements IEventListener {
 			// before addLog(), which skips the following steps for repeated events
 			$this->addAudit();
 			$this->updateLastInteraction();
-			$this->addLog();
-			$this->addActivity();
+			if (!($this->event instanceof BaseEvent && $this->event->isConfidential())) {
+				$this->addLog();
+				$this->addActivity();
+			}
 
 		} catch (InvalidClassException $e) {
 			return;
@@ -161,7 +163,7 @@ abstract class BaseListener implements IEventListener {
 	protected function addActivity() : void {
 		if (($this->event instanceof BaseEvent)
 		  && $this->appSettings->getUseActivity()
-		  && boolval($this->event->getActivityType())
+		  && boolval($this->event->getActivitySubject())
 		  && boolval($this->event->getActivityObjectType())) {
 			$this->activityService->addActivity($this->event);
 		}

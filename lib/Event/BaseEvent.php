@@ -12,11 +12,15 @@ use OCA\Polls\Db\Option;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\Share;
 use OCA\Polls\Db\Vote;
+use OCA\Polls\Helper\Anonymity;
 use OCA\Polls\Helper\Container;
 use OCA\Polls\UserSession;
 use OCP\EventDispatcher\Event;
 
 abstract class BaseEvent extends Event {
+	// Groups the activities, every type has its own activity setting
+	public const ACTIVITY_TYPE = '';
+
 	protected ?string $activityObjectType = 'poll';
 	protected ?string $eventId = null;
 	protected array $activitySubjectParams = [];
@@ -60,6 +64,14 @@ abstract class BaseEvent extends Event {
 		return $this->poll->getAnonymous() < 0;
 	}
 
+	/**
+	 * Nobody must be informed about the actions of participants in locked anonymous polls
+	 */
+	public function isConfidential(): bool {
+		return $this->isPollRealAnonymous()
+			&& Anonymity::isParticipantAction((string)$this->eventId, $this->getActor(), $this->getPollOwner());
+	}
+
 	public function getActor(): string {
 		// empty, if nobody can be named (i.e. background jobs)
 		return $this->userSession->getActorId();
@@ -87,7 +99,17 @@ abstract class BaseEvent extends Event {
 		return $this->eventObject->getId();
 	}
 
-	public function getActivityType(): ?string {
+	/**
+	 * Type of the activity, must match the identifier of an activity setting
+	 */
+	public function getActivityType(): string {
+		return static::ACTIVITY_TYPE;
+	}
+
+	/**
+	 * Names the particular event of the activity
+	 */
+	public function getActivitySubject(): ?string {
 		return $this->eventId;
 	}
 
