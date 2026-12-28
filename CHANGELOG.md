@@ -12,13 +12,19 @@ All notable changes to this project will be documented in this file.
  - Creating and archiving polls and changing or unconfirming options did not trigger activities, mail notifications and live updates
  - Deleting votes was published as voting in the activities
  - Adding an already existing share was published as a new share
+ - User search listed the same user multiple times
  - The previous owner was not notified, if a poll was transferred by occ
+ - Adding a share to a poll group failed and broke its share list, broken shares are removed while updating
+ - Require edit permission for listing and adding shares of poll groups
  - Mail notifications announced archived polls as deleted
  - Activities for locking and unlocking shares were swapped
  - No activity was published, if a logged in user was automatically registered via a public share
  - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
+ - Indices and foreign keys were not created on first time installations
+ - Unique indices could be missing after failed repairs or a conversion of the database type, missing ones are reported in the admin overview now
  - Require edit permission for shifting date options
+ - Do not publish vote activities in locked anonymous polls
 
 ## [9.3.0] - 2026-09-16
 

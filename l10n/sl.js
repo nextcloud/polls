@@ -47,6 +47,7 @@ OC.L10N.register(
     "External Email" : "Zunanji elektronski naslov",
     "External participant" : "Zunanji udeleženec",
     "User" : "Uporabnik",
+    "Someone" : "Nekdo",
     "%s invited you to a poll" : "%s vas vabi k izpolnjevanju ankete",
     "{actor} has invited you to the poll \"%s\"." : "{actor} vas vabi k izpolnjevanju ankete »%s«.",
     "%s took over your poll" : "%s prevzame anketo",

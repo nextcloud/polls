@@ -85,7 +85,8 @@ class ShareService {
 					->request(Poll::PERMISSION_POLL_EDIT);
 				$this->shares = $this->shareMapper->findByPoll($pollOrPollGroupId, $poll->getPollGroups());
 			} else {
-				$this->pollGroupMapper->find($pollOrPollGroupId);
+				$this->pollGroupMapper->find($pollOrPollGroupId)
+					->request(PollGroup::PERMISSION_POLL_GROUP_EDIT);
 				$this->shares = $this->shareMapper->findByPollGroup($pollOrPollGroupId);
 			}
 		} catch (ForbiddenException $e) {
@@ -589,6 +590,12 @@ class ShareService {
 			}
 			$preventInvitation = false;
 		} else {
+			try {
+				$this->pollGroupMapper->find($pollOrPollGroupId)
+					->request(PollGroup::PERMISSION_POLL_GROUP_EDIT);
+			} catch (DoesNotExistException $e) {
+				throw new NotFoundException('Poll group not found');
+			}
 			$preventInvitation = true;
 		}
 
@@ -796,7 +803,7 @@ class ShareService {
 		}
 
 		$this->share->setToken($token);
-		$this->share->setFromUserObject($userGroup, $token, $purpose);
+		$this->share->setFromUserObject($userGroup, $token);
 		$this->share->setInvitationSent($preventInvitation ? time() : 0);
 
 		try {
@@ -810,7 +817,9 @@ class ShareService {
 			// since the exception is from private namespace, we check the type string
 			if (get_class($e) === 'OC\DB\Exceptions\DbalException' && $e->getReason() === Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
 
-				$share = $this->shareMapper->findByPollAndUser($pollOrPollGroupId, $this->share->getUserId(), true);
+				$share = $purpose === 'poll'
+					? $this->shareMapper->findByPollAndUser($pollOrPollGroupId, $this->share->getUserId(), true)
+					: $this->shareMapper->findByPollGroupAndUser($pollOrPollGroupId, $this->share->getUserId(), true);
 				if ($share->getDeleted()) {
 					// Deleted share exist, restore deleted share and generate new token
 					$share->setDeleted(0);

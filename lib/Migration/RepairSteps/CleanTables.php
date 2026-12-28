@@ -11,7 +11,7 @@ namespace OCA\Polls\Migration\RepairSteps;
 use Doctrine\DBAL\Schema\Schema;
 use Exception;
 use OCA\Polls\Db\Poll;
-use OCA\Polls\Db\V11\TableManager;
+use OCA\Polls\Db\V12\TableManager;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -43,6 +43,9 @@ class CleanTables implements IRepairStep {
 				$this->tableManager->removeOrphaned();
 				$this->tableManager->deleteAllDuplicates();
 				$this->tableManager->fixNullishShares();
+				foreach ($this->tableManager->removeInvalidPollGroupShares() as $message) {
+					$output->info('Polls - ' . $message);
+				}
 				$this->tableManager->fixNullishPollGroupRelations();
 				$this->tableManager->tidyWatchTable(time());
 			} catch (Exception $e) {

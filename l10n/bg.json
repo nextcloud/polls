@@ -343,6 +343,7 @@
     "Error while copying link to clipboard" : "Грешка при копирането на връзката в клипборда",
     "Show QR code" : "Показване на QR код",
     "Restore share" : "Възстанови споделянето",
+    "Delete share" : "Delete share",
     "Options for the registration dialog" : "Опции за диалоговия прозорец за регистрация",
     "Email address is optional" : "Имейл адресът е по избор",
     "Email address is mandatory" : "Имейл адресът е задължителен",

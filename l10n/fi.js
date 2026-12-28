@@ -34,6 +34,7 @@ OC.L10N.register(
     "Contact" : "Yhteystieto",
     "External Email" : "Ulkoinen sähköposti",
     "User" : "Käyttäjä",
+    "Someone" : "Joku",
     "%s invited you to a poll" : "%s kutsui sinut kyselyyn",
     "{actor} has invited you to the poll \"%s\"." : "{actor} kutsui sinut kyselyyn \"%s\".",
     "%s took over your poll" : "%s otti kyselysi hallintaansa",

@@ -44,6 +44,7 @@ OC.L10N.register(
     "Contact" : "Kontakt",
     "External Email" : "Zewnętrzny adres e-mail",
     "User" : "Użytkownik",
+    "Someone" : "Ktoś",
     "%s invited you to a poll" : "%s zaprosił Ciebie do sondy",
     "{actor} has invited you to the poll \"%s\"." : "{actor} zaprosił Ciebie do sondy \"%s\".",
     "%s took over your poll" : "%s przejął Twoją sondę",

@@ -69,6 +69,8 @@ const selectProps = {
 	closeOnSelect,
 	dropdownShouldOpen: () => users.value.length > 0,
 	label: 'displayName',
+	// ids are only unique per type, i.e. there is a user and a group named admin
+	getOptionKey: (user: User) => `${user.type}:${user.id}`,
 }
 </script>
 

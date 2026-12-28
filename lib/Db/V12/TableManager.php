@@ -6,8 +6,10 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-namespace OCA\Polls\Db\V11;
+namespace OCA\Polls\Db\V12;
 
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Type;
 use Exception;
 use OCA\Polls\AppInfo\Application;
@@ -20,7 +22,7 @@ use OCA\Polls\Db\VoteMapper;
 use OCA\Polls\Db\Watch;
 use OCA\Polls\Exceptions\PreconditionException;
 use OCA\Polls\Helper\Hash;
-use OCA\Polls\Migration\V11\TableSchema;
+use OCA\Polls\Migration\V12\TableSchema;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -137,6 +139,7 @@ class TableManager extends DbManager {
 
 		$messages = [];
 		$columns = TableSchema::TABLES[$tableName];
+		$uniqueIndices = TableSchema::UNIQUE_INDICES[$tableName] ?? [];
 
 		// Ensure the table name is prefixed correctly
 		$tableName = $this->getTableName($tableName);
@@ -184,8 +187,25 @@ class TableManager extends DbManager {
 
 		if ($tableCreated) {
 			$table->setPrimaryKey(['id']);
+			// The app relies on the unique indices, so they have to be part of the schema. Repair steps and
+			// postSchemaChange() are skipped on first time installations and by occ db:convert-type.
+			// Existing tables have to be cleaned first and are left to IndexManager::ensureUniqueIndices()
+			foreach ($uniqueIndices as $definition) {
+				$table->addUniqueIndex($definition['columns'], $this->getUniqueIndexName($tableName, $definition['columns']));
+			}
 		}
 		return $messages;
+	}
+
+	/**
+	 * Get a name for a unique index, which is created by a migration
+	 * Nextcloud 31 and 32 reject migrations with index names longer than 30 characters, but generated names can be longer.
+	 * The prefixed table name is part of the hash, since index names have to be unique per database in SQLite and PostgreSQL.
+	 *
+	 * @param string[] $columns
+	 */
+	private function getUniqueIndexName(string $prefixedTableName, array $columns): string {
+		return 'UNIQ_' . strtoupper(substr(md5($prefixedTableName . ':' . implode(',', $columns)), 0, 25));
 	}
 
 	/**
@@ -383,11 +403,14 @@ class TableManager extends DbManager {
 	 */
 	public function deleteAllDuplicates(?IOutput $output = null): array {
 		$messages = [];
+		// Rely on the actual state of the database, to be sure about the existing unique indices
+		$liveSchema = $this->connection->createSchema();
+
 		foreach (TableSchema::UNIQUE_INDICES as $tableName => $uniqueIndices) {
 			foreach ($uniqueIndices as $definition) {
 
 				// delete all duplicates based on the unique index definition
-				$count = $this->deleteDuplicates($tableName, $definition['columns']);
+				$count = $this->deleteDuplicates($liveSchema, $tableName, $definition['columns']);
 
 				if ($count) {
 					$messages[] = 'Removed ' . $count . ' duplicate records from ' . $this->dbPrefix . $tableName;
@@ -425,80 +448,104 @@ class TableManager extends DbManager {
 	}
 
 	/**
+	 * @param string[] $columns
+	 */
+	private function hasUniqueIndex(Table $table, array $columns): bool {
+		sort($columns);
+		foreach ($table->getIndexes() as $index) {
+			$indexColumns = $index->getUnquotedColumns();
+			sort($indexColumns);
+			if ($index->isUnique() && $indexColumns === $columns) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Delete duplicate entries in $table based on $columns
-	 * Keep the entry with the lowest id
+	 * Keep the entry with the highest id
 	 *
 	 * @param string $table
 	 * @param array $columns
 	 * @return int number of deleted entries
 	 */
-	private function deleteDuplicates(string $table, array $columns):int {
-		$this->needsSchema();
-		if (!$this->schema->hasTable($this->dbPrefix . $table)) {
+	private function deleteDuplicates(Schema $liveSchema, string $table, array $columns):int {
+		if (!$liveSchema->hasTable($this->dbPrefix . $table)) {
 			return 0;
 		}
+		$liveTable = $liveSchema->getTable($this->dbPrefix . $table);
+		$hasUniqueIndex = $this->hasUniqueIndex($liveTable, $columns);
 
 		$qb = $this->connection->getQueryBuilder();
-
-		// identify duplicates
-		$selection = $qb->selectDistinct('t1.id')
-			->from($table, 't1')
-			->innerJoin('t1', $table, 't2', $qb->expr()->lt('t1.id', 't2.id'));
-
-		$i = 0;
+		$partition = [];
+		$unsetConditions = [];
 
 		foreach ($columns as $column) {
-			if (!$this->schema->getTable($this->dbPrefix . $table)->hasColumn($column)) {
+			if (!$liveTable->hasColumn($column)) {
 				$this->logger->warning('Column {column} does not exist in table {table} - cannot check for duplicates based on this column', ['column' => $column, 'table' => $this->dbPrefix . $table]);
 				return 0;
 			}
+
+			// Quote column names to avoid conflicts with reserved keywords
+			// like 'table' used as a column name in oc_polls_watch.
+			$columnName = $qb->getColumnName($column);
 
 			// NULL-safe comparison: a UNIQUE index never catches "duplicate" NULLs on
 			// its own. Where the schema declares a default, NULL and that default
 			// represent the same "unset" state (e.g. a nullish and an already
 			// normalized poll_id/group_id = 0 are the same logical value), so compare
-			// both sides through the declared default via COALESCE. Without a known
-			// default, fall back to treating two NULLs as equal.
+			// through the declared default via COALESCE. Without a known default,
+			// two NULLs are equal, since PARTITION BY puts them into the same partition.
 			$default = TableSchema::TABLES[$table][$column]['options']['default'] ?? null;
-
+			$isNullable = !$liveTable->getColumn($column)->getNotnull();
+			if ($isNullable) {
+				$unsetConditions[] = $columnName . ' IS NULL';
+			}
 			if ($default !== null) {
-				// Create quoted columns to avoid conflict with reserved keywords
-				// like 'table' used as a column name in oc_polls_watch.
-				// createFunction() expects raw sql strings
-				$t1column = $qb->getColumnName($column, 't1');
-				$t2column = $qb->getColumnName($column, 't2');
-
 				$defaultType = is_int($default) ? IQueryBuilder::PARAM_INT : IQueryBuilder::PARAM_STR;
-				$columnsMatch = $qb->expr()->eq(
-					$qb->createFunction('COALESCE(' . $t1column . ', ' . $qb->createNamedParameter($default, $defaultType) . ')'),
-					$qb->createFunction('COALESCE(' . $t2column . ', ' . $qb->createNamedParameter($default, $defaultType) . ')')
-				);
-			} else {
-				// expr()->eq()/isNull() quote their column name arguments themselves,
-				$columnsMatch = $qb->expr()->orX(
-					$qb->expr()->eq('t1.' . $column, 't2.' . $column),
-					$qb->expr()->andX(
-						$qb->expr()->isNull('t1.' . $column),
-						$qb->expr()->isNull('t2.' . $column)
-					)
-				);
+				$defaultParameter = $qb->createNamedParameter($default, $defaultType);
+				if ($isNullable) {
+					$unsetConditions[] = $columnName . ' = ' . $defaultParameter;
+				}
+				$columnName = 'COALESCE(' . $columnName . ', ' . $defaultParameter . ')';
 			}
-
-			if ($i > 0) {
-				$selection->andWhere($columnsMatch);
-			} else {
-				$selection->where($columnsMatch);
-			}
-			$i++;
+			$partition[] = $columnName;
 		}
 
-		$duplicates = $qb->executeQuery()->fetchAll(PDO::FETCH_COLUMN);
+		if ($hasUniqueIndex && $unsetConditions === []) {
+			// The database already prevents duplicates
+			return 0;
+		}
 
-		$this->connection->getQueryBuilder()
-			->delete($table)
-			->where('id in (:ids)')
-			->setParameter('ids', $duplicates, IQueryBuilder::PARAM_INT_ARRAY)
-			->executeStatement();
+		// Number the records of each set of duplicates, starting with the newest one, which is kept.
+		// This needs one pass only, a self join would grow quadratically with the table size,
+		// because the unique index is missing exactly when there are duplicates.
+		$numbered = $this->connection->getQueryBuilder();
+		$numbered->select('id')
+			->selectAlias($numbered->createFunction('ROW_NUMBER() OVER (PARTITION BY ' . implode(', ', $partition) . ' ORDER BY ' . $numbered->getColumnName('id') . ' DESC)'), 'row_num')
+			->from($table);
+
+		if ($hasUniqueIndex) {
+			// Only NULL values bypass the unique index, so all possible duplicates have an unset column
+			$numbered->where($numbered->createFunction('(' . implode(' OR ', $unsetConditions) . ')'));
+		}
+
+		$qb->select('d.id')
+			->from($qb->createFunction('(' . $numbered->getSQL() . ')'), 'd')
+			->where($qb->expr()->gt('d.row_num', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$duplicates = $result->fetchAll(PDO::FETCH_COLUMN);
+		$result->closeCursor();
+
+		// databases limit the number of parameters per query
+		foreach (array_chunk($duplicates, 1000) as $ids) {
+			$delete = $this->connection->getQueryBuilder();
+			$delete->delete($table)
+				->where($delete->expr()->in('id', $delete->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)))
+				->executeStatement();
+		}
 		return count($duplicates);
 	}
 
@@ -585,6 +632,27 @@ class TableManager extends DbManager {
 		}
 
 		return $messages;
+	}
+
+	/**
+	 * Remove all shares of poll groups without a user
+	 * They were created by version 9.3.0, do not grant access to anybody,
+	 * but break the share list of the poll group
+	 *
+	 * @return string[] Messages as array
+	 */
+	public function removeInvalidPollGroupShares(): array {
+		$query = $this->connection->getQueryBuilder();
+		$query->delete(Share::TABLE)
+			->where($query->expr()->gt('group_id', $query->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->eq('poll_id', $query->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->emptyString('user_id'));
+		$count = $query->executeStatement();
+
+		if ($count > 0) {
+			return ['Removed ' . $count . ' poll group share(s) without a user'];
+		}
+		return ['All poll group shares are valid'];
 	}
 
 	/**

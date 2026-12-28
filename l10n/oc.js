@@ -40,6 +40,7 @@ OC.L10N.register(
     "Legal notice" : "Avís legal",
     "Group share" : "Group share",
     "Share label" : "Share label",
+    "Delete share" : "Delete share",
     "Shares" : "Partatges",
     "No activity yet" : "Cap d’activitat pel moment",
     "No comments" : "Cap de comentari",

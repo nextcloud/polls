@@ -271,7 +271,7 @@ class Share extends EntityWithUser implements JsonSerializable {
 		return $this->displayName ?? '';
 	}
 
-	public function setFromUserObject(UserBase $userGroup, string $token, string $purpose = 'poll'): void {
+	public function setFromUserObject(UserBase $userGroup, string $token): void {
 		// Contacts are converted: with email → email share, without email → external share
 		$type = $userGroup->getType();
 		if ($type === self::TYPE_CONTACT || $type === self::TYPE_EMAIL) {
@@ -282,18 +282,15 @@ class Share extends EntityWithUser implements JsonSerializable {
 		$this->setDisplayName($userGroup->getDisplayName());
 		$this->setEmailAddress($userGroup->getEmailAddress());
 
-		// ignore if share is for poll Groups
-		if ($purpose === 'poll') {
-			if ($type === self::TYPE_PUBLIC) {
-				// public share to create, set token as userId
-				$this->setUserId($token);
-			} else {
-				$this->setUserId($userGroup->getShareUserId());
-			}
-			if ($type === self::TYPE_EXTERNAL) {
-				$this->setLanguage($userGroup->getLanguageCode());
-				$this->setTimeZoneName($userGroup->getTimeZoneName());
-			}
+		if ($type === self::TYPE_PUBLIC) {
+			// public share to create, set token as userId
+			$this->setUserId($token);
+		} else {
+			$this->setUserId($userGroup->getShareUserId());
+		}
+		if ($type === self::TYPE_EXTERNAL) {
+			$this->setLanguage($userGroup->getLanguageCode());
+			$this->setTimeZoneName($userGroup->getTimeZoneName());
 		}
 	}
 
