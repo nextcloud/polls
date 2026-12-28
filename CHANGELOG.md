@@ -51,6 +51,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
  - Cloning date options shows a preview and uses the same inputs as adding date options
+ - Admins can archive, delete, transfer and take over all polls in the administration list, even if they have access to them
 
 ## [9.3.0] - 2026-09-16
 
