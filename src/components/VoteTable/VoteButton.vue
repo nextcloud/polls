@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import type { AxiosError } from '@nextcloud/axios'
 import type { Option } from '../../stores/options.types'
-import type { Answer } from '../../stores/votes.types'
+import type { Answer, VoteLimitReason } from '../../stores/votes.types'
 import type { User } from '../../Types/index.ts'
 
 import { showError, showSuccess } from '@nextcloud/dialogs/toast'
@@ -56,6 +56,24 @@ const nextAnswer = computed<richAnswer>(() => {
 	return pollStore.configuration.useNo ? richAnswers.no : richAnswers['']
 })
 
+/**
+ * Tell the user, which limit prevented saving the vote
+ *
+ * @param error Error of the failed request
+ */
+function getErrorMessage(error: AxiosError<{ reason?: VoteLimitReason }>): string {
+	switch (error.response?.data?.reason) {
+		case 'optionLimit':
+			// TRANSLATORS The number of "Yes" votes per option is limited. Other participants already took all of them for this option.
+			return t('polls', 'This option has no free slots left.')
+		case 'voteLimit':
+			// TRANSLATORS The number of "Yes" votes per participant is limited. The current user already used all of their "Yes" votes in this poll.
+			return t('polls', 'You have no votes left.')
+		default:
+			return t('polls', 'Error saving vote')
+	}
+}
+
 const debouncedSave = debounce(async (answer: Answer) => {
 	try {
 		await votesStore.set({
@@ -64,11 +82,7 @@ const debouncedSave = debounce(async (answer: Answer) => {
 		})
 		showSuccess(t('polls', 'Vote saved'), { timeout: 2000 })
 	} catch (error) {
-		if ((error as AxiosError).response?.status === 409) {
-			showError(t('polls', 'Vote already booked out'))
-		} else {
-			showError(t('polls', 'Error saving vote'))
-		}
+		showError(getErrorMessage(error as AxiosError<{ reason?: VoteLimitReason }>))
 	}
 }, 300)
 

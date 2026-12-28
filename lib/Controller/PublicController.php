@@ -285,9 +285,9 @@ class PublicController extends BaseController {
 	#[FrontpageRoute(verb: 'PUT', url: '/s/{token}/vote')]
 	public function setVote(int $optionId, string $setTo): JSONResponse {
 		$option = $this->optionService->get($optionId);
-		$vote = $this->voteService->set($optionId, $setTo);
+		// The vote has to be set first, the other entries depend on it
 		return $this->response(fn () => [
-			'vote' => $vote,
+			'vote' => $this->voteService->set($optionId, $setTo),
 			'poll' => $this->pollService->get($option->getPollId()),
 			'options' => $this->optionService->list($option->getPollId()),
 			'votes' => $this->voteService->list($option->getPollId())

@@ -309,6 +309,7 @@ export const useVotesStore = defineStore('votes', {
 
 			const sessionStore = useSessionStore()
 			const pollStore = usePollStore()
+			const optionsStore = useOptionsStore()
 			try {
 				const response = await (() => {
 					if (activeRoute.value.meta.publicVotePage) {
@@ -338,7 +339,10 @@ export const useVotesStore = defineStore('votes', {
 					return
 				}
 				if (error.response?.status === 409) {
+					// A limit is reached, replace the optimistic vote and update locked options
 					pollStore.load()
+					optionsStore.load()
+					this.load()
 					throw error
 				} else {
 					Logger.error('Error setting vote', {
