@@ -9,6 +9,7 @@ OC.L10N.register(
     "{owner} sends you this reminder to make sure, your votes are set." : "{owner} ви испрати потсетник за да се осигура дека сте гласале.",
     "Contact" : "Контакт",
     "User" : "Корисник",
+    "Someone" : "Некој",
     "Access denied" : "Забранет пристап",
     "Poll" : "Анкета",
     "Delete" : "Избриши",

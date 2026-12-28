@@ -47,6 +47,7 @@ OC.L10N.register(
     "External Email" : "外部メール",
     "External participant" : "外部の参加者",
     "User" : "ユーザー",
+    "Someone" : "誰か",
     "%s invited you to a poll" : "%sから投票に招待されました",
     "{actor} has invited you to the poll \"%s\"." : "{actor} が投票「%s」に招待しました",
     "%s took over your poll" : "%s があなたの投票を引き継ぎました",

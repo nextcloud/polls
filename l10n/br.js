@@ -25,6 +25,7 @@ OC.L10N.register(
     "Legal notice" : "Meneg lezenn",
     "Group share" : "Group share",
     "Share label" : "Share label",
+    "Delete share" : "Delete share",
     "Shares" : "Rannañ",
     "No activity yet" : "Tamm obererezh ebet",
     "Configuration" : "Stumm",

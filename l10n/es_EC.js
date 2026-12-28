@@ -323,6 +323,7 @@ OC.L10N.register(
     "Error while copying link to clipboard" : "Error al copiar el enlace al portapapeles",
     "Show QR code" : "Mostrar código QR",
     "Restore share" : "Restaurar compartición",
+    "Delete share" : "Delete share",
     "Options for the registration dialog" : "Opciones para el diálogo de registro",
     "Email address is optional" : "La dirección de correo electrónico es opcional",
     "Email address is mandatory" : "La dirección de correo electrónico es obligatoria",

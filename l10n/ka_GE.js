@@ -31,6 +31,7 @@ OC.L10N.register(
     "never" : "არასდროს",
     "Group share" : "Group share",
     "Share label" : "Share label",
+    "Delete share" : "Delete share",
     "Shares" : "გაზიარებები",
     "No activity yet" : "აქტოვობა ჯერ არაა",
     "Configuration" : "კონფიგურაცია",

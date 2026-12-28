@@ -42,6 +42,7 @@ OC.L10N.register(
     "External Email" : "外部电子邮件",
     "External participant" : "外部参与者",
     "User" : "用户",
+    "Someone" : "某人",
     "%s invited you to a poll" : "%s 邀请你进行投票",
     "{actor} has invited you to the poll \"%s\"." : "{actor} 已邀请你加入投票 \"%s\"",
     "%s took over your poll" : "%s 接管了你的民意测验",

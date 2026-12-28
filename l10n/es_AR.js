@@ -40,6 +40,7 @@ OC.L10N.register(
     "Share label" : "Share label",
     "Link copied to clipboard" : "Enlace copiado al portapapeles",
     "Show QR code" : "Mostrar código QR",
+    "Delete share" : "Delete share",
     "Shares" : "Shares",
     "No activity yet" : "Aún no hay actividades",
     "Configuration" : "Configuración",

@@ -34,6 +34,7 @@ OC.L10N.register(
     "Contact" : "Kontakt",
     "External Email" : "Vanjska adresa e-pošte",
     "User" : "@string/user_icon",
+    "Someone" : "Netko",
     "%s invited you to a poll" : "%s vas je pozvao u anketu",
     "{actor} has invited you to the poll \"%s\"." : "{actor} vas je pozvao u anketu „%s“.",
     "%s took over your poll" : "%s je preuzeo vašu anketu",

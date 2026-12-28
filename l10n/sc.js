@@ -16,6 +16,7 @@ OC.L10N.register(
     "Contact" : "Cuntatu",
     "External Email" : "Indiritzu de posta eletrònica de foras",
     "User" : "Utente",
+    "Someone" : "Calecuna persone",
     "%s invited you to a poll" : "%s t'at invitadu a unu sondàgiu",
     "{actor} has invited you to the poll \"%s\"." : "{actor} t'at invitadu a su sondàgiu \"%s\".",
     "%s took over your poll" : "%s at rilevadu su sondàgiu tuo",
