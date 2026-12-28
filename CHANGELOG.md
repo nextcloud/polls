@@ -10,7 +10,7 @@ All notable changes to this project will be documented in this file.
 ### Added
  - Settings for mail and push notifications of activities
  - Setting to disable push notifications for invitations
- - Show the poll title in link previews of public polls, e.g. in messengers
+ - Show the title and the beginning of the description in link previews of public polls, e.g. in messengers
  - Log poll actions to the admin audit log
 
 ### Fixed
@@ -42,6 +42,7 @@ All notable changes to this project will be documented in this file.
  - Report missing foreign keys in the admin overview, `occ polls:index:create` adds them
  - Remove duplicate indices of former versions
  - Indices of Polls were reported as unexpected by `occ db:schema:check`
+ - Remove an orphaned index of the shares table, which was left over from former versions
  - Require edit permission for shifting date options
  - Unclear error message, if a vote was rejected by a limit, and rejected votes were still displayed
  - Votes in public polls, which were rejected by a limit, resulted in a server error
