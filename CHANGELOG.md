@@ -42,6 +42,7 @@ All notable changes to this project will be documented in this file.
  - Report missing foreign keys in the admin overview, `occ polls:index:create` adds them
  - Remove duplicate indices of former versions
  - Indices of Polls were reported as unexpected by `occ db:schema:check`
+ - Remove an orphaned index of the shares table, which was left over from former versions
  - Require edit permission for shifting date options
  - Unclear error message, if a vote was rejected by a limit, and rejected votes were still displayed
  - Votes in public polls, which were rejected by a limit, resulted in a server error
