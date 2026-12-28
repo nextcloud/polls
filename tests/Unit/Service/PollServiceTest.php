@@ -17,6 +17,7 @@ use OCA\Polls\Exceptions\InvalidPollTypeException;
 use OCA\Polls\Exceptions\InvalidShowResultsException;
 use OCA\Polls\Exceptions\NotFoundException;
 use OCA\Polls\Service\PollService;
+use OCA\Polls\Tests\Unit\AuditLog\RecordsAuditEvents;
 use OCA\Polls\Tests\Unit\RecordsEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
@@ -27,6 +28,7 @@ use OCP\IUserSession;
 use OCP\Server;
 
 class PollServiceTest extends UnitTestCase {
+	use RecordsAuditEvents;
 	use RecordsEvents;
 
 	private PollService $pollService;
@@ -178,6 +180,22 @@ class PollServiceTest extends UnitTestCase {
 
 		$this->expectException(NotFoundException::class);
 		$this->pollService->get($poll->getId());
+	}
+
+	public function testDeleteLogsAuditEvent(): void {
+		$poll = $this->fm->instance('OCA\Polls\Db\Poll');
+		$poll->setOwner('admin');
+		$poll = $this->pollMapper->insert($poll);
+
+		$events = $this->recordAuditEvents(fn () => $this->pollService->delete($poll->getId()));
+
+		$this->assertAuditEvent($events, 'polls.poll.deleted', 'Poll %s of user %s was deleted by %s', ['pollId' => $poll->getId(), 'owner' => 'admin', 'actor' => 'admin']);
+	}
+
+	public function testTransferPollLogsAuditEvent(): void {
+		$events = $this->recordAuditEvents(fn () => $this->pollService->transferPoll($this->poll->getId(), 'admin'));
+
+		$this->assertAuditEvent($events, 'polls.poll.owner_changed', 'Ownership of poll %s was transferred from %s to %s by %s', ['pollId' => $this->poll->getId(), 'previousOwner' => 'admin', 'newOwner' => 'admin', 'actor' => 'admin']);
 	}
 
 	public function testDeleteDispatchesEventAfterDeletion(): void {

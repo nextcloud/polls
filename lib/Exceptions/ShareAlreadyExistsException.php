@@ -13,8 +13,8 @@ use OCP\AppFramework\Http;
 
 class ShareAlreadyExistsException extends Exception {
 	public function __construct(
-		string $e = 'Share already exists',
 		private Share $existingShare,
+		string $e = 'Share already exists',
 	) {
 		parent::__construct($e, Http::STATUS_OK);
 	}

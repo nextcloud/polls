@@ -623,6 +623,7 @@ class ShareService {
 		string $timeZone = '',
 	): Share {
 		$this->share = $this->get($token);
+		$publicShareId = $this->share->getId();
 
 		if ($this->share->getType() !== Share::TYPE_PUBLIC) {
 			throw new ForbiddenException('Registration is only allowed for public shares');
@@ -643,7 +644,7 @@ class ShareService {
 			$user,
 			$user->getEmailAddress() === '',
 		);
-		$this->eventDispatcher->dispatchTyped(new ShareRegistrationEvent($this->share));
+		$this->eventDispatcher->dispatchTyped(new ShareRegistrationEvent($this->share, $publicShareId));
 
 		try {
 			if (!$this->share->getInvitationSent()) {
@@ -662,6 +663,7 @@ class ShareService {
 	 */
 	public function registerInternalUser(string $token): Share {
 		$this->share = $this->get($token);
+		$publicShareId = $this->share->getId();
 
 		if ($this->share->getType() !== Share::TYPE_PUBLIC) {
 			throw new ForbiddenException('Internal user registration is only allowed for public shares');
@@ -673,7 +675,7 @@ class ShareService {
 				$this->userSession->getCurrentUser(),
 				preventInvitation: true
 			);
-			$this->eventDispatcher->dispatchTyped(new ShareAutoCreateEvent($this->share));
+			$this->eventDispatcher->dispatchTyped(new ShareAutoCreateEvent($this->share, $publicShareId));
 		} catch (ShareAlreadyExistsException) {
 			$this->share = $this->shareMapper->findByPollAndUser(
 				$this->share->getPollIdOrFail(),
@@ -832,7 +834,7 @@ class ShareService {
 					return $this->share;
 				}
 				// return existing undeleted share
-				throw new ShareAlreadyExistsException('Share already exists', $share);
+				throw new ShareAlreadyExistsException($share);
 			}
 			// other error
 			throw $e;

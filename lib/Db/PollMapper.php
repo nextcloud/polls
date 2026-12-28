@@ -21,6 +21,7 @@ use OCP\Search\ISearchQuery;
  */
 class PollMapper extends QBMapper {
 	public const TABLE = Poll::TABLE;
+	private const DELETE_CHUNK_SIZE = 1000;
 	public const CONCAT_SEPARATOR = ',';
 
 	/** @psalm-suppress PossiblyUnusedMethod */
@@ -133,13 +134,14 @@ class PollMapper extends QBMapper {
 
 	/**
 	 * Delete polls per deletion timestamp
+	 *
+	 * @param callable(int, string): void $onDeleted called with the id and the owner of every deleted poll
 	 */
-	public function deleteArchivedPolls(int $offset): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->lt('deleted', $qb->createNamedParameter($offset)))
-			->andWhere($qb->expr()->gt('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
-		return $qb->executeStatement();
+	public function deleteArchivedPolls(int $offset, callable $onDeleted): int {
+		return $this->deleteEach(static function (IQueryBuilder $qb) use ($offset): void {
+			$qb->andWhere($qb->expr()->lt('deleted', $qb->createNamedParameter($offset, IQueryBuilder::PARAM_INT)))
+				->andWhere($qb->expr()->gt('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+		}, $onDeleted);
 	}
 
 	/**
@@ -156,13 +158,53 @@ class PollMapper extends QBMapper {
 
 	/**
 	 * Delete polls of named owner
+	 *
+	 * @param callable(int, string): void $onDeleted called with the id and the owner of every deleted poll
 	 */
-	public function deleteByUserId(string $userId): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where('owner = :userId')
-			->setParameter('userId', $userId);
-		$qb->executeStatement();
+	public function deleteByUserId(string $userId, callable $onDeleted): void {
+		$this->deleteEach(static function (IQueryBuilder $qb) use ($userId): void {
+			$qb->andWhere($qb->expr()->eq('owner', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)));
+		}, $onDeleted);
+	}
+
+	/**
+	 * Delete polls one by one, so exactly the deleted polls are reported.
+	 * The candidates are read in chunks to limit the memory usage.
+	 *
+	 * @param callable(IQueryBuilder): void $addConditions
+	 * @param callable(int, string): void $onDeleted
+	 */
+	private function deleteEach(callable $addConditions, callable $onDeleted): int {
+		$count = 0;
+		$lastId = 0;
+
+		do {
+			$select = $this->db->getQueryBuilder();
+			$select->select('id', 'owner')
+				->from($this->getTableName())
+				->where($select->expr()->gt('id', $select->createNamedParameter($lastId, IQueryBuilder::PARAM_INT)))
+				->orderBy('id')
+				->setMaxResults(self::DELETE_CHUNK_SIZE);
+			$addConditions($select);
+			$result = $select->executeQuery();
+			$rows = $result->fetchAll();
+			$result->closeCursor();
+
+			foreach ($rows as $row) {
+				$lastId = (int)$row['id'];
+				$delete = $this->db->getQueryBuilder();
+				$delete->delete($this->getTableName())
+					->where($delete->expr()->eq('id', $delete->createNamedParameter($lastId, IQueryBuilder::PARAM_INT)));
+				// check again, the poll could have been restored or transferred meanwhile
+				$addConditions($delete);
+				if ($delete->executeStatement() > 0) {
+					$count++;
+					$onDeleted($lastId, (string)$row['owner']);
+				}
+			}
+		} while (count($rows) === self::DELETE_CHUNK_SIZE);
+
+		return $count;
 	}
 
 	/**

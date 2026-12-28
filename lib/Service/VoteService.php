@@ -155,7 +155,7 @@ class VoteService {
 				$this->voteMapper->delete($vote);
 			}
 			if (count($votes) > 0) {
-				$this->eventDispatcher->dispatchTyped(new VotesDeletedEvent($pollId, $userId));
+				$this->eventDispatcher->dispatchTyped(new VotesDeletedEvent($pollId, $userId, orphanedOnly: true));
 			}
 			return $userId;
 		}

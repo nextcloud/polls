@@ -19,6 +19,15 @@ class PollOwnerChangeEvent extends PollEvent {
 		parent::__construct($poll);
 		$this->eventId = self::OWNER_CHANGE;
 	}
+
+	public function getOldOwner(): string {
+		return $this->oldOwner;
+	}
+
+	public function getNewOwner(): string {
+		return $this->newOwner;
+	}
+
 	public function getNotification(): array {
 		return [
 			'msgId' => Notifier::NOTIFY_POLL_CHANGED_OWNER,

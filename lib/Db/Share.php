@@ -240,6 +240,14 @@ class Share extends EntityWithUser implements JsonSerializable {
 	}
 
 	/**
+	 * Get the type as stored in the database. Admin shares keep it, even if their
+	 * rights are suspended, because the share is locked or deleted
+	 */
+	public function getStoredType(): string {
+		return $this->type;
+	}
+
+	/**
 	 * Setting, if email is optional, mandatory or hidden on public poll registration
 	 */
 	public function setPublicPollEmail(string $value): void {

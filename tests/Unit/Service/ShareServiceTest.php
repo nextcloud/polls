@@ -17,6 +17,7 @@ use OCA\Polls\Event\ShareCreateEvent;
 use OCA\Polls\Exceptions\InvalidShareTypeException;
 use OCA\Polls\Model\Settings\SystemSettings;
 use OCA\Polls\Service\ShareService;
+use OCA\Polls\Tests\Unit\AuditLog\RecordsAuditEvents;
 use OCA\Polls\Tests\Unit\RecordsEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
@@ -27,6 +28,7 @@ use OCP\IUserSession;
 use OCP\Server;
 
 class ShareServiceTest extends UnitTestCase {
+	use RecordsAuditEvents;
 	use RecordsEvents;
 
 	private ShareService $shareService;
@@ -126,6 +128,21 @@ class ShareServiceTest extends UnitTestCase {
 		$this->assertNotSame($first->getId(), $second->getId());
 	}
 
+	public function testAddPublicShareLogsAuditEvent(): void {
+		$share = null;
+		$events = $this->recordAuditEvents(function () use (&$share): void {
+			$share = $this->shareService->add($this->poll->getId(), Share::TYPE_PUBLIC);
+		});
+
+		$this->assertAuditEvent($events, 'polls.share.created', 'Share %s of type %s for %s was created in poll %s by %s', [
+			'shareId' => $share->getId(),
+			'shareType' => Share::TYPE_PUBLIC,
+			'userId' => '[public]',
+			'pollId' => $this->poll->getId(),
+			'actor' => 'admin',
+		]);
+	}
+
 	public function testAddDispatchesCreateEventOnlyForNewOrRestoredShares(): void {
 		$add = fn () => $this->shareService->add($this->poll->getId(), Share::TYPE_USER, 'admin');
 
@@ -154,6 +171,42 @@ class ShareServiceTest extends UnitTestCase {
 
 		// the user is already involved now
 		$this->assertCount(0, $this->recordEvents(ShareAutoCreateEvent::class, $open));
+	}
+
+	public function testOpeningPublicShareLogsAuditEvent(): void {
+		$publicShare = $this->addForeignPublicShare();
+		$share = null;
+		$events = $this->recordAuditEvents(function () use ($publicShare, &$share): void {
+			$share = $this->shareService->getEffectiveShare($publicShare->getToken());
+		});
+
+		$this->assertAccessViaPublicShare($events, $share, $publicShare, 'admin');
+	}
+
+	public function testGuestRegistrationLogsAuditEvent(): void {
+		$publicShare = $this->addForeignPublicShare();
+		Server::get(IUserSession::class)->setUser(null);
+		$this->userSession->cleanSession();
+		$this->session->set(UserSession::SESSION_KEY_SHARE_TOKEN, $publicShare->getToken());
+
+		$share = null;
+		$events = $this->recordAuditEvents(function () use ($publicShare, &$share): void {
+			$share = $this->shareService->registerGuest($publicShare->getToken(), 'Registered Guest');
+		});
+
+		$this->assertSame(Share::TYPE_EXTERNAL, $share->getType());
+		$this->assertAccessViaPublicShare($events, $share, $publicShare, '[share] ' . $share->getUserId());
+	}
+
+	private function assertAccessViaPublicShare(array $events, Share $share, Share $publicShare, string $actor): void {
+		$this->assertAuditEvent($events, 'polls.share.created', 'Share %s of type %s for %s was created in poll %s via public share %s by %s', [
+			'shareId' => $share->getId(),
+			'shareType' => $share->getType(),
+			'userId' => $share->getUserId(),
+			'pollId' => $publicShare->getPollId(),
+			'publicShareId' => $publicShare->getId(),
+			'actor' => $actor,
+		]);
 	}
 
 	/**
@@ -211,6 +264,39 @@ class ShareServiceTest extends UnitTestCase {
 		$this->assertGreaterThan(0, $deleted->getDeleted());
 	}
 
+	public function testDeleteByTokenLogsAuditEvent(): void {
+		$events = $this->recordAuditEvents(fn () => $this->shareService->deleteByToken($this->userShare->getToken()));
+
+		$this->assertAuditEvent($events, 'polls.share.deleted', 'Share %s of type %s for %s in poll %s was deleted by %s', [
+			'shareId' => $this->userShare->getId(),
+			'shareType' => Share::TYPE_USER,
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+			'actor' => 'admin',
+		]);
+	}
+
+	public function testDeletedAdminShareIsLoggedAsAdmin(): void {
+		$this->shareService->setType($this->userShare->getToken(), Share::TYPE_ADMIN);
+		$events = $this->recordAuditEvents(fn () => $this->shareService->deleteByToken($this->userShare->getToken()));
+
+		$this->assertCount(1, $events);
+		$this->assertSame(Share::TYPE_ADMIN, $events[0]->getParameters()['shareType']);
+	}
+
+	public function testRestoreByTokenLogsAuditEvent(): void {
+		$this->shareService->deleteByToken($this->userShare->getToken());
+		$events = $this->recordAuditEvents(fn () => $this->shareService->deleteByToken($this->userShare->getToken(), restore: true));
+
+		$this->assertAuditEvent($events, 'polls.share.restored', 'Share %s of type %s for %s in poll %s was restored by %s', [
+			'shareId' => $this->userShare->getId(),
+			'shareType' => Share::TYPE_USER,
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+			'actor' => 'admin',
+		]);
+	}
+
 	public function testRestoreByTokenClearsDeletedTimestamp(): void {
 		$this->shareService->deleteByToken($this->userShare->getToken());
 		$restored = $this->shareService->deleteByToken($this->userShare->getToken(), restore: true);
@@ -224,6 +310,31 @@ class ShareServiceTest extends UnitTestCase {
 		$this->assertGreaterThan(0, $locked->getLocked());
 	}
 
+	public function testLockByTokenLogsAuditEvent(): void {
+		$events = $this->recordAuditEvents(fn () => $this->shareService->lockByToken($this->userShare->getToken()));
+
+		$this->assertAuditEvent($events, 'polls.share.locked', 'Share %s of type %s for %s in poll %s was locked by %s', [
+			'shareId' => $this->userShare->getId(),
+			'shareType' => Share::TYPE_USER,
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+			'actor' => 'admin',
+		]);
+	}
+
+	public function testUnlockByTokenLogsAuditEvent(): void {
+		$this->shareService->lockByToken($this->userShare->getToken());
+		$events = $this->recordAuditEvents(fn () => $this->shareService->lockByToken($this->userShare->getToken(), unlock: true));
+
+		$this->assertAuditEvent($events, 'polls.share.unlocked', 'Share %s of type %s for %s in poll %s was unlocked by %s', [
+			'shareId' => $this->userShare->getId(),
+			'shareType' => Share::TYPE_USER,
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+			'actor' => 'admin',
+		]);
+	}
+
 	public function testUnlockByTokenClearsLockedTimestamp(): void {
 		$this->shareService->lockByToken($this->userShare->getToken());
 		$unlocked = $this->shareService->lockByToken($this->userShare->getToken(), unlock: true);
@@ -235,6 +346,18 @@ class ShareServiceTest extends UnitTestCase {
 	public function testSetTypeChangesUserShareToAdmin(): void {
 		$updated = $this->shareService->setType($this->userShare->getToken(), Share::TYPE_ADMIN);
 		$this->assertSame(Share::TYPE_ADMIN, $updated->getType());
+	}
+
+	public function testSetTypeLogsAuditEvent(): void {
+		$events = $this->recordAuditEvents(fn () => $this->shareService->setType($this->userShare->getToken(), Share::TYPE_ADMIN));
+
+		$this->assertAuditEvent($events, 'polls.share.role_changed', 'Share %s of user %s in poll %s was changed to type %s by %s', [
+			'shareId' => $this->userShare->getId(),
+			'userId' => 'admin',
+			'pollId' => $this->poll->getId(),
+			'type' => Share::TYPE_ADMIN,
+			'actor' => 'admin',
+		]);
 	}
 
 	public function testSetTypeChangesAdminShareToUser(): void {
