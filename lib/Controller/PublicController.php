@@ -10,9 +10,11 @@ namespace OCA\Polls\Controller;
 
 use OCA\Polls\AppInfo\Application;
 use OCA\Polls\Attributes\ShareTokenRequired;
+use OCA\Polls\Db\Poll;
 use OCA\Polls\Exceptions\Exception;
 use OCA\Polls\Exceptions\InsufficientAttributesException;
 use OCA\Polls\Helper\AssetLoader;
+use OCA\Polls\Helper\Teaser;
 use OCA\Polls\Model\SentResult;
 use OCA\Polls\Model\Sequence;
 use OCA\Polls\Model\Settings\AppSettings;
@@ -83,14 +85,14 @@ class PublicController extends BaseController {
 	#[FrontpageRoute(verb: 'GET', url: '/s/{token}/register', postfix: 'register')]
 	public function votePage() {
 		Util::addScript(Application::APP_ID, AssetLoader::getScript('main'));
-		$pollTitle = $this->getPollTitle();
-		$params = ['pageTitle' => $pollTitle];
+		$poll = $this->getAccessiblePoll();
+		$params = ['pageTitle' => $poll?->getTitle() ?? ''];
 
 		if ($this->userSession->getIsLoggedIn()) {
 			return new TemplateResponse(Application::APP_ID, 'main', $params);
 		} else {
-			if ($pollTitle !== '') {
-				$this->addLinkPreview($pollTitle);
+			if ($poll) {
+				$this->addLinkPreview($poll);
 			}
 			$template = new PublicTemplateResponse(Application::APP_ID, 'main', $params);
 			$template->setFooterVisible($this->appConfig->getValueBool('polls', AppSettings::SETTING_USE_SITE_LEGAL, true));
@@ -99,14 +101,14 @@ class PublicController extends BaseController {
 	}
 
 	/**
-	 * Title of the poll or an empty string, if the poll is not accessible via the share
+	 * The poll of the share or null, if it is not accessible
 	 */
-	private function getPollTitle(): string {
+	private function getAccessiblePoll(): ?Poll {
 		try {
-			return $this->pollService->get($this->userSession->getShare()->getPollIdOrFail())->getTitle();
+			return $this->pollService->get($this->userSession->getShare()->getPollIdOrFail());
 		} catch (Exception $e) {
 			// The page has to be delivered anyway, the frontend handles the missing access
-			return '';
+			return null;
 		}
 	}
 
@@ -114,20 +116,25 @@ class PublicController extends BaseController {
 	 * Add Open Graph tags, which are used by messengers and social networks to show a preview of the link.
 	 * They do not execute JavaScript, so the tags have to be part of the delivered page.
 	 */
-	private function addLinkPreview(string $title): void {
+	private function addLinkPreview(Poll $poll): void {
 		$siteName = $this->defaults->getName();
-		$slogan = $this->defaults->getSlogan();
+		$description = Teaser::fromMarkdown($poll->getDescription());
+
+		if ($description === '') {
+			$slogan = $this->defaults->getSlogan();
+			$description = $slogan === '' ? $siteName : $siteName . ' - ' . $slogan;
+		}
 
 		$tags = [
-			'og:title' => $title,
-			'og:description' => $slogan === '' ? $siteName : $siteName . ' - ' . $slogan,
+			'og:title' => $poll->getTitle(),
+			'og:description' => $description,
 			'og:site_name' => $siteName,
 			'og:url' => $this->urlGenerator->linkToRouteAbsolute(
 				Application::APP_ID . '.public.votePagepublic',
 				['token' => $this->userSession->getShareToken()]
 			),
 			'og:type' => 'website',
-			'og:image' => $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath('core', 'favicon-fb.png')),
+			'og:image' => $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(Application::APP_ID, 'favicon-fb.png')),
 		];
 
 		foreach ($tags as $property => $content) {
