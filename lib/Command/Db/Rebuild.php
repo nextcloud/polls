@@ -188,9 +188,7 @@ class Rebuild extends Command {
 	private function removeOrphaned(): void {
 		$this->printComment(' - Remove orphaned records');
 		$messages = $this->tableManager->removeOrphaned();
-		foreach ($messages as $message) {
-			$this->printInfo("    $message");
-		}
+		$this->printInfo($messages, '   ');
 	}
 
 	/**
@@ -226,7 +224,7 @@ class Rebuild extends Command {
 	private function deleteNamedIndices(): void {
 		$this->printComment(' - Remove optional indices');
 		$messages = $this->indexManager->removeNamedIndices();
-		$this->printInfo($messages, ' - ');
+		$this->printInfo($messages, '   ');
 	}
 
 }
