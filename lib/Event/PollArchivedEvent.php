@@ -15,7 +15,7 @@ class PollArchivedEvent extends PollEvent {
 		protected Poll $poll,
 	) {
 		parent::__construct($poll);
-		$this->eventId = self::DELETE;
+		$this->eventId = self::ARCHIVE;
 	}
 
 	public function getNotification(): array {

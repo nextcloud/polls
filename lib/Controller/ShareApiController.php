@@ -11,7 +11,6 @@ namespace OCA\Polls\Controller;
 use OCA\Polls\AppInfo\Application;
 use OCA\Polls\Attributes\ShareTokenRequired;
 use OCA\Polls\Model\SentResult;
-use OCA\Polls\Service\MailService;
 use OCA\Polls\Service\ShareService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -32,7 +31,6 @@ class ShareApiController extends BaseApiV2OCSController {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private MailService $mailService,
 		private ShareService $shareService,
 	) {
 		parent::__construct($appName, $request);
@@ -217,7 +215,7 @@ class ShareApiController extends BaseApiV2OCSController {
 			$sentResult = new SentResult();
 			return [
 				'share' => $share->jsonSerialize(),
-				'sentResult' => $this->mailService->sendInvitation($share, $sentResult)->jsonSerialize(),
+				'sentResult' => $this->shareService->sendInvitation($share, $sentResult)->jsonSerialize(),
 			];
 		});
 	}

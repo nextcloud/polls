@@ -7,7 +7,7 @@
 import type { AxiosError } from '@nextcloud/axios'
 import type { SignalingType } from '@/Types'
 
-import { showError } from '@nextcloud/dialogs'
+import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import debounce from 'lodash/debounce'
 import { computed, onMounted, ref } from 'vue'
@@ -16,7 +16,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import InputDiv from '@/components/Base/modules/InputDiv.vue'
 import { PublicAPI, ValidatorAPI } from '@/Api'
-import { setCookie } from '@/helpers/modules/cookieHelper'
+import { setCookie, SHARE_TOKEN_COOKIE_LIFETIME } from '@/helpers/modules/cookieHelper'
 import { isRateLimited, showRateLimitError } from '@/helpers/modules/rateLimit'
 import { useSessionStore } from '@/stores/session'
 
@@ -25,16 +25,13 @@ const router = useRouter()
 
 const sessionStore = useSessionStore()
 
-const COOKIE_LIFETIME = 30
-
 const sendRegistration = ref(false)
 const saveCookie = ref(true)
 
 const offerCookies = computed(() => sessionStore.share.type === 'public')
 
 function updateCookie(value: string): void {
-	const cookieExpiration = COOKIE_LIFETIME * 24 * 60 * 1000
-	setCookie(route.params.token.toString(), value, cookieExpiration)
+	setCookie(route.params.token.toString(), value, SHARE_TOKEN_COOKIE_LIFETIME)
 }
 
 const checkStatus = ref<{
@@ -64,7 +61,7 @@ const userNameHint = computed(() => {
 	return ''
 })
 
-const validatePublicUsername = debounce(async function (): Promise<void> {
+const validatePublicUsername = debounce(async function(): Promise<void> {
 	if (userName.value.length < 1) {
 		checkStatus.value.userName = 'missing'
 		return
@@ -121,10 +118,10 @@ const emailAddressHint = computed(() => {
 	return ''
 })
 
-const validateEmailAddress = debounce(async function (): Promise<void> {
+const validateEmailAddress = debounce(async function(): Promise<void> {
 	if (emailAddress.value.length < 1) {
-		checkStatus.value.email =
-			sessionStore.share.publicPollEmail === 'mandatory' ? 'missing' : 'empty'
+		checkStatus.value.email
+			= sessionStore.share.publicPollEmail === 'mandatory' ? 'missing' : 'empty'
 		return
 	}
 
@@ -145,13 +142,10 @@ const validateEmailAddress = debounce(async function (): Promise<void> {
 	}
 }, 500)
 
-const registrationIsValid = computed(
-	() =>
-		checkStatus.value.userName === 'valid'
-		&& (checkStatus.value.email === 'valid'
-			|| (emailAddress.value.length === 0
-				&& sessionStore.share.publicPollEmail !== 'mandatory')),
-)
+const registrationIsValid = computed(() => checkStatus.value.userName === 'valid'
+	&& (checkStatus.value.email === 'valid'
+		|| (emailAddress.value.length === 0
+			&& sessionStore.share.publicPollEmail !== 'mandatory')))
 
 function routeToPersonalShare(token: string): void {
 	router.push({
@@ -185,11 +179,9 @@ async function submitRegistration(): Promise<void> {
 			sessionStore.currentUser.emailAddress
 			&& !sessionStore.share.invitationSent
 		) {
-			showError(
-				t('polls', 'Email could not be sent to {emailAddress}', {
-					emailAddress: sessionStore.currentUser.emailAddress,
-				}),
-			)
+			showError(t('polls', 'Email could not be sent to {emailAddress}', {
+				emailAddress: sessionStore.currentUser.emailAddress,
+			}))
 		}
 	} catch (error) {
 		if ((error as AxiosError)?.code === 'ERR_CANCELED') {
@@ -206,12 +198,9 @@ async function submitRegistration(): Promise<void> {
 	}
 }
 
-const disableSubmit = computed(
-	() =>
-		!registrationIsValid.value
-		|| checkStatus.value.userName === 'checking'
-		|| sendRegistration.value,
-)
+const disableSubmit = computed(() => !registrationIsValid.value
+	|| checkStatus.value.userName === 'checking'
+	|| sendRegistration.value)
 
 onMounted(() => {
 	userName.value = sessionStore.currentUser.displayName

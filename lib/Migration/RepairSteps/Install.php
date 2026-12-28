@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Migration\RepairSteps;
 
-use OCA\Polls\Db\V11\IndexManager;
+use OCA\Polls\Db\V12\IndexManager;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -25,11 +25,13 @@ class Install implements IRepairStep {
 	}
 
 	public function run(IOutput $output): void {
+		// First and on its own, since the unique indices are crucial
+		$messages = $this->indexManager->ensureUniqueIndices();
+
 		$schema = $this->connection->createSchema();
 		$this->indexManager->setSchema($schema);
 
-		$messages = $this->indexManager->createForeignKeyConstraints();
-		$messages = array_merge($messages, $this->indexManager->createUniqueIndices());
+		$messages = array_merge($messages, $this->indexManager->createForeignKeyConstraints());
 		$messages = array_merge($messages, $this->indexManager->createOptionalIndices());
 
 		$this->connection->migrateToSchema($schema);

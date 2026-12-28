@@ -18,8 +18,10 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\SubscriptionMapper;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\PollAutoDeletedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ISession;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
@@ -41,6 +43,7 @@ class UserDeletedJob extends QueuedJob {
 		private SubscriptionMapper $subscriptionMapper,
 		private VoteMapper $voteMapper,
 		private ISession $session,
+		private IEventDispatcher $eventDispatcher,
 	) {
 		parent::__construct($time);
 	}
@@ -63,7 +66,12 @@ class UserDeletedJob extends QueuedJob {
 			. ISecureRandom::CHAR_UPPER
 		);
 
-		$this->pollMapper->deleteByUserId($userId);
+		$this->pollMapper->deleteByUserId(
+			$userId,
+			fn (int $pollId, string $owner) => $this->eventDispatcher->dispatchTyped(
+				new PollAutoDeletedEvent($pollId, $owner, PollAutoDeletedEvent::REASON_OWNER_DELETED)
+			)
+		);
 		$this->logMapper->deleteByUserId($userId);
 		$this->shareMapper->deleteByIdAndType($userId, Share::TYPE_USER);
 		$this->preferencesMapper->deleteByUserId($userId);

@@ -8,7 +8,7 @@ import type { AxiosError } from '@nextcloud/axios'
 import type { DurationType, TimeZoneOption } from '../../Types/dateTime.ts'
 import type { Sequence, SimpleOption } from '@/stores/options.types'
 
-import { showError } from '@nextcloud/dialogs'
+import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import { DateTime, Duration } from 'luxon'
 import { computed, ref } from 'vue'
@@ -18,9 +18,10 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import CheckIcon from 'vue-material-design-icons/Check.vue'
 import InputDiv from '../Base/modules/InputDiv.vue'
 import LuxonPicker from '../Base/modules/LuxonPicker.vue'
+import OptionSequenceInput from './OptionSequenceInput.vue'
 import OptionsPreviewBox from './OptionsPreviewBox.vue'
 import { useResizeObserver } from '../../composables/elementWidth.ts'
-import { ceilDate, dateTimeUnitsKeyed } from '@/helpers/modules/dateHelpers'
+import { ceilDate, dateTimeUnitsKeyed, getDateTimeOptions } from '@/helpers/modules/dateHelpers'
 import { useOptionsStore } from '@/stores/options'
 import { usePollStore } from '@/stores/poll'
 import { useSessionStore } from '@/stores/session'
@@ -31,9 +32,7 @@ const optionsStore = useOptionsStore()
 const pollStore = usePollStore()
 const sessionStore = useSessionStore()
 
-const successColor = getComputedStyle(document.documentElement).getPropertyValue(
-	'--color-success',
-)
+const successColor = getComputedStyle(document.documentElement).getPropertyValue('--color-success')
 
 /**
  * Ref to store the result of adding an option
@@ -58,34 +57,12 @@ const sequenceInput = ref<Sequence>({
 })
 
 /**
- * The available dateTime options for the selects
- */
-const dateTimeOptions = Object.entries(dateTimeUnitsKeyed).map(([key, value]) => ({
-	id: key,
-	value: value.id,
-	name: value.name,
-	timeOption: value.timeOption,
-}))
-
-/**
- * The available dateTime options filtered based on allDay
- */
-const dateTimeOptionsFiltered = computed(() => {
-	if (allDay.value) {
-		return dateTimeOptions.filter((unit) => !unit.timeOption)
-	}
-	return dateTimeOptions
-})
-
-/**
  * The actual start dateTime used for the input
  * Initially set to the next quarter hour in the current timezone
  *
  * @return ref DateTime
  */
-const startDateTime = ref(
-	ceilDate(DateTime.now().setZone(sessionStore.currentTimezoneName), 15),
-)
+const startDateTime = ref(ceilDate(DateTime.now().setZone(sessionStore.currentTimezoneName), 15))
 
 /**
  * The duration input used for the input fields
@@ -102,12 +79,11 @@ const durationInput = ref<DurationType>({
  * Computed duration as Duration from Luxon
  * Set duration to 1 Day if allDay is true and duration is 0
  */
-const duration = computed(() =>
-	durationInput.value.amount < 1 && allDay.value
-		? Duration.fromObject({ day: 1 })
-		: Duration.fromObject({
-				[durationInput.value.unit.id]: durationInput.value.amount,
-			}).rescale(),)
+const duration = computed(() => durationInput.value.amount < 1 && allDay.value
+	? Duration.fromObject({ day: 1 })
+	: Duration.fromObject({
+			[durationInput.value.unit.id]: durationInput.value.amount,
+		}).rescale())
 
 /**
  * Resulting option based on the inputs
@@ -152,11 +128,8 @@ function resetduratonUnits(): void {
 /**
  * Computed if the user's timezone is different from the poll's timezone
  */
-const differentTimezones = computed(
-	() =>
-		pollStore.getTimezoneName
-		!== Intl.DateTimeFormat().resolvedOptions().timeZone,
-)
+const differentTimezones = computed(() => pollStore.getTimezoneName
+	!== Intl.DateTimeFormat().resolvedOptions().timeZone)
 
 function setZone(): void {
 	startDateTime.value = startDateTime.value.setZone(
@@ -254,27 +227,7 @@ const DurationTimeUnitSelectProps = computed(() => ({
 	inputLabel: t('polls', 'Duration time unit'),
 	clearable: false,
 	filterable: false,
-	options: dateTimeOptionsFiltered.value,
-	label: 'name',
-}))
-
-const SequenceRepetitionsInputProps = computed(() => ({
-	numMin: 0,
-	useNumModifiers: !isBelowWidthOffset.value,
-	label: t('polls', 'Repetitions'),
-}))
-
-const SequenceStepWidthInputProps = computed(() => ({
-	numMin: 0,
-	useNumModifiers: !isBelowWidthOffset.value,
-	label: t('polls', 'Step width'),
-}))
-
-const SequenceUnitSelectProps = computed(() => ({
-	inputLabel: t('polls', 'Step unit'),
-	clearable: false,
-	filterable: false,
-	options: dateTimeOptionsFiltered.value,
+	options: getDateTimeOptions(allDay.value),
 	label: 'name',
 }))
 </script>
@@ -309,26 +262,11 @@ const SequenceUnitSelectProps = computed(() => ({
 			class="time-unit"
 			label="name" />
 
-		<div class="repetition-input-wrapper">
-			<InputDiv
-				v-model="sequenceInput.repetitions"
-				v-bind="SequenceRepetitionsInputProps"
-				type="number"
-				inputmode="numeric" />
-
-			<InputDiv
-				v-if="sequenceInput.repetitions > 0"
-				v-model="sequenceInput.stepWidth"
-				v-bind="SequenceStepWidthInputProps"
-				type="number"
-				inputmode="numeric" />
-		</div>
-
-		<NcSelect
-			v-if="sequenceInput.repetitions > 0"
-			v-model="sequenceInput.unit"
-			v-bind="SequenceUnitSelectProps"
-			class="time-unit" />
+		<OptionSequenceInput
+			v-model="sequenceInput"
+			:allDay="allDay"
+			:minStepWidth="1"
+			:useNumModifiers="!isBelowWidthOffset" />
 	</div>
 	<div>
 		<NcCheckboxRadioSwitch v-model="voteYes">
@@ -344,8 +282,7 @@ const SequenceUnitSelectProps = computed(() => ({
 				:option="newOption"
 				:sequence="sequenceInput"
 				:timezone="sessionStore.currentTimezoneName"
-				:otherTimeZone="otherTimeZoneName">
-			</OptionsPreviewBox>
+				:otherTimeZone="otherTimeZoneName" />
 
 			<div class="bottom-line">
 				<div

@@ -14,6 +14,7 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Helper\Hash;
+use OCA\Polls\Model\User\Console;
 use OCA\Polls\Model\User\Cron;
 use OCA\Polls\Model\User\Ghost;
 use OCA\Polls\Model\UserBase;
@@ -100,6 +101,41 @@ class UserSession {
 		}
 
 		return $this->userId;
+	}
+
+	/**
+	 * Get the id of the person who performs the current action
+	 *
+	 * Commands via occ are performed by the console user (Console::ID). The result is empty, if nobody
+	 * can be named, i.e. for background jobs, a missing session or an unregistered visitor of a public share.
+	 */
+	public function getActorId(): string {
+		if ($this->getIsLoggedIn()) {
+			return (string)$this->userSession->getUser()?->getUID();
+		}
+
+		// Background jobs can be executed by occ as well, but nobody requested them
+		if (defined('OC_CONSOLE') && !$this->session->get(self::SESSION_KEY_CRON_JOB)) {
+			return Console::ID;
+		}
+
+		$user = $this->getCurrentUser();
+		// Without a valid session the current user is a Ghost with a random id
+		if ($user instanceof Ghost || $user instanceof Cron) {
+			return '';
+		}
+		// The user id of a public share is its token and must not be disclosed
+		if ($user->getType() === UserBase::TYPE_PUBLIC) {
+			return '';
+		}
+		return $user->getId();
+	}
+
+	/**
+	 * Background jobs mark the session while running
+	 */
+	public function getIsCronJob(): bool {
+		return (bool)$this->session->get(self::SESSION_KEY_CRON_JOB);
 	}
 
 	public function getIsLoggedIn(): bool {

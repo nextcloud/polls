@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import type { StatusResults } from '../../Types/index.ts'
 
-import { showError, showSuccess } from '@nextcloud/dialogs'
+import { showError, showSuccess } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import debounce from 'lodash/debounce'
 import { ref } from 'vue'
@@ -46,7 +46,7 @@ function setStatus(status: StatusResults) {
 	inputProps.value.showTrailingButton = status === 'success'
 }
 
-const validate = debounce(async function () {
+const validate = debounce(async function() {
 	if (
 		sessionStore.share.user.emailAddress
 		=== sessionStore.currentUser.emailAddress
@@ -71,18 +71,14 @@ async function submit() {
 		await sessionStore.updateEmailAddress({
 			emailAddress: sessionStore.share.user.emailAddress,
 		})
-		showSuccess(
-			t('polls', 'Email address {emailAddress} saved.', {
-				emailAddress: sessionStore.share.user.emailAddress,
-			}),
-		)
+		showSuccess(t('polls', 'Email address {emailAddress} saved.', {
+			emailAddress: sessionStore.share.user.emailAddress,
+		}))
 		setStatus('unchanged')
 	} catch {
-		showError(
-			t('polls', 'Error saving email address {emailAddress}', {
-				emailAddress: sessionStore.share.user.emailAddress,
-			}),
-		)
+		showError(t('polls', 'Error saving email address {emailAddress}', {
+			emailAddress: sessionStore.share.user.emailAddress,
+		}))
 		setStatus('error')
 	}
 }

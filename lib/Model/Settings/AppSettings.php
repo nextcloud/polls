@@ -10,6 +10,7 @@ namespace OCA\Polls\Model\Settings;
 
 use JsonSerializable;
 use OCA\Polls\AppInfo\Application;
+use OCA\Polls\Exceptions\NotFoundException;
 use OCA\Polls\Model\Group\Group;
 use OCA\Polls\UserSession;
 use OCP\App\IAppManager;
@@ -65,6 +66,54 @@ class AppSettings implements JsonSerializable {
 	public const SETTING_UPDATE_TYPE_NO_POLLING = 'noPolling';
 	public const SETTING_UPDATE_TYPE_PERIODIC_POLLING = 'periodicPolling';
 	public const SETTING_UPDATE_TYPE_DEFAULT = self::SETTING_UPDATE_TYPE_NO_POLLING;
+
+	// Writable settings by type
+	public const BOOLEAN_SETTINGS = [
+		self::SETTING_SHOW_MAIL_ADDRESSES,
+		self::SETTING_ALLOW_PUBLIC_SHARES,
+		self::SETTING_ALLOW_COMBO,
+		self::SETTING_ALLOW_ALL_ACCESS,
+		self::SETTING_ALLOW_POLL_CREATION,
+		self::SETTING_ALLOW_POLL_DOWNLOAD,
+		self::SETTING_AUTO_ARCHIVE,
+		self::SETTING_AUTO_DELETE,
+		self::SETTING_SHOW_LOGIN,
+		self::SETTING_USE_ACTIVITY,
+		self::SETTING_USE_SITE_LEGAL,
+		self::SETTING_LEGAL_TERMS_IN_EMAIL,
+		self::SETTING_LOAD_POLLS_IN_NAVIGATION,
+		self::SETTING_UNRESTRICTED_POLL_OWNER,
+	];
+
+	public const GROUP_SETTINGS = [
+		self::SETTING_SHOW_MAIL_ADDRESSES_GROUPS,
+		self::SETTING_ALLOW_ALL_ACCESS_GROUPS,
+		self::SETTING_ALLOW_PUBLIC_SHARES_GROUPS,
+		self::SETTING_ALLOW_COMBO_GROUPS,
+		self::SETTING_ALLOW_POLL_CREATION_GROUPS,
+		self::SETTING_ALLOW_POLL_DOWNLOAD_GROUPS,
+		self::SETTING_UNRESTRICTED_POLL_OWNER_GROUPS,
+	];
+
+	public const INTEGER_SETTINGS = [
+		self::SETTING_AUTO_ARCHIVE_OFFSET_DAYS,
+		self::SETTING_AUTO_DELETE_OFFSET_DAYS,
+	];
+
+	public const STRING_SETTINGS = [
+		self::SETTING_PRIVACY_URL,
+		self::SETTING_IMPRINT_URL,
+		self::SETTING_DISCLAIMER,
+	];
+
+	// Settings with a fixed set of values
+	public const ENUM_SETTINGS = [
+		self::SETTING_UPDATE_TYPE => [
+			self::SETTING_UPDATE_TYPE_LONG_POLLING,
+			self::SETTING_UPDATE_TYPE_NO_POLLING,
+			self::SETTING_UPDATE_TYPE_PERIODIC_POLLING,
+		],
+	];
 
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -392,6 +441,7 @@ class AppSettings implements JsonSerializable {
 
 	/**
 	 * Get the group objects for the given settingsGroup
+	 * Groups, which do not exist anymore, are skipped
 	 * @param string $settingsGroup
 	 * @return Group[]
 	 * @psalm-return array<Group>
@@ -401,7 +451,14 @@ class AppSettings implements JsonSerializable {
 		$groupIds = $this->getGroupSetting($settingsGroup);
 
 		foreach ($groupIds as $group) {
-			$groups[] = new Group($group);
+			try {
+				$groups[] = new Group($group);
+			} catch (NotFoundException) {
+				$this->logger->debug('Skipped deleted group in app settings', [
+					'setting' => $settingsGroup,
+					'group' => $group,
+				]);
+			}
 		}
 
 		return $groups;

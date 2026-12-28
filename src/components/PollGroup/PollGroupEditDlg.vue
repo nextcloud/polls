@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { showError, showInfo } from '@nextcloud/dialogs'
+import { showError, showInfo } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import { useRoute, useRouter } from 'vue-router'
 import SpeakerIcon from 'vue-material-design-icons/BullhornOutline.vue'
@@ -32,12 +32,10 @@ async function updatePollGroup() {
 					name: 'group',
 					params: { slug: pollGroup.slug },
 				})
-				showInfo(
-					t(
-						'polls',
-						'Note: Based on the name change, the URL has also changed',
-					),
-				)
+				showInfo(t(
+					'polls',
+					'Note: Based on the name change, the URL has also changed',
+				))
 			}
 		}
 	} catch {

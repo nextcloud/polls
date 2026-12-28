@@ -17,6 +17,7 @@ use OCA\Polls\Model\Group\Group;
 use OCA\Polls\Model\Group\Team;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Model\User\Admin;
+use OCA\Polls\Model\User\Console;
 use OCA\Polls\Model\User\Contact;
 use OCA\Polls\Model\User\Cron;
 use OCA\Polls\Model\User\Email;
@@ -63,6 +64,8 @@ class UserBase implements JsonSerializable {
 	public const TYPE_ADMIN = Admin::TYPE;
 	/** @var string */
 	public const TYPE_CRON = Cron::TYPE;
+	/** @var string */
+	public const TYPE_CONSOLE = Console::TYPE;
 
 	/** @var string[] */
 	protected array $categories = [];

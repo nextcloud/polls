@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { showSuccess } from '@nextcloud/dialogs'
+import { showSuccess } from '@nextcloud/dialogs/toast'
 import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import debounce from 'lodash/debounce'
 import {
@@ -25,7 +25,6 @@ import { usePollGroupsStore } from './stores/pollGroups.ts'
 import { useSessionStore } from './stores/session.ts'
 import { Event } from './Types/index.ts'
 
-import '@nextcloud/dialogs/style.css'
 import './assets/scss/vars.scss'
 import './assets/scss/hacks.scss'
 import './assets/scss/print.scss'
@@ -49,20 +48,15 @@ const appClass = computed(() => [
 	},
 ])
 
-const UserSettingsDlg = defineAsyncComponent(
-	() => import('./components/Settings/UserSettingsDlg.vue'),
-)
+const UserSettingsDlg = defineAsyncComponent(() => import('./components/Settings/UserSettingsDlg.vue'))
 
 const useNavigation = computed(() => sessionStore.userStatus.isLoggedin)
-const useSidebar = computed(
-	() =>
-		pollStore.permissions.edit
-		|| pollStore.permissions.comment
-		|| route.meta.comboPage
-		|| (route.meta.groupPage
-			&& pollGroupsStore.currentPollGroup?.owner.id
-				=== sessionStore.currentUser.id),
-)
+const useSidebar = computed(() => pollStore.permissions.edit
+	|| pollStore.permissions.comment
+	|| route.meta.comboPage
+	|| (route.meta.groupPage
+		&& pollGroupsStore.currentPollGroup?.owner.id
+		=== sessionStore.currentUser.id))
 
 /**
  * Turn off transitions
@@ -85,7 +79,7 @@ function transitionsOff(delay: number) {
 	}
 }
 
-const debouncedNotify = debounce(async function (payload: {
+const debouncedNotify = debounce(async function(payload: {
 	store: string
 	message: string
 }) {

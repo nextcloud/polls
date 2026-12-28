@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { showError, showSuccess } from '@nextcloud/dialogs'
+import { showError, showSuccess } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import { ref } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
@@ -39,11 +39,9 @@ async function addOptionsList() {
 			showSuccess(t('polls', 'Options added'))
 			newPollTexts.value = ''
 		} catch {
-			showError(
-				t('polls', 'Error adding options', {
-					optionText: newPollTexts.value,
-				}),
-			)
+			showError(t('polls', 'Error adding options', {
+				optionText: newPollTexts.value,
+			}))
 		}
 	}
 }

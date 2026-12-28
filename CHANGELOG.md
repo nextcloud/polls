@@ -7,9 +7,50 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased] - tbd
 
+### Added
+ - Settings for mail and push notifications of activities
+ - Setting to disable push notifications for invitations
+ - Show the poll title in link previews of public polls, e.g. in messengers
+ - Log poll actions to the admin audit log
+
 ### Fixed
+ - Notifications about invitations, owner changes, archived and deleted polls were not shown
+ - Creating and archiving polls and changing or unconfirming options did not trigger activities, mail notifications and live updates
+ - Deleting votes was published as voting in the activities
+ - Adding an already existing share was published as a new share
+ - User search listed the same user multiple times
+ - Shares of different types with the same name could not be added to a poll
+ - The previous owner was not notified, if a poll was transferred by occ
+ - Invalid app settings were saved partially and without an audit log entry
+ - App settings could not be loaded or saved anymore after deleting a group used in them
+ - Deleted groups were not removed from the app settings, remaining ones are removed after updating
+ - Saving a single app setting overwrote changes of other admins
+ - Emptying number and date inputs broke dialogs or saved wrong values
+ - Adding a share to a poll group failed and broke its share list, broken shares are removed while updating
+ - Require edit permission for listing and adding shares of poll groups
+ - Mail notifications announced archived polls as deleted
+ - Activities for locking and unlocking shares were swapped
+ - Locked poll admins got their admin rights back after unlocking
+ - No activity was published, if a logged in user was automatically registered via a public share
+ - Activities for comments, deleted votes and restored options and shares were missing in the polls filter
+ - Activities could not be displayed, if somebody else changed the label of a share
+ - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
+ - Invitations sent via API did not trigger a notification
+ - Indices and foreign keys were not created on first time installations
+ - Unique indices could be missing after failed repairs or a conversion of the database type, missing ones are reported in the admin overview now
+ - Report missing foreign keys in the admin overview, `occ polls:index:create` adds them
+ - Remove duplicate indices of former versions
+ - Indices of Polls were reported as unexpected by `occ db:schema:check`
  - Require edit permission for shifting date options
+ - Unclear error message, if a vote was rejected by a limit, and rejected votes were still displayed
+ - Votes in public polls, which were rejected by a limit, resulted in a server error
+ - Do not report any actions of participants in locked anonymous polls, neither as activity nor by mail
+ - Report actions of participants in anonymous polls to the owner only
+ - Registered participants of public polls were remembered for 12 hours instead of 30 days or not at all
+
+### Changes
+ - Cloning date options shows a preview and uses the same inputs as adding date options
 
 ## [9.3.0] - 2026-09-16
 

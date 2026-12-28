@@ -19,12 +19,14 @@ use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Exceptions\InvalidEmailAddress;
 use OCA\Polls\Exceptions\NoDeadLineException;
 use OCA\Polls\Exceptions\NoEmailAddress;
+use OCA\Polls\Helper\Anonymity;
 use OCA\Polls\Model\Mail\ConfirmationMail;
 use OCA\Polls\Model\Mail\InvitationMail;
 use OCA\Polls\Model\Mail\NotificationMail;
 use OCA\Polls\Model\Mail\ReminderMail;
 use OCA\Polls\Model\SentResult;
 use OCA\Polls\Model\UserBase;
+use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 
 class MailService {
@@ -139,6 +141,7 @@ class MailService {
 	}
 
 	public function sendNotifications(): void {
+		$polls = [];
 		$subscriptions = [];
 		$this->logs = $this->logMapper->findUnprocessed();
 
@@ -146,12 +149,31 @@ class MailService {
 
 		// collect subscriptions for the polls to notify
 		foreach ($pollIds as $pollId) {
-			$subscriptions = array_merge($subscriptions, $this->subscriptionMapper->findAllByPoll($pollId));
+			$pollSubscriptions = $this->subscriptionMapper->findAllByPoll($pollId);
+			if ($pollSubscriptions === []) {
+				continue;
+			}
+			try {
+				$polls[$pollId] = $this->pollMapper->get($pollId);
+			} catch (DoesNotExistException) {
+				continue;
+			}
+			$subscriptions = array_merge($subscriptions, $pollSubscriptions);
 		}
 
 		foreach ($subscriptions as $subscription) {
 			try {
-				$subscription->setNotifyLogs($this->logs);
+				$poll = $polls[$subscription->getPollId()];
+				$subscription->setNotifyLogs(array_filter($this->logs, fn (Log $log) => Anonymity::mayBeInformed(
+					$subscription->getUserId(),
+					$log->getMessageId(),
+					$log->getUserId(),
+					$poll->getOwner(),
+					$poll->getAnonymous(),
+				)));
+				if ($subscription->getNotifyLogs() === []) {
+					continue;
+				}
 				$notification = new NotificationMail($subscription);
 				$notification->send();
 			} catch (InvalidEmailAddress $e) {

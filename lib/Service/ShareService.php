@@ -18,6 +18,7 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareChangedDisplayNameEvent;
 use OCA\Polls\Event\ShareChangedEmailEvent;
 use OCA\Polls\Event\ShareChangedLabelEvent;
@@ -84,7 +85,8 @@ class ShareService {
 					->request(Poll::PERMISSION_POLL_EDIT);
 				$this->shares = $this->shareMapper->findByPoll($pollOrPollGroupId, $poll->getPollGroups());
 			} else {
-				$this->pollGroupMapper->find($pollOrPollGroupId);
+				$this->pollGroupMapper->find($pollOrPollGroupId)
+					->request(PollGroup::PERMISSION_POLL_GROUP_EDIT);
 				$this->shares = $this->shareMapper->findByPollGroup($pollOrPollGroupId);
 			}
 		} catch (ForbiddenException $e) {
@@ -204,6 +206,11 @@ class ShareService {
 		$this->share = $this->shareMapper->findByToken($token);
 		$this->pollMapper->get($this->share->getPollIdOrFail())
 			->request(Poll::PERMISSION_POLL_EDIT);
+
+		if ($type === Share::TYPE_ADMIN && $this->share->getLocked()) {
+			// Locked users must be unlocked first
+			return $this->share;
+		}
 
 		// ATM only type user can transform to type admin and vice versa
 		if (($type === Share::TYPE_ADMIN && $this->share->getType() === Share::TYPE_USER)
@@ -434,6 +441,8 @@ class ShareService {
 
 	/**
 	 * Lock or unlock share
+	 * Poll admins lose their admin rights permanently. This is done for unlocking as well,
+	 * because shares locked by former versions are still stored as admin.
 	 * @param Share $share Share to lock/unlock
 	 * @param bool $unlock Set true, if share is to be unlocked
 	 */
@@ -441,8 +450,17 @@ class ShareService {
 		$this->pollMapper->get($share->getPollIdOrFail())
 			->request(Poll::PERMISSION_POLL_EDIT);
 
+		$isAdminShare = $share->getStoredType() === Share::TYPE_ADMIN;
+		if ($isAdminShare) {
+			$share->setType(Share::TYPE_USER);
+		}
+
 		$share->setLocked($unlock ? 0 : time());
 		$this->shareMapper->update($share);
+
+		if ($isAdminShare) {
+			$this->eventDispatcher->dispatchTyped(new ShareTypeChangedEvent($share));
+		}
 		$this->eventDispatcher->dispatchTyped(new ShareLockedEvent($share));
 
 		return $share;
@@ -558,11 +576,12 @@ class ShareService {
 
 		try {
 			$share = $this->createNewShare($pollId, $shareUser);
+			$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 		} catch (ShareAlreadyExistsException $e) {
+			// nothing changed, so no event is needed
 			$share = $e->getShare();
 		}
 
-		$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 		return $share;
 	}
 
@@ -587,18 +606,25 @@ class ShareService {
 			}
 			$preventInvitation = false;
 		} else {
+			try {
+				$this->pollGroupMapper->find($pollOrPollGroupId)
+					->request(PollGroup::PERMISSION_POLL_GROUP_EDIT);
+			} catch (DoesNotExistException $e) {
+				throw new NotFoundException('Poll group not found');
+			}
 			$preventInvitation = true;
 		}
 
 		try {
 			$share = $this->createNewShare($pollOrPollGroupId, $userGroup, $preventInvitation, $purpose);
+			if ($share->getPollId()) {
+				$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
+			}
 		} catch (ShareAlreadyExistsException $e) {
+			// nothing changed, so no event is needed
 			$share = $e->getShare();
 		}
 
-		if ($share->getPollId()) {
-			$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
-		}
 		return $share;
 	}
 
@@ -613,6 +639,7 @@ class ShareService {
 		string $timeZone = '',
 	): Share {
 		$this->share = $this->get($token);
+		$publicShareId = $this->share->getId();
 
 		if ($this->share->getType() !== Share::TYPE_PUBLIC) {
 			throw new ForbiddenException('Registration is only allowed for public shares');
@@ -633,7 +660,7 @@ class ShareService {
 			$user,
 			$user->getEmailAddress() === '',
 		);
-		$this->eventDispatcher->dispatchTyped(new ShareRegistrationEvent($this->share));
+		$this->eventDispatcher->dispatchTyped(new ShareRegistrationEvent($this->share, $publicShareId));
 
 		try {
 			if (!$this->share->getInvitationSent()) {
@@ -652,6 +679,7 @@ class ShareService {
 	 */
 	public function registerInternalUser(string $token): Share {
 		$this->share = $this->get($token);
+		$publicShareId = $this->share->getId();
 
 		if ($this->share->getType() !== Share::TYPE_PUBLIC) {
 			throw new ForbiddenException('Internal user registration is only allowed for public shares');
@@ -663,6 +691,7 @@ class ShareService {
 				$this->userSession->getCurrentUser(),
 				preventInvitation: true
 			);
+			$this->eventDispatcher->dispatchTyped(new ShareAutoCreateEvent($this->share, $publicShareId));
 		} catch (ShareAlreadyExistsException) {
 			$this->share = $this->shareMapper->findByPollAndUser(
 				$this->share->getPollIdOrFail(),
@@ -790,8 +819,15 @@ class ShareService {
 		}
 
 		$this->share->setToken($token);
-		$this->share->setFromUserObject($userGroup, $token, $purpose);
+		$this->share->setFromUserObject($userGroup, $token);
 		$this->share->setInvitationSent($preventInvitation ? time() : 0);
+
+		try {
+			// The unique index does not detect persons, who already have a share of another type (i.e. admin)
+			return $this->reuseExistingShare($this->shareMapper->findExisting($this->share));
+		} catch (ShareNotFoundException $e) {
+			// No share exists, create it
+		}
 
 		try {
 			$this->share = $this->shareMapper->insert($this->share);
@@ -803,24 +839,33 @@ class ShareService {
 			// UniqueConstraintViolationException
 			// since the exception is from private namespace, we check the type string
 			if (get_class($e) === 'OC\DB\Exceptions\DbalException' && $e->getReason() === Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
-
-				$share = $this->shareMapper->findByPollAndUser($pollOrPollGroupId, $this->share->getUserId(), true);
-				if ($share->getDeleted()) {
-					// Deleted share exist, restore deleted share and generate new token
-					$share->setDeleted(0);
-					$share->setLocked(0);
-					$share->setInvitationSent(0);
-					$share->setToken($this->generateToken());
-					if ($share->getType() === UserBase::TYPE_ADMIN) {
-						$share->setType(UserBase::TYPE_USER);
-					}
-					$share = $this->shareMapper->update($share);
-				}
-				// return existing undeleted share
-				throw new ShareAlreadyExistsException('Share already exists', $share);
+				// The share was added by a concurrent request
+				return $this->reuseExistingShare($this->shareMapper->findExisting($this->share));
 			}
 			// other error
 			throw $e;
 		}
+	}
+
+	/**
+	 * Restore the existing share, if it is deleted
+	 *
+	 * @throws ShareAlreadyExistsException if the share is not deleted
+	 */
+	private function reuseExistingShare(Share $share): Share {
+		if (!$share->getDeleted()) {
+			throw new ShareAlreadyExistsException($share);
+		}
+
+		$share->setDeleted(0);
+		$share->setLocked(0);
+		$share->setInvitationSent(0);
+		$share->setToken($this->generateToken());
+		if ($share->getType() === UserBase::TYPE_ADMIN) {
+			$share->setType(UserBase::TYPE_USER);
+		}
+		// The share grants access again, so treat it as a new share
+		$this->share = $this->shareMapper->update($share);
+		return $this->share;
 	}
 }

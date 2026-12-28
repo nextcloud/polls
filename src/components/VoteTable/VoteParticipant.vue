@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import type { User } from '../../Types/index.ts'
 
-import { showSuccess } from '@nextcloud/dialogs'
+import { showSuccess } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import { computed } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
@@ -52,7 +52,7 @@ const userItemClass = computed(() => ({
 			<NcActions
 				v-if="
 					user.id !== sessionStore.currentUser.id
-					&& pollStore.permissions.changeForeignVotes
+						&& pollStore.permissions.changeForeignVotes
 				"
 				class="user-menu"
 				placement="right"
@@ -77,8 +77,7 @@ const userItemClass = computed(() => ({
 				placement="right"
 				variant="tertiary-no-background"
 				forceMenu
-				noMenuIcon>
-			</VoteMenu>
+				noMenuIcon />
 		</template>
 	</UserItem>
 </template>

@@ -47,6 +47,7 @@ OC.L10N.register(
     "External Email" : "Külső e-mail-cím",
     "External participant" : "Külső résztvevő",
     "User" : "Felhasználó",
+    "Someone" : "Valaki",
     "%s invited you to a poll" : "%s meghívta egy szavazásra",
     "{actor} has invited you to the poll \"%s\"." : "{actor} meghívta a(z) „%s” szavazásra.",
     "%s took over your poll" : "%s átvette az Ön szavazását",

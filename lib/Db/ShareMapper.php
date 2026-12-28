@@ -116,20 +116,46 @@ class ShareMapper extends QBMapper {
 	}
 
 	/**
+	 * Find the share of a person, shares of groups etc. with the same id are ignored
+	 *
 	 * @throws ShareNotFoundException if not found
 	 */
 	public function findByPollAndUser(int $pollId, string $userId, bool $findDeleted = false): Share {
+		$share = new Share();
+		$share->setPollId($pollId);
+		$share->setGroupId(0);
+		$share->setUserId($userId);
+		$share->setType(Share::TYPE_USER);
+		return $this->findExisting($share, $findDeleted);
+	}
+
+	/**
+	 * Find the stored share for the same person or the same group, team or contact group
+	 *
+	 * @throws ShareNotFoundException if not found
+	 */
+	public function findExisting(Share $share, bool $findDeleted = true): Share {
 		$qb = $this->db->getQueryBuilder();
+		$expr = $qb->expr();
 
 		$qb->select(self::TABLE . '.*')
 			->from($this->getTableName(), self::TABLE)
 			->groupBy(self::TABLE . '.id')
-			->where($qb->expr()->eq(self::TABLE . '.poll_id', $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq(self::TABLE . '.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->isNotNull(self::TABLE . '.id'));
+			->where($expr->eq(self::TABLE . '.poll_id', $qb->createNamedParameter($share->getPollId(), IQueryBuilder::PARAM_INT)))
+			->andWhere($expr->eq(self::TABLE . '.user_id', $qb->createNamedParameter($share->getUserId(), IQueryBuilder::PARAM_STR)));
+
+		if ($share->getGroupId()) {
+			$qb->andWhere($expr->eq(self::TABLE . '.group_id', $qb->createNamedParameter($share->getGroupId(), IQueryBuilder::PARAM_INT)));
+		}
+
+		if (in_array($share->getType(), Share::COLLECTIVE_TYPES, true)) {
+			$qb->andWhere($expr->eq(self::TABLE . '.type', $qb->createNamedParameter($share->getType(), IQueryBuilder::PARAM_STR)));
+		} else {
+			$qb->andWhere($expr->notIn(self::TABLE . '.type', $qb->createNamedParameter(Share::COLLECTIVE_TYPES, IQueryBuilder::PARAM_STR_ARRAY)));
+		}
 
 		if (!$findDeleted) {
-			$qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+			$qb->andWhere($expr->eq(self::TABLE . '.deleted', $expr->literal(0, IQueryBuilder::PARAM_INT)));
 		}
 		$this->joinUserVoteCount($qb, self::TABLE);
 		$this->joinAnon($qb, self::TABLE);
@@ -137,7 +163,7 @@ class ShareMapper extends QBMapper {
 		try {
 			return $this->findEntity($qb);
 		} catch (Exception $e) {
-			throw new ShareNotFoundException('Share not found by userId and pollId');
+			throw new ShareNotFoundException('Share not found');
 		}
 	}
 
@@ -209,6 +235,7 @@ class ShareMapper extends QBMapper {
 			$qb->expr()->andX(
 				$qb->expr()->eq($joinAlias . '.poll_id', $fromAlias . '.poll_id'),
 				$qb->expr()->eq($joinAlias . '.user_id', $fromAlias . '.user_id'),
+				$qb->expr()->notIn($fromAlias . '.type', $qb->createNamedParameter(Share::COLLECTIVE_TYPES, IQueryBuilder::PARAM_STR_ARRAY)),
 			)
 		);
 	}

@@ -39,7 +39,12 @@
       <step>OCA\Polls\Migration\RepairSteps\CreateUniqueIndices</step>
       <step>OCA\Polls\Migration\RepairSteps\UpdateHashes</step>
       <step>OCA\Polls\Migration\RepairSteps\MigratePublicToOpen</step>
+      <step>OCA\Polls\Migration\RepairSteps\CleanGroupSettings</step>
     </post-migration>
+    <install>
+      <step>OCA\Polls\Migration\RepairSteps\CleanTables</step>
+      <step>OCA\Polls\Migration\RepairSteps\Install</step>
+    </install>
   </repair-steps>
   <commands>
     <command>OCA\Polls\Command\Db\CleanMigrations</command>
@@ -63,6 +68,14 @@
     <personal-section>OCA\Polls\Settings\PersonalSection</personal-section>
   </settings>
   <activity>
+    <settings>
+      <setting>OCA\Polls\Settings\Activity\PollSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\OptionSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\VoteSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\CommentSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\ShareSetting</setting>
+      <setting>OCA\Polls\Settings\Activity\InvitationSetting</setting>
+    </settings>
     <filters>
       <filter>OCA\Polls\Filter\ActivityFilter</filter>
     </filters>

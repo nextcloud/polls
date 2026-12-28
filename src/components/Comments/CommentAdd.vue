@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { showError } from '@nextcloud/dialogs'
+import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import { ref } from 'vue'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
@@ -20,8 +20,8 @@ const pollStore = usePollStore()
 const comment = ref('')
 const confidential = ref(false)
 
-const confidentialText =
-	pollStore.owner.id === sessionStore.currentUser.id
+const confidentialText
+	= pollStore.owner.id === sessionStore.currentUser.id
 		? t('polls', 'Only visible to me')
 		: t('polls', 'Only visible to {displayName}', {
 				displayName: pollStore.owner.displayName,

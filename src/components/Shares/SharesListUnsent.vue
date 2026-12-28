@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { showError, showSuccess } from '@nextcloud/dialogs'
+import { showError, showSuccess } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import EmailAlertIcon from 'vue-material-design-icons/EmailAlertOutline.vue'
@@ -26,26 +26,22 @@ async function sendAllInvitations() {
 		const result = await sharesStore.inviteAll({ pollId: pollStore.id })
 
 		result.sentMails.forEach((item) => {
-			showSuccess(
-				t('polls', 'Invitation sent to {displayName} ({emailAddress})', {
-					emailAddress: item.emailAddress,
-					displayName: item.displayName,
-				}),
-			)
+			showSuccess(t('polls', 'Invitation sent to {displayName} ({emailAddress})', {
+				emailAddress: item.emailAddress,
+				displayName: item.displayName,
+			}))
 		})
 
 		result.abortedMails.forEach((item) => {
 			Logger.error('Mail could not be sent!', { recipient: item })
-			showError(
-				t(
-					'polls',
-					'Error sending invitation to {displayName} ({emailAddress})',
-					{
-						emailAddress: item.emailAddress,
-						displayName: item.displayName,
-					},
-				),
-			)
+			showError(t(
+				'polls',
+				'Error sending invitation to {displayName} ({emailAddress})',
+				{
+					emailAddress: item.emailAddress,
+					displayName: item.displayName,
+				},
+			))
 		})
 	} catch {
 		showError(t('polls', 'Error sending invitations'))

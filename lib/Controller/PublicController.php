@@ -10,6 +10,7 @@ namespace OCA\Polls\Controller;
 
 use OCA\Polls\AppInfo\Application;
 use OCA\Polls\Attributes\ShareTokenRequired;
+use OCA\Polls\Exceptions\Exception;
 use OCA\Polls\Exceptions\InsufficientAttributesException;
 use OCA\Polls\Helper\AssetLoader;
 use OCA\Polls\Model\SentResult;
@@ -35,8 +36,10 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Template\PublicTemplateResponse;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\Defaults;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\Util;
 
 /**
@@ -55,12 +58,14 @@ class PublicController extends BaseController {
 		private UserSession $userSession,
 		private AppSettings $appSettings,
 		private CommentService $commentService,
+		private Defaults $defaults,
 		private MailService $mailService,
 		private OptionService $optionService,
 		private PollService $pollService,
 		private ShareService $shareService,
 		private SubscriptionService $subscriptionService,
 		private SystemService $systemService,
+		private IURLGenerator $urlGenerator,
 		private VoteService $voteService,
 		private WatchService $watchService,
 	) {
@@ -78,12 +83,55 @@ class PublicController extends BaseController {
 	#[FrontpageRoute(verb: 'GET', url: '/s/{token}/register', postfix: 'register')]
 	public function votePage() {
 		Util::addScript(Application::APP_ID, AssetLoader::getScript('main'));
+		$pollTitle = $this->getPollTitle();
+		$params = ['pageTitle' => $pollTitle];
+
 		if ($this->userSession->getIsLoggedIn()) {
-			return new TemplateResponse(Application::APP_ID, 'main');
+			return new TemplateResponse(Application::APP_ID, 'main', $params);
 		} else {
-			$template = new PublicTemplateResponse(Application::APP_ID, 'main');
+			if ($pollTitle !== '') {
+				$this->addLinkPreview($pollTitle);
+			}
+			$template = new PublicTemplateResponse(Application::APP_ID, 'main', $params);
 			$template->setFooterVisible($this->appConfig->getValueBool('polls', AppSettings::SETTING_USE_SITE_LEGAL, true));
 			return $template;
+		}
+	}
+
+	/**
+	 * Title of the poll or an empty string, if the poll is not accessible via the share
+	 */
+	private function getPollTitle(): string {
+		try {
+			return $this->pollService->get($this->userSession->getShare()->getPollIdOrFail())->getTitle();
+		} catch (Exception $e) {
+			// The page has to be delivered anyway, the frontend handles the missing access
+			return '';
+		}
+	}
+
+	/**
+	 * Add Open Graph tags, which are used by messengers and social networks to show a preview of the link.
+	 * They do not execute JavaScript, so the tags have to be part of the delivered page.
+	 */
+	private function addLinkPreview(string $title): void {
+		$siteName = $this->defaults->getName();
+		$slogan = $this->defaults->getSlogan();
+
+		$tags = [
+			'og:title' => $title,
+			'og:description' => $slogan === '' ? $siteName : $siteName . ' - ' . $slogan,
+			'og:site_name' => $siteName,
+			'og:url' => $this->urlGenerator->linkToRouteAbsolute(
+				Application::APP_ID . '.public.votePagepublic',
+				['token' => $this->userSession->getShareToken()]
+			),
+			'og:type' => 'website',
+			'og:image' => $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath('core', 'favicon-fb.png')),
+		];
+
+		foreach ($tags as $property => $content) {
+			Util::addHeader('meta', ['property' => $property, 'content' => $content]);
 		}
 	}
 
@@ -285,9 +333,9 @@ class PublicController extends BaseController {
 	#[FrontpageRoute(verb: 'PUT', url: '/s/{token}/vote')]
 	public function setVote(int $optionId, string $setTo): JSONResponse {
 		$option = $this->optionService->get($optionId);
-		$vote = $this->voteService->set($optionId, $setTo);
+		// The vote has to be set first, the other entries depend on it
 		return $this->response(fn () => [
-			'vote' => $vote,
+			'vote' => $this->voteService->set($optionId, $setTo),
 			'poll' => $this->pollService->get($option->getPollId()),
 			'options' => $this->optionService->list($option->getPollId()),
 			'votes' => $this->voteService->list($option->getPollId())

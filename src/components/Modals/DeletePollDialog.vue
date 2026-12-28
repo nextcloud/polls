@@ -7,7 +7,7 @@
 import type { ButtonVariant } from '@nextcloud/vue/components/NcButton'
 import type { Poll } from '../../stores/poll.types'
 
-import { showError } from '@nextcloud/dialogs'
+import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import { computed } from 'vue'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
@@ -21,9 +21,7 @@ const emit = defineEmits(['deleted'])
 const pollsStore = usePollsStore()
 const sessionStore = useSessionStore()
 
-const adminAccess = computed(
-	() => !poll.permissions.view && sessionStore.currentUser.isAdmin,
-)
+const adminAccess = computed(() => !poll.permissions.view && sessionStore.currentUser.isAdmin)
 
 function dialogOK() {
 	try {

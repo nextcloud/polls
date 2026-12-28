@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import type { PollType } from '../../stores/poll.types'
 
-import { showError, showSuccess } from '@nextcloud/dialogs'
+import { showError, showSuccess } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -55,11 +55,9 @@ async function add() {
 
 		resetInput()
 		if (poll) {
-			showSuccess(
-				t('polls', 'Poll "{pollTitle}" added', {
-					pollTitle: poll.configuration.title,
-				}),
-			)
+			showSuccess(t('polls', 'Poll "{pollTitle}" added', {
+				pollTitle: poll.configuration.title,
+			}))
 
 			emit('add')
 
@@ -69,11 +67,9 @@ async function add() {
 			})
 		}
 	} catch {
-		showError(
-			t('polls', 'Error while creating Poll "{pollTitle}"', {
-				pollTitle: title.value,
-			}),
-		)
+		showError(t('polls', 'Error while creating Poll "{pollTitle}"', {
+			pollTitle: title.value,
+		}))
 	} finally {
 		adding.value = false
 	}

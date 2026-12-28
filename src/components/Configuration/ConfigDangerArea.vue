@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { showError } from '@nextcloud/dialogs'
+import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -26,11 +26,9 @@ function toggleArchive() {
 	try {
 		pollStore.toggleArchive({ pollId: pollStore.id })
 	} catch {
-		showError(
-			pollStore.status.isArchived
-				? t('polls', 'Error restoring poll.')
-				: t('polls', 'Error archiving poll.'),
-		)
+		showError(pollStore.status.isArchived
+			? t('polls', 'Error restoring poll.')
+			: t('polls', 'Error archiving poll.'))
 	}
 }
 

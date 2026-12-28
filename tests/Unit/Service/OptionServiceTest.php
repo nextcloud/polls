@@ -11,10 +11,13 @@ namespace OCA\Polls\Tests\Unit\Service;
 use OCA\Polls\Db\Option;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
+use OCA\Polls\Event\OptionUpdatedEvent;
+use OCA\Polls\Event\PollOptionReorderedEvent;
 use OCA\Polls\Exceptions\ForbiddenException;
 use OCA\Polls\Exceptions\InsufficientAttributesException;
 use OCA\Polls\Model\SimpleOption;
 use OCA\Polls\Service\OptionService;
+use OCA\Polls\Tests\Unit\RecordsEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
 use OCP\IUserManager;
@@ -22,6 +25,8 @@ use OCP\IUserSession;
 use OCP\Server;
 
 class OptionServiceTest extends UnitTestCase {
+	use RecordsEvents;
+
 	private OptionService $optionService;
 	private PollMapper $pollMapper;
 
@@ -226,6 +231,18 @@ class OptionServiceTest extends UnitTestCase {
 	}
 
 	// --- shift ---
+
+	public function testReorderDispatchesASingleReorderEvent(): void {
+		$first = $this->optionService->add($this->textPoll->getId(), (new SimpleOption())->setText('First'));
+		$second = $this->optionService->add($this->textPoll->getId(), (new SimpleOption())->setText('Second'));
+		$reorder = fn () => $this->optionService->reorder($this->textPoll->getId(), [
+			['id' => $second->getId()],
+			['id' => $first->getId()],
+		]);
+
+		$this->assertCount(1, $this->recordEvents(PollOptionReorderedEvent::class, $reorder));
+		$this->assertCount(0, $this->recordEvents(OptionUpdatedEvent::class, $reorder));
+	}
 
 	public function testShiftMovesDateOptions(): void {
 		$timestamp = strtotime('2027-06-15 12:00:00 UTC');

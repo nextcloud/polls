@@ -53,3 +53,12 @@ export const dateTimeUnitsKeyed: Record<DateTimeUnits, DateTimeUnitType> = {
 		timeOption: false,
 	},
 }
+
+/**
+ * Get the units for select inputs
+ *
+ * @param allDay Skip units smaller than a day
+ */
+export function getDateTimeOptions(allDay: boolean = false): DateTimeUnitType[] {
+	return Object.values(dateTimeUnitsKeyed).filter((unit) => !allDay || !unit.timeOption)
+}

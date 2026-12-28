@@ -11,8 +11,11 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Model\UserBase;
 
 abstract class ShareEvent extends BaseEvent {
+	public const ACTIVITY_TYPE = 'polls_share';
+
 	public const ADD = 'share_add';
 	public const ADD_PUBLIC = 'share_add_public';
+	public const AUTO_ADD = 'share_auto_add';
 	public const CHANGE_EMAIL = 'share_change_email';
 	public const CHANGE_DISPLAY_NAME = 'share_change_display_name';
 	public const CHANGE_LABEL = 'share_change_label';
@@ -33,6 +36,10 @@ abstract class ShareEvent extends BaseEvent {
 		$this->share = $share;
 		$this->activitySubjectParams['shareType'] = $this->share->getRichObjectString();
 		$this->activitySubjectParams['sharee'] = $this->getSharee()->getRichObjectString();
+	}
+
+	public function getShare(): Share {
+		return $this->share;
 	}
 
 	protected function getSharee(): UserBase {

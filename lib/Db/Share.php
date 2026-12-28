@@ -118,6 +118,15 @@ class Share extends EntityWithUser implements JsonSerializable {
 		self::TYPE_CONTACTGROUP
 	];
 
+	// Share types, that represent a set of users. Their ids may be equal to the id of a user or of another set.
+	// All other types represent a single person, who can only have one personal share per poll, regardless of the type.
+	// This does not affect additional access via groups or teams.
+	public const COLLECTIVE_TYPES = [
+		self::TYPE_GROUP,
+		self::TYPE_TEAM,
+		self::TYPE_CONTACTGROUP,
+	];
+
 	public const GROUP_SHARES = [
 		self::TYPE_USER,
 		self::TYPE_GROUP,
@@ -240,6 +249,14 @@ class Share extends EntityWithUser implements JsonSerializable {
 	}
 
 	/**
+	 * Get the type as stored in the database. Admin shares keep it, even if their
+	 * rights are suspended, because the share is locked or deleted
+	 */
+	public function getStoredType(): string {
+		return $this->type;
+	}
+
+	/**
 	 * Setting, if email is optional, mandatory or hidden on public poll registration
 	 */
 	public function setPublicPollEmail(string $value): void {
@@ -263,7 +280,7 @@ class Share extends EntityWithUser implements JsonSerializable {
 		return $this->displayName ?? '';
 	}
 
-	public function setFromUserObject(UserBase $userGroup, string $token, string $purpose = 'poll'): void {
+	public function setFromUserObject(UserBase $userGroup, string $token): void {
 		// Contacts are converted: with email → email share, without email → external share
 		$type = $userGroup->getType();
 		if ($type === self::TYPE_CONTACT || $type === self::TYPE_EMAIL) {
@@ -274,18 +291,15 @@ class Share extends EntityWithUser implements JsonSerializable {
 		$this->setDisplayName($userGroup->getDisplayName());
 		$this->setEmailAddress($userGroup->getEmailAddress());
 
-		// ignore if share is for poll Groups
-		if ($purpose === 'poll') {
-			if ($type === self::TYPE_PUBLIC) {
-				// public share to create, set token as userId
-				$this->setUserId($token);
-			} else {
-				$this->setUserId($userGroup->getShareUserId());
-			}
-			if ($type === self::TYPE_EXTERNAL) {
-				$this->setLanguage($userGroup->getLanguageCode());
-				$this->setTimeZoneName($userGroup->getTimeZoneName());
-			}
+		if ($type === self::TYPE_PUBLIC) {
+			// public share to create, set token as userId
+			$this->setUserId($token);
+		} else {
+			$this->setUserId($userGroup->getShareUserId());
+		}
+		if ($type === self::TYPE_EXTERNAL) {
+			$this->setLanguage($userGroup->getLanguageCode());
+			$this->setTimeZoneName($userGroup->getTimeZoneName());
 		}
 	}
 
