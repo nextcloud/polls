@@ -41,7 +41,7 @@
     "@vueuse/core": "^15.1.0",
     "@vueuse/integrations": "^15.1.0",
     "axios": "^1.23.0",
-    "core-js": "^3.51.0",
+    "core-js": "^3.52.0",
     "dompurify": "^3.5.1",
     "file-saver": "^2.0.5",
     "linkify-string": "^4.4.0",
