@@ -46,6 +46,7 @@ All notable changes to this project will be documented in this file.
  - Votes in public polls, which were rejected by a limit, resulted in a server error
  - Do not report any actions of participants in locked anonymous polls, neither as activity nor by mail
  - Report actions of participants in anonymous polls to the owner only
+ - Registered participants of public polls were remembered for 12 hours instead of 30 days or not at all
 
 ### Changes
  - Cloning date options shows a preview and uses the same inputs as adding date options

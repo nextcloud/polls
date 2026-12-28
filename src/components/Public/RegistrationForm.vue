@@ -16,7 +16,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import InputDiv from '@/components/Base/modules/InputDiv.vue'
 import { PublicAPI, ValidatorAPI } from '@/Api'
-import { setCookie } from '@/helpers/modules/cookieHelper'
+import { setCookie, SHARE_TOKEN_COOKIE_LIFETIME } from '@/helpers/modules/cookieHelper'
 import { isRateLimited, showRateLimitError } from '@/helpers/modules/rateLimit'
 import { useSessionStore } from '@/stores/session'
 
@@ -25,16 +25,13 @@ const router = useRouter()
 
 const sessionStore = useSessionStore()
 
-const COOKIE_LIFETIME = 30
-
 const sendRegistration = ref(false)
 const saveCookie = ref(true)
 
 const offerCookies = computed(() => sessionStore.share.type === 'public')
 
 function updateCookie(value: string): void {
-	const cookieExpiration = COOKIE_LIFETIME * 24 * 60 * 1000
-	setCookie(route.params.token.toString(), value, cookieExpiration)
+	setCookie(route.params.token.toString(), value, SHARE_TOKEN_COOKIE_LIFETIME)
 }
 
 const checkStatus = ref<{
