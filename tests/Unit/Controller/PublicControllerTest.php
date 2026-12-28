@@ -146,4 +146,31 @@ class PublicControllerTest extends UnitTestCase {
 		$this->assertSame($this->visitor->getUID(), $share->getUserId());
 		$this->assertSame($this->poll->getId(), $share->getPollId());
 	}
+
+	/**
+	 * Messengers do not execute JavaScript, so the title has to be part of the delivered page.
+	 */
+	public function testVotePageContainsPollTitle(): void {
+		Server::get(IUserSession::class)->setUser(null);
+		$this->userSession->cleanSession();
+		$this->session->set(UserSession::SESSION_KEY_SHARE_TOKEN, $this->publicShare->getToken());
+
+		$response = $this->controller->votePage();
+
+		$this->assertSame($this->poll->getTitle(), $response->getParams()['pageTitle']);
+	}
+
+	public function testVotePageDoesNotExposeTitleOfDeletedPoll(): void {
+		$this->poll->setDeleted(time());
+		$this->pollMapper->update($this->poll);
+
+		Server::get(IUserSession::class)->setUser(null);
+		$this->userSession->cleanSession();
+		$this->session->set(UserSession::SESSION_KEY_SHARE_TOKEN, $this->publicShare->getToken());
+
+		$response = $this->controller->votePage();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('', $response->getParams()['pageTitle']);
+	}
 }

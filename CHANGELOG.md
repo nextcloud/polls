@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 ### Added
  - Settings for mail and push notifications of activities
  - Setting to disable push notifications for invitations
+ - Show the poll title in link previews of public polls, e.g. in messengers
  - Log poll actions to the admin audit log
 
 ### Fixed
