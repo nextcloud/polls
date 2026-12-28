@@ -127,7 +127,7 @@ class PublicController extends BaseController {
 				['token' => $this->userSession->getShareToken()]
 			),
 			'og:type' => 'website',
-			'og:image' => $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath('core', 'favicon-fb.png')),
+			'og:image' => $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(Application::APP_ID, 'favicon-fb.png')),
 		];
 
 		foreach ($tags as $property => $content) {
