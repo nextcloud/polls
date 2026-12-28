@@ -14,6 +14,7 @@ use OCA\Polls\Db\Vote;
  */
 abstract class VoteEvent extends BaseEvent {
 	public const SET = 'vote_set';
+	public const DELETED = 'vote_deleted';
 	public const DELETED_ORPHANED = 'vote_deleted_orphaned';
 
 	public function __construct(

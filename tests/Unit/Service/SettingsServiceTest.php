@@ -8,10 +8,10 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Tests\Unit\Service;
 
+use OCA\Polls\Event\AppSettingsUpdatedEvent;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -59,7 +59,7 @@ class SettingsServiceTest extends TestCase {
 		], $overrides);
 	}
 
-	public function testWriteAppSettingsLogsChangedKeys(): void {
+	public function testWriteAppSettingsDispatchesChangedKeys(): void {
 		$this->appSettings->method('jsonSerialize')->willReturnOnConsecutiveCalls(
 			[AppSettings::SETTING_ALLOW_PUBLIC_SHARES => true, AppSettings::SETTING_ALLOW_POLL_CREATION => true, AppSettings::SETTING_DISCLAIMER => '', 'finalPrivacyUrl' => 'a'],
 			[AppSettings::SETTING_ALLOW_PUBLIC_SHARES => false, AppSettings::SETTING_ALLOW_POLL_CREATION => true, AppSettings::SETTING_DISCLAIMER => '', 'finalPrivacyUrl' => 'b'],
@@ -67,19 +67,16 @@ class SettingsServiceTest extends TestCase {
 		$events = [];
 		$this->eventDispatcher->expects($this->once())
 			->method('dispatchTyped')
-			->willReturnCallback(function (CriticalActionPerformedEvent $event) use (&$events): void {
+			->willReturnCallback(function (AppSettingsUpdatedEvent $event) use (&$events): void {
 				$events[] = $event;
 			});
 
 		$this->settingsService->writeAppSettings($this->settings([AppSettings::SETTING_ALLOW_PUBLIC_SHARES => false]));
 
-		$this->assertSame(['changedKeys' => AppSettings::SETTING_ALLOW_PUBLIC_SHARES], $events[0]->getParameters());
-		if (method_exists($events[0], 'getOperation')) {
-			$this->assertSame('polls.app_settings.updated', $events[0]->getOperation());
-		}
+		$this->assertSame([AppSettings::SETTING_ALLOW_PUBLIC_SHARES], $events[0]->getChangedKeys());
 	}
 
-	public function testWriteAppSettingsWithoutChangesLogsNothing(): void {
+	public function testWriteAppSettingsWithoutChangesDispatchesNothing(): void {
 		$this->appSettings->method('jsonSerialize')->willReturn([AppSettings::SETTING_ALLOW_PUBLIC_SHARES => true]);
 		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
 

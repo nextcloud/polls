@@ -15,6 +15,9 @@ enum Operation: string {
 	case PollOwnerChanged = 'polls.poll.owner_changed';
 	case ShareCreated = 'polls.share.created';
 	case ShareDeleted = 'polls.share.deleted';
+	case ShareRestored = 'polls.share.restored';
+	case ShareLocked = 'polls.share.locked';
+	case ShareUnlocked = 'polls.share.unlocked';
 	case ShareRoleChanged = 'polls.share.role_changed';
 	case VotesDeleted = 'polls.votes.deleted';
 	case AppSettingsUpdated = 'polls.app_settings.updated';

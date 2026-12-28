@@ -8,7 +8,6 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Service;
 
-use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Db\CommentMapper;
 use OCA\Polls\Db\OptionMapper;
 use OCA\Polls\Db\Poll;
@@ -19,6 +18,7 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareChangedDisplayNameEvent;
 use OCA\Polls\Event\ShareChangedEmailEvent;
 use OCA\Polls\Event\ShareChangedLabelEvent;
@@ -212,10 +212,6 @@ class ShareService {
 			$this->share->setType($type);
 			$this->share = $this->shareMapper->update($this->share);
 			$this->eventDispatcher->dispatchTyped(new ShareTypeChangedEvent($this->share));
-			$this->eventDispatcher->dispatchTyped(Operation::ShareRoleChanged->event(
-				'Share %s of user %s in poll %s was changed to type %s',
-				['shareId' => $this->share->getId(), 'userId' => $this->share->getUserId(), 'pollId' => $this->share->getPollId(), 'type' => $type],
-			));
 		}
 
 		return $this->share;
@@ -423,12 +419,6 @@ class ShareService {
 		// skip event when deleting a poll group share
 		if ($pollId) {
 			$this->eventDispatcher->dispatchTyped(new ShareDeletedEvent($share));
-			if (!$restore) {
-				$this->eventDispatcher->dispatchTyped(Operation::ShareDeleted->event(
-					'Share %s of type %s for %s in poll %s was deleted',
-					['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $pollId],
-				));
-			}
 		}
 		return $share;
 	}
@@ -569,12 +559,12 @@ class ShareService {
 
 		try {
 			$share = $this->createNewShare($pollId, $shareUser);
-			$this->dispatchShareCreated($share);
+			$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 		} catch (ShareAlreadyExistsException $e) {
+			// nothing changed, so no event is needed
 			$share = $e->getShare();
 		}
 
-		$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 		return $share;
 	}
 
@@ -605,15 +595,13 @@ class ShareService {
 		try {
 			$share = $this->createNewShare($pollOrPollGroupId, $userGroup, $preventInvitation, $purpose);
 			if ($share->getPollId()) {
-				$this->dispatchShareCreated($share);
+				$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
 			}
 		} catch (ShareAlreadyExistsException $e) {
+			// nothing changed, so no event is needed
 			$share = $e->getShare();
 		}
 
-		if ($share->getPollId()) {
-			$this->eventDispatcher->dispatchTyped(new ShareCreateEvent($share));
-		}
 		return $share;
 	}
 
@@ -628,6 +616,7 @@ class ShareService {
 		string $timeZone = '',
 	): Share {
 		$this->share = $this->get($token);
+		$publicShareId = $this->share->getId();
 
 		if ($this->share->getType() !== Share::TYPE_PUBLIC) {
 			throw new ForbiddenException('Registration is only allowed for public shares');
@@ -648,7 +637,7 @@ class ShareService {
 			$user,
 			$user->getEmailAddress() === '',
 		);
-		$this->eventDispatcher->dispatchTyped(new ShareRegistrationEvent($this->share));
+		$this->eventDispatcher->dispatchTyped(new ShareRegistrationEvent($this->share, $publicShareId));
 
 		try {
 			if (!$this->share->getInvitationSent()) {
@@ -667,6 +656,7 @@ class ShareService {
 	 */
 	public function registerInternalUser(string $token): Share {
 		$this->share = $this->get($token);
+		$publicShareId = $this->share->getId();
 
 		if ($this->share->getType() !== Share::TYPE_PUBLIC) {
 			throw new ForbiddenException('Internal user registration is only allowed for public shares');
@@ -678,6 +668,7 @@ class ShareService {
 				$this->userSession->getCurrentUser(),
 				preventInvitation: true
 			);
+			$this->eventDispatcher->dispatchTyped(new ShareAutoCreateEvent($this->share, $publicShareId));
 		} catch (ShareAlreadyExistsException) {
 			$this->share = $this->shareMapper->findByPollAndUser(
 				$this->share->getPollIdOrFail(),
@@ -706,13 +697,6 @@ class ShareService {
 			? UserMapper::createUserObject($type, $userId, $displayName, $emailAddress)
 			: $this->userMapper->getUserFromUserBase($userId);
 		return $this->createShare($pollOrPollGroupId, $shareUser, $purpose);
-	}
-
-	private function dispatchShareCreated(Share $share): void {
-		$this->eventDispatcher->dispatchTyped(Operation::ShareCreated->event(
-			'Share %s of type %s for %s was created in poll %s',
-			['shareId' => $share->getId(), 'shareType' => $share->getType(), 'userId' => $share->getUserId(), 'pollId' => $share->getPollId()],
-		));
 	}
 
 	private function sortByCategory(): void {
@@ -836,10 +820,12 @@ class ShareService {
 					if ($share->getType() === UserBase::TYPE_ADMIN) {
 						$share->setType(UserBase::TYPE_USER);
 					}
-					$share = $this->shareMapper->update($share);
+					// The share grants access again, so treat it as a new share
+					$this->share = $this->shareMapper->update($share);
+					return $this->share;
 				}
 				// return existing undeleted share
-				throw new ShareAlreadyExistsException('Share already exists', $share);
+				throw new ShareAlreadyExistsException($share);
 			}
 			// other error
 			throw $e;

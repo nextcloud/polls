@@ -26,6 +26,7 @@ class ActivityFilter implements \OCP\Activity\IFilter {
 	private const ALLOWED_TYPES = [
 		ShareEvent::ADD,
 		ShareEvent::ADD_PUBLIC,
+		ShareEvent::AUTO_ADD,
 		ShareEvent::CHANGE_EMAIL,
 		ShareEvent::CHANGE_DISPLAY_NAME,
 		ShareEvent::CHANGE_LABEL,
@@ -37,7 +38,7 @@ class ActivityFilter implements \OCP\Activity\IFilter {
 		ShareEvent::UNLOCKED,
 		PollEvent::ADD,
 		PollEvent::UPDATE,
-		PollEvent::DELETE,
+		PollEvent::ARCHIVE,
 		PollEvent::RESTORE,
 		PollEvent::EXPIRE,
 		PollEvent::CLOSE,

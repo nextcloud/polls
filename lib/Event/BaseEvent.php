@@ -52,11 +52,17 @@ abstract class BaseEvent extends Event {
 		return $this->poll->getOwner();
 	}
 
+	/**
+	 * True for locked anonymous polls (anonymous < 0), which stay anonymous
+	 * even for the poll owner
+	 */
+	public function isPollRealAnonymous(): bool {
+		return $this->poll->getAnonymous() < 0;
+	}
+
 	public function getActor(): string {
-		if ($this->userSession->getCurrentUserId() !== '') {
-			return $this->userSession->getCurrentUserId();
-		}
-		return $this->eventObject->getUserId();
+		// empty, if nobody can be named (i.e. background jobs)
+		return $this->userSession->getActorId();
 	}
 
 	public function getLogId(): string {

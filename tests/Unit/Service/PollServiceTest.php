@@ -10,6 +10,7 @@ namespace OCA\Polls\Tests\Unit\Service;
 
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
+use OCA\Polls\Event\PollDeletedEvent;
 use OCA\Polls\Exceptions\AlreadyDeletedException;
 use OCA\Polls\Exceptions\EmptyTitleException;
 use OCA\Polls\Exceptions\InvalidPollTypeException;
@@ -17,14 +18,18 @@ use OCA\Polls\Exceptions\InvalidShowResultsException;
 use OCA\Polls\Exceptions\NotFoundException;
 use OCA\Polls\Service\PollService;
 use OCA\Polls\Tests\Unit\AuditLog\RecordsAuditEvents;
+use OCA\Polls\Tests\Unit\RecordsEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Server;
 
 class PollServiceTest extends UnitTestCase {
 	use RecordsAuditEvents;
+	use RecordsEvents;
 
 	private PollService $pollService;
 	private PollMapper $pollMapper;
@@ -184,13 +189,37 @@ class PollServiceTest extends UnitTestCase {
 
 		$events = $this->recordAuditEvents(fn () => $this->pollService->delete($poll->getId()));
 
-		$this->assertAuditEvent($events, 'polls.poll.deleted', 'Poll %s of user %s was deleted', ['pollId' => $poll->getId(), 'owner' => 'admin']);
+		$this->assertAuditEvent($events, 'polls.poll.deleted', 'Poll %s of user %s was deleted by %s', ['pollId' => $poll->getId(), 'owner' => 'admin', 'actor' => 'admin']);
 	}
 
 	public function testTransferPollLogsAuditEvent(): void {
 		$events = $this->recordAuditEvents(fn () => $this->pollService->transferPoll($this->poll->getId(), 'admin'));
 
-		$this->assertAuditEvent($events, 'polls.poll.owner_changed', 'Ownership of poll %s was transferred from %s to %s', ['pollId' => $this->poll->getId(), 'previousOwner' => 'admin', 'newOwner' => 'admin']);
+		$this->assertAuditEvent($events, 'polls.poll.owner_changed', 'Ownership of poll %s was transferred from %s to %s by %s', ['pollId' => $this->poll->getId(), 'previousOwner' => 'admin', 'newOwner' => 'admin', 'actor' => 'admin']);
+	}
+
+	public function testDeleteDispatchesEventAfterDeletion(): void {
+		$pollId = $this->poll->getId();
+		$existsOnEvent = null;
+		$dispatcher = Server::get(IEventDispatcher::class);
+		$listener = function () use (&$existsOnEvent, $pollId): void {
+			try {
+				$this->pollMapper->get($pollId);
+				$existsOnEvent = true;
+			} catch (DoesNotExistException) {
+				$existsOnEvent = false;
+			}
+		};
+		$dispatcher->addListener(PollDeletedEvent::class, $listener);
+		try {
+			$events = $this->recordEvents(PollDeletedEvent::class, fn () => $this->pollService->delete($pollId));
+		} finally {
+			$dispatcher->removeListener(PollDeletedEvent::class, $listener);
+		}
+
+		$this->assertCount(1, $events);
+		$this->assertSame($pollId, $events[0]->getPollId());
+		$this->assertFalse($existsOnEvent);
 	}
 
 	public function testDeleteThrowsOnNonExistentPoll(): void {

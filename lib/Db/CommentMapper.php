@@ -71,7 +71,7 @@ class CommentMapper extends QBMapperWithUser {
 	 */
 	public function renameUserId(string $userId, string $replacementId, ?int $pollId = null): void {
 		$query = $this->db->getQueryBuilder();
-		$query->update($this->getTableName(), self::TABLE)
+		$query->update($this->getTableName())
 			->set('user_id', $query->createNamedParameter($replacementId))
 			->where($query->expr()->eq('user_id', $query->createNamedParameter($userId)));
 

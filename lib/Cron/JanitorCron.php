@@ -18,9 +18,11 @@ use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\V11\TableManager;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\PollAutoDeletedEvent;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ISession;
 use Psr\Log\LoggerInterface;
 
@@ -46,6 +48,7 @@ class JanitorCron extends TimedJob {
 		private VoteMapper $voteMapper,
 		private TableManager $tableManager,
 		private AppSettings $appSettings,
+		private IEventDispatcher $eventDispatcher,
 		protected bool $supportsManualRun = true,
 	) {
 		parent::__construct($time);
@@ -87,7 +90,10 @@ class JanitorCron extends TimedJob {
 			$autoDeleteOffset = $this->appSettings->getAutoDeleteOffsetDays();
 			if ($this->appSettings->getAutoDeleteEnabled() && $autoDeleteOffset > 0) {
 				$deleted['archived poll'] = $this->pollMapper->deleteArchivedPolls(
-					time() - ($autoDeleteOffset * 86400)
+					time() - ($autoDeleteOffset * 86400),
+					fn (int $pollId, string $owner) => $this->eventDispatcher->dispatchTyped(
+						new PollAutoDeletedEvent($pollId, $owner, PollAutoDeletedEvent::REASON_RETENTION)
+					)
 				);
 			}
 

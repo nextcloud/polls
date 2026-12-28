@@ -17,6 +17,7 @@ use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\SubscriptionMapper;
 use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\AppSettingsUpdatedEvent;
 use OCA\Polls\Event\CommentAddEvent;
 use OCA\Polls\Event\CommentDeleteEvent;
 use OCA\Polls\Event\CommentEvent;
@@ -24,7 +25,13 @@ use OCA\Polls\Event\OptionConfirmedEvent;
 use OCA\Polls\Event\OptionCreatedEvent;
 use OCA\Polls\Event\OptionDeletedEvent;
 use OCA\Polls\Event\OptionEvent;
+use OCA\Polls\Event\OptionUnconfirmedEvent;
+use OCA\Polls\Event\OptionUpdatedEvent;
+use OCA\Polls\Event\PollArchivedEvent;
+use OCA\Polls\Event\PollAutoDeletedEvent;
 use OCA\Polls\Event\PollCloseEvent;
+use OCA\Polls\Event\PollCreatedEvent;
+use OCA\Polls\Event\PollDeletedEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\PollExpiredEvent;
 use OCA\Polls\Event\PollOptionReorderedEvent;
@@ -32,6 +39,7 @@ use OCA\Polls\Event\PollOwnerChangeEvent;
 use OCA\Polls\Event\PollReopenEvent;
 use OCA\Polls\Event\PollRestoredEvent;
 use OCA\Polls\Event\PollUpdatedEvent;
+use OCA\Polls\Event\ShareAutoCreateEvent;
 use OCA\Polls\Event\ShareChangedDisplayNameEvent;
 use OCA\Polls\Event\ShareChangedEmailEvent;
 use OCA\Polls\Event\ShareChangedLabelEvent;
@@ -43,6 +51,7 @@ use OCA\Polls\Event\ShareLockedEvent;
 use OCA\Polls\Event\ShareRegistrationEvent;
 use OCA\Polls\Event\ShareTypeChangedEvent;
 use OCA\Polls\Event\VoteEvent;
+use OCA\Polls\Event\VotesDeletedEvent;
 use OCA\Polls\Event\VoteSetEvent;
 use OCA\Polls\Listener\AddMissingIndicesListener;
 use OCA\Polls\Listener\CommentListener;
@@ -50,6 +59,7 @@ use OCA\Polls\Listener\GroupDeletedListener;
 use OCA\Polls\Listener\OptionListener;
 use OCA\Polls\Listener\PollListener;
 use OCA\Polls\Listener\PollsReferenceListener;
+use OCA\Polls\Listener\SettingsListener;
 use OCA\Polls\Listener\ShareListener;
 use OCA\Polls\Listener\UserDeletedListener;
 use OCA\Polls\Listener\VoteListener;
@@ -122,8 +132,14 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(OptionConfirmedEvent::class, OptionListener::class);
 		$context->registerEventListener(OptionCreatedEvent::class, OptionListener::class);
 		$context->registerEventListener(OptionDeletedEvent::class, OptionListener::class);
+		$context->registerEventListener(OptionUnconfirmedEvent::class, OptionListener::class);
+		$context->registerEventListener(OptionUpdatedEvent::class, OptionListener::class);
 
 		$context->registerEventListener(PollEvent::class, PollListener::class);
+		$context->registerEventListener(PollArchivedEvent::class, PollListener::class);
+		$context->registerEventListener(PollAutoDeletedEvent::class, PollListener::class);
+		$context->registerEventListener(PollCreatedEvent::class, PollListener::class);
+		$context->registerEventListener(PollDeletedEvent::class, PollListener::class);
 		$context->registerEventListener(PollExpiredEvent::class, PollListener::class);
 		$context->registerEventListener(PollOptionReorderedEvent::class, PollListener::class);
 		$context->registerEventListener(PollOwnerChangeEvent::class, PollListener::class);
@@ -132,7 +148,10 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(PollReopenEvent::class, PollListener::class);
 		$context->registerEventListener(PollCloseEvent::class, PollListener::class);
 
+		$context->registerEventListener(AppSettingsUpdatedEvent::class, SettingsListener::class);
+
 		$context->registerEventListener(ShareEvent::class, ShareListener::class);
+		$context->registerEventListener(ShareAutoCreateEvent::class, ShareListener::class);
 		$context->registerEventListener(ShareChangedDisplayNameEvent::class, ShareListener::class);
 		$context->registerEventListener(ShareChangedLabelEvent::class, ShareListener::class);
 		$context->registerEventListener(ShareChangedEmailEvent::class, ShareListener::class);
@@ -145,6 +164,7 @@ class Application extends App implements IBootstrap {
 
 		$context->registerEventListener(VoteEvent::class, VoteListener::class);
 		$context->registerEventListener(VoteSetEvent::class, VoteListener::class);
+		$context->registerEventListener(VotesDeletedEvent::class, VoteListener::class);
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedListener::class);
 		$context->registerEventListener(GroupDeletedEvent::class, GroupDeletedListener::class);
 

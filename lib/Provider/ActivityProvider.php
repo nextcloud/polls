@@ -11,6 +11,7 @@ namespace OCA\Polls\Provider;
 use OCA\Polls\AppInfo\Application;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\UserMapper;
+use OCA\Polls\Model\User\Console;
 use OCA\Polls\Model\User\Ghost;
 use OCA\Polls\Model\UserBase;
 use OCA\Polls\Service\ActivityService;
@@ -54,6 +55,35 @@ class ActivityProvider implements IProvider {
 		return $event;
 	}
 
+	private function getActorParameter(IEvent $event): array {
+		if ($event->getAuthor() === '') {
+			// Nobody can be named, i.e. for background jobs
+			return [
+				'type' => 'highlight',
+				'id' => 'unknown',
+				'name' => $this->l10n->t('Someone'),
+			];
+		}
+
+		/** @psalm-suppress RedundantCast */
+		$actor = $this->userMapper->getUser($event->getAuthor(), (int)$event->getObjectId());
+
+		if ($actor instanceof Console) {
+			$actor->setLanguageCode($this->l10n->getLanguageCode());
+			return $actor->getRichObjectString();
+		}
+
+		if ($actor instanceof Ghost) {
+			$actor = new UserBase($actor->getId(), UserBase::TYPE_GUEST, $actor->getDisplayName(), 'An unknown participant');
+		}
+
+		return [
+			'type' => $actor->getSimpleType(),
+			'id' => $actor->getId(),
+			'name' => $actor->getDisplayName(),
+		];
+	}
+
 	private function patchParameters(array $parameters) : array {
 		// add an ugly fix, because there are some activities that have misconfigured poll references
 		// the poll can exist as $parameters['poll'] or as $parameters['pollTitle']
@@ -70,18 +100,7 @@ class ActivityProvider implements IProvider {
 	protected function setSubjects(IEvent $event, string $subject): void {
 		$parameters = $this->patchParameters($event->getSubjectParameters());
 
-		/** @psalm-suppress RedundantCast */
-		$actor = $this->userMapper->getUser($event->getAuthor(), (int)$event->getObjectId());
-
-		if ($actor instanceof Ghost) {
-			$actor = new UserBase($actor->getId(), UserBase::TYPE_GUEST, $actor->getDisplayName(), 'An unknown participant');
-		}
-
-		$parameters['actor'] = [
-			'type' => $actor->getSimpleType(),
-			'id' => $actor->getId(),
-			'name' => $actor->getDisplayName(),
-		];
+		$parameters['actor'] = $this->getActorParameter($event);
 
 		$placeholders = $replacements = [];
 		foreach ($parameters as $placeholder => $parameter) {

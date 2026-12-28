@@ -8,9 +8,14 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Listener;
 
+use OCA\Polls\AuditLog\Operation;
 use OCA\Polls\Db\Watch;
+use OCA\Polls\Event\PollAutoDeletedEvent;
+use OCA\Polls\Event\PollDeletedEvent;
 use OCA\Polls\Event\PollEvent;
+use OCA\Polls\Event\PollOwnerChangeEvent;
 use OCA\Polls\Exceptions\InvalidClassException;
+use OCP\EventDispatcher\Event;
 
 class PollListener extends BaseListener {
 	// Simulate vote and option change due to possible configuration changes
@@ -20,9 +25,43 @@ class PollListener extends BaseListener {
 		Watch::OBJECT_OPTIONS,
 	];
 
+	public function handle(Event $event) : void {
+		if ($event instanceof PollDeletedEvent || $event instanceof PollAutoDeletedEvent) {
+			// The poll is already gone. Log, activity and watch entries
+			// reference the poll and can't be written anymore
+			$this->event = $event;
+			$this->addAudit();
+			$this->createNotification();
+			return;
+		}
+		parent::handle($event);
+	}
+
 	protected function checkClass() : void {
 		if (!($this->event instanceof PollEvent)) {
 			throw new InvalidClassException;
+		}
+	}
+
+	protected function addAudit() : void {
+		if ($this->event instanceof PollDeletedEvent) {
+			$this->auditManager->log(
+				Operation::PollDeleted,
+				'Poll %s of user %s was deleted by %s',
+				['pollId' => $this->event->getPollId(), 'owner' => $this->event->getPollOwner(), 'actor' => $this->auditManager->getActor()],
+			);
+		} elseif ($this->event instanceof PollAutoDeletedEvent) {
+			$this->auditManager->log(
+				Operation::PollDeleted,
+				'Poll %s of user %s was deleted by %s via background job (%s)',
+				['pollId' => $this->event->getPollId(), 'owner' => $this->event->getPollOwner(), 'actor' => $this->auditManager->getActor(), 'reason' => $this->event->getReason()],
+			);
+		} elseif ($this->event instanceof PollOwnerChangeEvent) {
+			$this->auditManager->log(
+				Operation::PollOwnerChanged,
+				'Ownership of poll %s was transferred from %s to %s by %s',
+				['pollId' => $this->event->getPollId(), 'previousOwner' => $this->event->getOldOwner(), 'newOwner' => $this->event->getNewOwner(), 'actor' => $this->auditManager->getActor()],
+			);
 		}
 	}
 

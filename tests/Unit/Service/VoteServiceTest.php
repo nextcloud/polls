@@ -15,10 +15,13 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\Vote;
 use OCA\Polls\Db\VoteMapper;
+use OCA\Polls\Event\VotesDeletedEvent;
+use OCA\Polls\Event\VoteSetEvent;
 use OCA\Polls\Model\SimpleOption;
 use OCA\Polls\Service\OptionService;
 use OCA\Polls\Service\VoteService;
 use OCA\Polls\Tests\Unit\AuditLog\RecordsAuditEvents;
+use OCA\Polls\Tests\Unit\RecordsEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
 use OCP\ISession;
@@ -28,6 +31,7 @@ use OCP\Server;
 
 class VoteServiceTest extends UnitTestCase {
 	use RecordsAuditEvents;
+	use RecordsEvents;
 
 	private VoteService $voteService;
 	private OptionService $optionService;
@@ -209,6 +213,40 @@ class VoteServiceTest extends UnitTestCase {
 		$this->assertEmpty($remainingVotes);
 	}
 
+	public function testDeletingVotesDispatchesVotesDeletedEvent(): void {
+		$this->voteService->set($this->option->getId(), Vote::VOTE_YES);
+		$delete = fn () => $this->voteService->deleteUserFromPoll($this->poll->getId());
+
+		$events = $this->recordEvents(VotesDeletedEvent::class, $delete);
+		$this->assertCount(1, $events);
+		$this->assertSame($this->poll->getId(), $events[0]->getPollId());
+
+		$this->assertCount(0, $this->recordEvents(VoteSetEvent::class, $delete));
+	}
+
+	public function testOwnerDeletingOrphanedVotesOfOthersLogsNoAuditEvent(): void {
+		$this->loginAsExternalUser();
+		$this->voteService->set($this->option->getId(), Vote::VOTE_YES);
+
+		$this->loginAsOwner();
+		$this->optionService->delete($this->option->getId());
+		$events = $this->recordAuditEvents(
+			fn () => $this->voteService->deleteUserFromPoll($this->poll->getId(), self::EXTERNAL_USER_ID, deleteOnlyOrphaned: true)
+		);
+
+		$this->assertSame([], $events);
+	}
+
+	public function testDeletingOrphanedVotesDispatchesEventOnlyIfVotesWereDeleted(): void {
+		$this->voteService->set($this->option->getId(), Vote::VOTE_YES);
+		$delete = fn () => $this->voteService->deleteUserFromPoll($this->poll->getId(), deleteOnlyOrphaned: true);
+
+		$this->assertCount(0, $this->recordEvents(VotesDeletedEvent::class, $delete));
+
+		$this->optionService->delete($this->option->getId());
+		$this->assertCount(1, $this->recordEvents(VotesDeletedEvent::class, $delete));
+	}
+
 	public function testOwnerCanDeleteExternalUserVotesFromPoll(): void {
 		$this->loginAsExternalUser();
 		$this->voteService->set($this->option->getId(), Vote::VOTE_YES);
@@ -220,7 +258,7 @@ class VoteServiceTest extends UnitTestCase {
 			$userId = $this->voteService->deleteUserFromPoll($this->poll->getId(), self::EXTERNAL_USER_ID);
 		});
 		$this->assertSame(self::EXTERNAL_USER_ID, $userId);
-		$this->assertAuditEvent($events, 'polls.votes.deleted', 'Votes of user %s were deleted from poll %s by another user', ['userId' => self::EXTERNAL_USER_ID, 'pollId' => $this->poll->getId()]);
+		$this->assertAuditEvent($events, 'polls.votes.deleted', 'Votes of user %s were deleted from poll %s by %s', ['userId' => self::EXTERNAL_USER_ID, 'pollId' => $this->poll->getId(), 'actor' => 'admin']);
 
 		$remainingVotes = $this->voteMapper->findByPollAndUser($this->poll->getId(), self::EXTERNAL_USER_ID);
 		$this->assertEmpty($remainingVotes);
