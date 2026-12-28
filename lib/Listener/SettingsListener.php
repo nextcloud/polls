@@ -23,6 +23,20 @@ class SettingsListener extends BaseListener {
 		if (!($this->event instanceof AppSettingsUpdatedEvent)) {
 			return;
 		}
+
+		if ($this->event->getRemovedGroup() !== '') {
+			$this->auditManager->log(
+				Operation::AppSettingsUpdated,
+				'Deleted group %s was removed from Polls app settings (%s) by %s',
+				[
+					'group' => $this->event->getRemovedGroup(),
+					'changedKeys' => implode(', ', $this->event->getChangedKeys()),
+					'actor' => $this->auditManager->getActor(),
+				],
+			);
+			return;
+		}
+
 		$this->auditManager->log(
 			Operation::AppSettingsUpdated,
 			'Polls app settings (%s) were changed by %s',

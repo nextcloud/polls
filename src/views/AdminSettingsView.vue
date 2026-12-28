@@ -5,7 +5,7 @@
 
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
 import FlexSettings from '../components/Base/modules/FlexSettings.vue'
 import AdminActivities from '../components/Settings/AdminSettings/AdminActivities.vue'
@@ -74,8 +74,24 @@ const sections = {
 	},
 }
 
+/**
+ * Write pending changes and ask before leaving, if they are not saved yet
+ *
+ * @param event The beforeunload event
+ */
+function savePendingChanges(event: BeforeUnloadEvent) {
+	if (appSettingsStore.flush()) {
+		event.preventDefault()
+	}
+}
+
 onMounted(() => {
 	appSettingsStore.load()
+	window.addEventListener('beforeunload', savePendingChanges)
+})
+
+onUnmounted(() => {
+	window.removeEventListener('beforeunload', savePendingChanges)
 })
 </script>
 

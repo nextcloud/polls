@@ -1,5 +1,5 @@
 import type { AxiosResponse } from '@nextcloud/axios'
-import type { AppSettingsStore, Group } from '../../stores/appSettings.types'
+import type { AppSettings, Group } from '../../stores/appSettings.types'
 import type { ISearchType, User } from '../../Types/index.ts'
 
 /**
@@ -12,7 +12,7 @@ import { createCancelTokenHandler, httpInstance } from './HttpApi.js'
 let cancelTokenHandlerObject: ReturnType<typeof createCancelTokenHandler>
 
 const appSettings = {
-	getAppSettings(): Promise<AxiosResponse<{ appSettings: AppSettingsStore }>> {
+	getAppSettings(): Promise<AxiosResponse<{ appSettings: AppSettings }>> {
 		return httpInstance.request({
 			method: 'GET',
 			url: 'settings/app',
@@ -23,7 +23,7 @@ const appSettings = {
 		})
 	},
 
-	writeAppSettings(appSettings: AppSettingsStore): Promise<AxiosResponse<{ appSettings: AppSettingsStore }>> {
+	writeAppSettings(appSettings: Partial<AppSettings>): Promise<AxiosResponse<{ appSettings: AppSettings }>> {
 		return httpInstance.request({
 			method: 'POST',
 			url: 'settings/app',
