@@ -257,7 +257,7 @@ const SequenceRepetitionsInputProps = computed(() => ({
 }))
 
 const SequenceStepWidthInputProps = computed(() => ({
-	numMin: 0,
+	numMin: 1,
 	useNumModifiers: !isBelowWidthOffset.value,
 	label: t('polls', 'Step width'),
 }))

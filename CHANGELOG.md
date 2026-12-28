@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
  - Adding an already existing share was published as a new share
  - User search listed the same user multiple times
  - The previous owner was not notified, if a poll was transferred by occ
+ - Emptying number and date inputs broke dialogs or saved wrong values
  - Adding a share to a poll group failed and broke its share list, broken shares are removed while updating
  - Require edit permission for listing and adding shares of poll groups
  - Mail notifications announced archived polls as deleted

@@ -78,6 +78,7 @@ function createSequence() {
 			<InputDiv
 				v-model="sequence.repetitions"
 				:label="t('polls', 'Amount')"
+				:numMin="1"
 				type="number"
 				inputmode="numeric"
 				useNumModifiers />
