@@ -73,7 +73,7 @@
     "@types/luxon": "^3.7.6",
     "@types/qrcode": "^1.5.6",
     "@vue/tsconfig": "^0.9.1",
-    "baseline-browser-mapping": "^2.11.42",
+    "baseline-browser-mapping": "^2.11.46",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "prettier": "^3.10.3",
