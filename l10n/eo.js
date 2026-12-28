@@ -27,6 +27,7 @@ OC.L10N.register(
     "Close" : "Malfermi",
     "Yes" : "Yes",
     "No" : "No",
+    "Participants" : "Participants",
     "From" : "De",
     "To" : "Al",
     "Email address" : "Retpoŝtadreso",

@@ -12,6 +12,7 @@ OC.L10N.register(
     "Contact" : "Contacto",
     "External Email" : "Correo externo",
     "User" : "Usuario",
+    "Someone" : "Alguien",
     "No one." : "Ninguno.",
     "Access denied" : "Acceso denegado",
     "You have commented" : "Has comentado",

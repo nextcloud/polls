@@ -44,6 +44,7 @@ OC.L10N.register(
     "Contact" : "Contact",
     "External Email" : "External Email",
     "User" : "User",
+    "Someone" : "Someone",
     "%s invited you to a poll" : "%s invited you to a poll",
     "{actor} has invited you to the poll \"%s\"." : "{actor} has invited you to the poll \"%s\".",
     "%s took over your poll" : "%s took over your poll",

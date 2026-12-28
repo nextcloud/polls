@@ -67,6 +67,7 @@ OC.L10N.register(
     "Copy link to clipboard" : "Ievietot saiti starpliktuvē",
     "Show QR code" : "Parādīt kvadrātkodu",
     "Restore share" : "Atjaunot koplietojumu",
+    "Delete share" : "Delete share",
     "Shares" : "Koplietots",
     "No activity yet" : "Vēl nav darbības",
     "Configuration" : "Konfigurācija",

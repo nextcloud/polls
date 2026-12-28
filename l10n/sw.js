@@ -20,6 +20,7 @@ OC.L10N.register(
     "External Email" : "Barua pepe ya nje",
     "External participant" : "Mshiriki wa nje",
     "User" : "Mtumiaji",
+    "Someone" : "Mtu fulani",
     "No one." : "No one.",
     "Access denied" : "Access denied",
     "No description available." : "No description available.",

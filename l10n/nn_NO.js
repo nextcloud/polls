@@ -33,6 +33,7 @@ OC.L10N.register(
     "Group share" : "Group share",
     "Share label" : "Share label",
     "Show QR code" : "Vis QR-kode",
+    "Delete share" : "Delete share",
     "Shares" : "Delingar",
     "No activity yet" : "Ingen aktivitetar enno",
     "Configuration" : "Innstillingar",

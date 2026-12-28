@@ -45,6 +45,7 @@ OC.L10N.register(
     "Privacy policy" : "Maxfiylik siyosati",
     "Group share" : "Guruh ulushi",
     "Share label" : "Yorliq almashish",
+    "Delete share" : "Delete share",
     "Shares" : "Ulashishlar",
     "No activity yet" : "Afsuski, faollik mavjud emas",
     "more" : "Ko'proq",
