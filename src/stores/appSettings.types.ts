@@ -14,7 +14,7 @@ export type Group = {
 	type: string
 }
 
-export type AppSettingsStore = {
+export type AppSettings = {
 	allAccessGroups: string[]
 	allowCombo: boolean
 	allowPublicShares: boolean
@@ -47,6 +47,9 @@ export type AppSettingsStore = {
 	pollDownloadGroups: string[]
 	showMailAddressesGroups: string[]
 	unrestrictedOwnerGroups: string[]
+}
+
+export type AppSettingsStore = AppSettings & {
 	groups: Group[]
 	status: {
 		loadingGroups: boolean
