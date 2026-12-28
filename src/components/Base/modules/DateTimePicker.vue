@@ -6,6 +6,7 @@
 <script setup lang="ts">
 import { t } from '@nextcloud/l10n'
 import { DateTime } from 'luxon'
+import { computed, ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
 import ChevronLeftIcon from 'vue-material-design-icons/ChevronLeft.vue'
@@ -16,6 +17,22 @@ defineOptions({ inheritAttrs: false })
 const model = defineModel<Date>({ required: true })
 
 const { useDayButtons = false } = defineProps<{ useDayButtons?: boolean }>()
+
+/**
+ * Clearing the input is ignored, the changed key brings back the current date
+ */
+const pickerKey = ref(0)
+
+const pickerDate = computed({
+	get: (): Date | null => model.value,
+	set(date) {
+		if (!date) {
+			pickerKey.value += 1
+			return
+		}
+		model.value = date
+	},
+})
 
 function previousDay() {
 	model.value = DateTime.fromJSDate(model.value).minus({ days: 1 }).toJSDate()
@@ -37,7 +54,7 @@ function nextDay() {
 				<ChevronLeftIcon />
 			</template>
 		</NcButton>
-		<NcDateTimePickerNative v-model="model" v-bind="$attrs" />
+		<NcDateTimePickerNative :key="pickerKey" v-model="pickerDate" v-bind="$attrs" />
 		<NcButton
 			v-if="useDayButtons"
 			:title="t('polls', 'Next day')"

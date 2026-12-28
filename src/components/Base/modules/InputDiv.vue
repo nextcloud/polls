@@ -66,7 +66,9 @@ const vInputFocus = {
 	},
 }
 
-const numericModelValue = computed(() => typeof model.value === 'number' ? model.value : parseInt(model.value))
+const isNumeric = computed(() => type === 'number' || useNumModifiers)
+
+const numericModelValue = computed(() => toValidNumber(model.value))
 
 const computedSignalingClass = computed(() => {
 	if (signalingClass === 'valid') {
@@ -107,39 +109,68 @@ function assertBoundaries() {
 }
 
 /**
- * Check if value is within numMin and numMax
+ * Convert the value to an integer within numMin and numMax
+ * An empty or invalid value results in 0 or the nearest boundary
+ *
+ * @param value Value to be converted
+ */
+function toValidNumber(value: string | number): number {
+	const number = Math.trunc(Number(value)) || 0
+	return Math.max(Math.min(number, numMax || Infinity), numMin ?? -Infinity)
+}
+
+/**
+ * Keep value within numMin and numMax
+ * With numWrap, exceeding a boundary continues at the opposite one
  *
  * @param value Value to be checked
  * @return value kept within defined boundaries
  */
 function numCheckBoundaries(value: number) {
-	if (numMax && value > numMax) {
-		if (
-			numWrap
-			&& numMin
-			&& assertBoundaries()
-			&& numericModelValue.value === numMax
-		) {
-			value = numMin
-		} else {
-			value = numMax
-		}
+	const number = toValidNumber(value)
+	const exceeded = number !== value && number === numericModelValue.value
+
+	if (
+		numWrap
+		&& exceeded
+		&& numMin !== undefined
+		&& numMax
+		&& assertBoundaries()
+	) {
+		return number === numMax ? numMin : numMax
 	}
 
-	if (numMin && value < numMin) {
-		if (
-			numWrap
-			&& numMax
-			&& assertBoundaries()
-			&& numericModelValue.value === numMin
-		) {
-			value = numMax
-		} else {
-			value = numMin
-		}
-	}
+	return number
+}
 
-	return value
+/**
+ * Update the model while typing, invalid numbers are skipped
+ *
+ * @param event Input event
+ */
+function onInput(event: Event) {
+	const { value } = event.target as HTMLInputElement
+	if (!isNumeric.value) {
+		model.value = value
+	} else if (value === String(toValidNumber(value))) {
+		model.value = Number(value)
+	}
+	emit('input')
+}
+
+/**
+ * Replace invalid numbers after leaving the input
+ *
+ * @param event Change event
+ */
+function onChange(event: Event) {
+	if (isNumeric.value) {
+		const input = event.target as HTMLInputElement
+		const number = toValidNumber(input.value)
+		model.value = number
+		input.value = String(number)
+	}
+	emit('change')
 }
 
 /**
@@ -202,15 +233,15 @@ const inputClass = computed(() => [
 			</NcButton>
 
 			<input
-				v-model="model"
 				v-input-focus
 				:disabled="disabled"
 				:type="type"
+				:value="model"
 				:inputmode="inputmode"
 				:placeholder="placeholder"
 				:class="inputClass"
-				@input="emit('input')"
-				@change="emit('change')"
+				@input="onInput"
+				@change="onChange"
 				@keyup.enter="emit('submit')">
 
 			<SpinnerIconAnimated v-if="checking" class="signaling-icon spinner" />

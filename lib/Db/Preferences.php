@@ -69,24 +69,24 @@ class Preferences extends Entity implements JsonSerializable {
 
 	public function getCheckCalendarsHoursBefore(): int {
 		if (isset($this->getUserSettings()['checkCalendarsHoursBefore'])) {
-			return intval($this->getUserSettings()['checkCalendarsHoursBefore']);
+			return max(0, intval($this->getUserSettings()['checkCalendarsHoursBefore']));
 		}
 
 		// in case old property name is used, return the value
 		if (isset($this->getUserSettings()['checkCalendarsBefore'])) {
-			return intval($this->getUserSettings()['checkCalendarsBefore']);
+			return max(0, intval($this->getUserSettings()['checkCalendarsBefore']));
 		}
 		return 0;
 	}
 
 	public function getCheckCalendarsHoursAfter(): int {
 		if (isset($this->getUserSettings()['checkCalendarsHoursAfter'])) {
-			return intval($this->getUserSettings()['checkCalendarsHoursAfter']);
+			return max(0, intval($this->getUserSettings()['checkCalendarsHoursAfter']));
 		}
 
 		// in case old property name is used, return the value
 		if (isset($this->getUserSettings()['checkCalendarsAfter'])) {
-			return intval($this->getUserSettings()['checkCalendarsAfter']);
+			return max(0, intval($this->getUserSettings()['checkCalendarsAfter']));
 		}
 		return 0;
 	}
