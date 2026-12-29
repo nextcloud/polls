@@ -40,6 +40,12 @@ class UserMapper extends QBMapper {
 	/** @var array<string, UserBase> */
 	private static array $userCache = [];
 
+	/**
+	 * Personal shares of poll participants, filled by preloadParticipantShares()
+	 * @var array<int, array<string, Share[]>>
+	 */
+	private static array $participantShares = [];
+
 	/** @psalm-suppress PossiblyUnusedMethod */
 	public function __construct(
 		IDBConnection $db,
@@ -113,6 +119,36 @@ class UserMapper extends QBMapper {
 	}
 
 	/**
+	 * Load the personal shares of all given participants of a poll at once
+	 *
+	 * Avoids one query per participant, if the users of a list of votes are resolved
+	 *
+	 * @param int $pollId
+	 * @param string[] $userIds Ids of users, who voted in this poll
+	 */
+	public function preloadParticipantShares(int $pollId, array $userIds): void {
+		$voters = $this->db->getQueryBuilder();
+		$qb = $this->db->getQueryBuilder();
+		$pollIdParam = $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT);
+
+		$voters->select('votes.user_id')
+			->from(Vote::TABLE, 'votes')
+			->where($voters->expr()->eq('votes.poll_id', $pollIdParam));
+
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('poll_id', $pollIdParam))
+			->andWhere($qb->expr()->in('user_id', $qb->createFunction($voters->getSQL())))
+			->andWhere($qb->expr()->notIn('type', $qb->createNamedParameter(Share::COLLECTIVE_TYPES, IQueryBuilder::PARAM_STR_ARRAY)));
+
+		self::$participantShares[$pollId] = array_fill_keys($userIds, []);
+
+		foreach ($this->findEntities($qb) as $share) {
+			self::$participantShares[$pollId][$share->getUserId()][] = $share;
+		}
+	}
+
+	/**
 	 * Get a user from the NC userbase
 	 *
 	 * @param string $userId
@@ -142,6 +178,16 @@ class UserMapper extends QBMapper {
 	 * @throws ShareNotFoundException
 	 */
 	private function getShareByPollAndUser(string $userId, int $pollId): Share {
+		$preloadedShares = self::$participantShares[$pollId][$userId] ?? null;
+
+		if ($preloadedShares === []) {
+			throw new ShareNotFoundException('Share not found by userId and pollId');
+		}
+
+		if ($preloadedShares !== null && count($preloadedShares) === 1) {
+			return $preloadedShares[0];
+		}
+
 		$qb = $this->db->getQueryBuilder();
 
 		$qb->select('*')
