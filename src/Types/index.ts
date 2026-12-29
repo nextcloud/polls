@@ -81,6 +81,11 @@ export type User = {
 	categories: string[] | null
 }
 
+export type UserSearchResult = Pick<
+	User,
+	'id' | 'displayName' | 'emailAddress' | 'isGuest' | 'isNoUser' | 'type'
+>
+
 export type Participant = {
 	pollId: number
 	user: User

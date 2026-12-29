@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import type { ButtonVariant } from '@nextcloud/vue/components/NcButton'
 import type { Poll } from '../../stores/poll.types'
-import type { User } from '../../Types/index.ts'
+import type { UserSearchResult } from '../../Types/index.ts'
 
 import { showError, showSuccess } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
@@ -21,7 +21,7 @@ const { poll } = defineProps<{ poll: Poll }>()
 const emit = defineEmits(['accessDenied'])
 const pollsStore = usePollsStore()
 const pollStore = usePollStore()
-const newUser = ref<User | undefined>(undefined)
+const newUser = ref<UserSearchResult | undefined>(undefined)
 
 async function dialogOK() {
 	try {
@@ -107,7 +107,7 @@ const dialogProps = computed(() => ({
 			:searchTypes="[0]"
 			:inputLabel="t('polls', 'Select the user to transfer the ownership to')"
 			closeOnSelect
-			@userSelected="(user: User) => (newUser = user)" />
+			@userSelected="(user: UserSearchResult) => (newUser = user)" />
 		<span>
 			{{ dialogText }}
 		</span>

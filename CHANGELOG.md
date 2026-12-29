@@ -19,6 +19,7 @@ All notable changes to this project will be documented in this file.
  - Deleting votes was published as voting in the activities
  - Adding an already existing share was published as a new share
  - User search listed the same user multiple times
+ - User search was slow with many matches, especially with LDAP. The number of results is limited by the Nextcloud setting `sharing.maxAutocompleteResults` (default 25) now, like in the files app
  - Shares of different types with the same name could not be added to a poll
  - The previous owner was not notified, if a poll was transferred by occ
  - Invalid app settings were saved partially and without an audit log entry
