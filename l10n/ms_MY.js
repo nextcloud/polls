@@ -52,6 +52,7 @@ OC.L10N.register(
     "Day" : "Hari",
     "Week" : "Minggu",
     "Month" : "Bulan",
+    "Settings saved" : "Tetapan disimpan",
     "Date poll" : "Undian tarikh",
     "Created" : "Dicipta",
     "Access" : "Akses",

@@ -43,6 +43,7 @@ OC.L10N.register(
     "Day" : "Die",
     "Week" : "Septimana",
     "Month" : "Mense",
+    "Settings saved" : "Configurationes salveguardate",
     "Date poll" : "Sondage de datas",
     "Owner" : "Owner",
     "Expiration" : "Expiration"
