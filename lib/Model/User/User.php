@@ -133,6 +133,13 @@ class User extends UserBase {
 		return $this->groupManager->isInGroup($this->getId(), $groupName);
 	}
 
+	/**
+	 * @return string[]
+	 */
+	public function getGroupIds(): array {
+		return $this->groupManager->getUserGroupIds($this->user);
+	}
+
 	public function getIsInGroupArray(array $groupNames): bool {
 		if (!($this instanceof User)) {
 			return false;

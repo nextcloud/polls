@@ -28,6 +28,7 @@ use OCA\Polls\Exceptions\InvalidPollTypeException;
 use OCA\Polls\Exceptions\InvalidShowResultsException;
 use OCA\Polls\Exceptions\InvalidUsernameException;
 use OCA\Polls\Exceptions\NotFoundException;
+use OCA\Polls\Exceptions\ShareNotFoundException;
 use OCA\Polls\Exceptions\UserNotFoundException;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Model\UserBase;
@@ -55,10 +56,17 @@ class PollService {
 	 * @return Poll[]
 	 */
 	public function listPolls(): array {
-		$pollList = $this->pollMapper->findForMe($this->userSession->getCurrentUserId());
-		if ($this->userSession->getCurrentUser()->getIsAdmin()) {
-			return $pollList;
+		$currentUser = $this->userSession->getCurrentUser();
+
+		if ($currentUser->getIsAdmin()) {
+			return $this->pollMapper->findForMe($this->userSession->getCurrentUserId());
 		}
+
+		$pollList = $this->pollMapper->findAccessCandidates(
+			$this->userSession->getCurrentUserId(),
+			$currentUser->getGroupIds(),
+			$this->getSharePollId(),
+		);
 
 		return array_values(array_filter($pollList, function (Poll $poll): bool {
 			return $poll->getIsAllowed(Poll::PERMISSION_POLL_ACCESS);
@@ -72,7 +80,13 @@ class PollService {
 	public function search(ISearchQuery $query): array {
 		$pollList = [];
 		try {
-			$polls = $this->pollMapper->search($query);
+			$currentUser = $this->userSession->getCurrentUser();
+			$polls = $this->pollMapper->search(
+				$query,
+				$this->userSession->getCurrentUserId(),
+				$currentUser->getGroupIds(),
+				$this->getSharePollId(),
+			);
 
 			foreach ($polls as $poll) {
 				try {
@@ -86,6 +100,17 @@ class PollService {
 			// silent catch
 		}
 		return $pollList;
+	}
+
+	/**
+	 * Get the id of the poll, the current user accessed via a share token
+	 */
+	private function getSharePollId(): int {
+		try {
+			return $this->userSession->getShare()->getPollId() ?? 0;
+		} catch (ShareNotFoundException) {
+			return 0;
+		}
 	}
 
 	/**
