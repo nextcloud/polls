@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace OCA\Polls\Db;
 
 use OCA\Polls\UserSession;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -200,6 +201,7 @@ class OptionMapper extends QBMapperWithUser {
 	protected function buildQuery(bool $hideResults = false): IQueryBuilder {
 		$currentUserId = $this->userSession->getCurrentUserId();
 		$qb = $this->db->getQueryBuilder();
+		$currentUserParam = $qb->createNamedParameter($currentUserId, IQueryBuilder::PARAM_STR);
 
 		$qb->select(self::TABLE . '.*')
 			->from($this->getTableName(), self::TABLE)
@@ -208,8 +210,8 @@ class OptionMapper extends QBMapperWithUser {
 
 		$this->joinVotesCount($qb, self::TABLE, hideResults: $hideResults);
 		$this->joinPollForLimits($qb, self::TABLE);
-		$this->joinCurrentUserVote($qb, self::TABLE, $currentUserId);
-		$this->joinCurrentUserVoteCount($qb, self::TABLE, $currentUserId);
+		$this->subQueryCurrentUserVote($qb, self::TABLE, $currentUserParam);
+		$this->subQueryCurrentUserVoteCount($qb, self::TABLE, $currentUserParam);
 		$this->joinAnon($qb, self::TABLE);
 		$this->joinShareRole($qb, self::TABLE, $currentUserId);
 
@@ -268,53 +270,51 @@ class OptionMapper extends QBMapperWithUser {
 	}
 
 	/**
-	 * Joins votes to get the current user's answer to this option
+	 * SubQuery the current user's answer to this option
+	 *
+	 * This is a subquery and not a join, because every joined row would multiply
+	 * the rows of joinVotesCount()
 	 */
-	protected function joinCurrentUserVote(
+	protected function subQueryCurrentUserVote(
 		IQueryBuilder &$qb,
 		string $fromAlias,
-		string $currentUserId,
-		string $joinAlias = 'user_vote',
+		IParameter $currentUserParam,
+		string $subAlias = 'user_vote',
 	): void {
+		$subQuery = $this->db->getQueryBuilder();
+		$expr = $subQuery->expr();
 
-		// force value into a MIN function to avoid grouping errors
-		$qb->selectAlias($qb->func()->min($joinAlias . '.vote_answer'), 'user_vote_answer');
+		$subQuery->select($subQuery->func()->min($subAlias . '.vote_answer'))
+			->from(Vote::TABLE, $subAlias)
+			->where($expr->eq($subAlias . '.poll_id', $fromAlias . '.poll_id'))
+			->andWhere($expr->eq($subAlias . '.user_id', $currentUserParam))
+			->andWhere($expr->eq($subAlias . '.vote_option_hash', $fromAlias . '.poll_option_hash'));
 
-		$qb->leftJoin(
-			$fromAlias,
-			Vote::TABLE,
-			$joinAlias,
-			$qb->expr()->andX(
-				$qb->expr()->eq($joinAlias . '.poll_id', $fromAlias . '.poll_id'),
-				$qb->expr()->eq($joinAlias . '.user_id', $qb->createNamedParameter($currentUserId, IQueryBuilder::PARAM_STR)),
-				$qb->expr()->eq($joinAlias . '.vote_option_hash', $fromAlias . '.poll_option_hash'),
-			)
-		);
+		$qb->selectAlias($qb->createFunction('(' . $subQuery->getSQL() . ')'), 'user_vote_answer');
 	}
 
 	/**
-	 * Joins votes to be able to check against polls_polls.vote_limit of the current user
-	 * in other words: returns all votes of current user and count them
+	 * SubQuery the count of the current user's yes votes in this poll
+	 * to be able to check against polls_polls.vote_limit
+	 *
+	 * This is a subquery and not a join, because every joined row would multiply
+	 * the rows of joinVotesCount()
 	 */
-	protected function joinCurrentUserVoteCount(
+	protected function subQueryCurrentUserVoteCount(
 		IQueryBuilder &$qb,
 		string $fromAlias,
-		string $currentUserId,
-		string $joinAlias = 'votes_user',
+		IParameter $currentUserParam,
+		string $subAlias = 'votes_user',
 	): void {
-		// Count yes votes of the user in this poll
-		$qb->addSelect($qb->createFunction('COUNT(DISTINCT(votes_user.id)) AS user_count_yes_votes'));
+		$subQuery = $this->db->getQueryBuilder();
+		$expr = $subQuery->expr();
 
-		$qb->leftJoin(
-			$fromAlias,
-			Vote::TABLE,
-			$joinAlias,
-			$qb->expr()->andX(
-				$qb->expr()->eq($joinAlias . '.poll_id', $fromAlias . '.poll_id'),
-				$qb->expr()->eq($joinAlias . '.user_id', $qb->createNamedParameter($currentUserId, IQueryBuilder::PARAM_STR)),
-				$qb->expr()->eq($joinAlias . '.vote_answer', $qb->createNamedParameter(Vote::VOTE_YES, IQueryBuilder::PARAM_STR)),
-			)
-		);
+		$subQuery->select($subQuery->func()->count($subAlias . '.id'))
+			->from(Vote::TABLE, $subAlias)
+			->where($expr->eq($subAlias . '.poll_id', $fromAlias . '.poll_id'))
+			->andWhere($expr->eq($subAlias . '.user_id', $currentUserParam))
+			->andWhere($expr->eq($subAlias . '.vote_answer', $expr->literal(Vote::VOTE_YES)));
+
+		$qb->selectAlias($qb->createFunction('(' . $subQuery->getSQL() . ')'), 'user_count_yes_votes');
 	}
-
 }
