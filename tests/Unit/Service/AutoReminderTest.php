@@ -17,12 +17,16 @@ use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Model\DateTimeImmutable;
 use OCA\Polls\Service\MailService;
 use OCA\Polls\Tests\Unit\UnitTestCase;
+use OCP\IGroupManager;
+use OCP\IUser;
+use OCP\IUserManager;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use OCP\Server;
 
 class AutoReminderTest extends UnitTestCase {
 	private const DAY = 86400;
+	private const GROUP = 'polls_reminder_members';
 
 	private IMailer $originalMailer;
 	private PollMapper $pollMapper;
@@ -31,6 +35,8 @@ class AutoReminderTest extends UnitTestCase {
 	private Share $share;
 	/** @var string[] */
 	private array $recipients = [];
+	/** @var IUser[] */
+	private array $members = [];
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -72,6 +78,10 @@ class AutoReminderTest extends UnitTestCase {
 
 	protected function tearDown(): void {
 		$this->pollMapper->delete($this->poll);
+		foreach ($this->members as $member) {
+			$member->delete();
+		}
+		Server::get(IGroupManager::class)->get(self::GROUP)?->delete();
 		$original = $this->originalMailer;
 		\OC::$server->registerService(IMailer::class, fn () => $original);
 		parent::tearDown();
@@ -92,6 +102,24 @@ class AutoReminderTest extends UnitTestCase {
 
 	private function getReminderSent(): int {
 		return $this->shareMapper->findByToken($this->share->getToken())->getReminderSent();
+	}
+
+	private function addMember(string $userId): void {
+		$user = Server::get(IUserManager::class)->createUser($userId, bin2hex(random_bytes(16)) . 'A-');
+		$user->setSystemEMailAddress($userId . '@polls.example.com');
+		$this->members[] = $user;
+		Server::get(IGroupManager::class)->createGroup(self::GROUP)->addUser($user);
+	}
+
+	private function addShare(string $type, string $userId, int $locked = 0): void {
+		$share = $this->fm->instance('OCA\Polls\Db\Share');
+		$share->setPollId($this->poll->getId());
+		$share->setType($type);
+		$share->setUserId($userId);
+		$share->setLocked($locked);
+		$share->setDeleted(0);
+		$share->setReminderSent(0);
+		$this->shareMapper->insert($share);
 	}
 
 	private function addOption(int $timestamp, bool $deleted = false): void {
@@ -123,6 +151,32 @@ class AutoReminderTest extends UnitTestCase {
 		$this->share->setReminderSent(time() - 10 * self::DAY);
 		$this->shareMapper->update($this->share);
 		$this->assertTrue($this->remind(time() + self::DAY));
+	}
+
+	public function testLockedParticipantIsNotReminded(): void {
+		$this->share->setLocked(time());
+		$this->shareMapper->update($this->share);
+		$this->assertFalse($this->remind(time() + self::DAY));
+		$this->assertSame(0, $this->getReminderSent());
+
+		$this->share->setLocked(0);
+		$this->shareMapper->update($this->share);
+		$this->assertTrue($this->remind());
+	}
+
+	public function testMembersOfGroupsAreRemindedOnce(): void {
+		$this->addMember('polls_reminder_twice');
+		$this->addMember('polls_reminder_locked');
+		$this->addMember('polls_reminder_group');
+		$this->addShare(Share::TYPE_GROUP, self::GROUP);
+		$this->addShare(Share::TYPE_USER, 'polls_reminder_twice');
+		$this->addShare(Share::TYPE_USER, 'polls_reminder_locked', time());
+
+		$this->remind(time() + self::DAY);
+		$recipients = array_count_values($this->recipients);
+		$this->assertSame(1, $recipients['polls_reminder_twice@polls.example.com'] ?? 0);
+		$this->assertSame(1, $recipients['polls_reminder_group@polls.example.com'] ?? 0);
+		$this->assertArrayNotHasKey('polls_reminder_locked@polls.example.com', $recipients);
 	}
 
 	public function testClosedPollIsNotReminded(): void {

@@ -278,12 +278,22 @@ class MailService {
 		$deadline->getTimeLeft();
 
 		$shares = $this->shareMapper->findByPollUnreminded($poll->getId(), remindedBefore: $deadline->getEarliestReminder());
+		$isLocked = fn (Share $share): bool => (bool)$share->getLocked();
+
+		// Locked participants cannot vote, therefore they are not reminded as a member of a group either
+		$skipUserIds = [];
+		foreach (array_filter($shares, $isLocked) as $share) {
+			if ($share->getType() !== Share::TYPE_GROUP) {
+				$skipUserIds[] = $share->getUserId();
+			}
+		}
+
 		foreach ($shares as $share) {
-			if (in_array($share->getType(), [Share::TYPE_TEAM, Share::TYPE_CONTACTGROUP])) {
+			if ($isLocked($share) || in_array($share->getType(), [Share::TYPE_TEAM, Share::TYPE_CONTACTGROUP])) {
 				continue;
 			}
 
-			$this->sendAutoReminderToRecipients($share, $poll);
+			$this->sendAutoReminderToRecipients($share, $poll, $skipUserIds);
 			$share->setReminderSent(time());
 			$this->shareMapper->update($share);
 		}
@@ -294,8 +304,16 @@ class MailService {
 		$confirmation->send();
 	}
 
-	private function sendAutoReminderToRecipients(Share $share, Poll $poll): void {
+	/**
+	 * @param string[] $skipUserIds Users, who do not get a reminder (anymore), extended by the recipients of this share
+	 */
+	private function sendAutoReminderToRecipients(Share $share, Poll $poll, array &$skipUserIds): void {
 		foreach ($share->resolveUser()->getMembers() as $recipient) {
+			if (in_array($recipient->getId(), $skipUserIds, true)) {
+				continue;
+			}
+			$skipUserIds[] = $recipient->getId();
+
 			$reminder = new ReminderMail(
 				$recipient->getId(),
 				$poll->getId()
