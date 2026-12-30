@@ -40,6 +40,7 @@ All notable changes to this project will be documented in this file.
  - Activities for comments, deleted votes and restored options and shares were missing in the polls filter
  - Activities could not be displayed, if somebody else changed the label of a share
  - Activities displayed dates of options in a technical format
+ - Activities did not show the name of the group, if a poll was shared with a group
  - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
  - Invitations sent via API did not trigger a notification
