@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2025 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 // fallow-ignore-file circular-dependency
 
 import type { AxiosError } from '@nextcloud/axios'
