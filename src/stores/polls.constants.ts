@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2024 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 // fallow-ignore-file circular-dependency
 
 import type { Poll } from './poll.types'
@@ -160,7 +161,7 @@ export const pollCategories: PollCategoryList = {
 		title: t('polls', 'Administrative access'),
 		description: t(
 			'polls',
-			'You can delete, archive and take over polls in this list, but access is still not possible.',
+			'You can delete, archive, transfer and take over polls in this list, even if you do not have access to them.',
 		),
 		pinned: true,
 		iconComponent: AdministrationIcon,

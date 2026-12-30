@@ -21,14 +21,18 @@ class Contact extends UserBase {
 	protected LoggerInterface $logger;
 	private array $contact = [];
 
-	public function __construct(string $id) {
+	/**
+	 * @param string $id
+	 * @param array|null $contact The already loaded contact, if omitted the contact is searched by its id
+	 */
+	public function __construct(string $id, ?array $contact = null) {
 		parent::__construct($id, self::TYPE);
 		$this->description = $this->l10n->t('Contact');
 		$this->richObjectType = 'addressbook-contact';
 		$this->logger = Container::queryClass(LoggerInterface::class);
 
 		if (self::isEnabled()) {
-			$this->getContact();
+			$this->getContact($contact);
 		} else {
 			throw new ContactsNotEnabledExceptions();
 		}
@@ -87,8 +91,12 @@ class Contact extends UserBase {
 		$this->contact = $contacts[0];
 	}
 
-	private function getContact(): void {
-		$this->loadContact();
+	private function getContact(?array $contact): void {
+		if ($contact === null) {
+			$this->loadContact();
+		} else {
+			$this->contact = $contact;
+		}
 
 		$this->id = $this->contact['UID'];
 		$this->displayName = $this->contact['FN'] ?? $this->displayName;
@@ -120,12 +128,14 @@ class Contact extends UserBase {
 	 * excluding contacts from localSystemBook
 	 *
 	 * @param string[] $queryRange
+	 * @param int|null $limit Maximum number of matches per address book
 	 */
-	private static function listRaw(string $query = '', array $queryRange = ['FN', 'EMAIL', 'ORG', 'CATEGORIES']): array {
+	private static function listRaw(string $query = '', array $queryRange = ['FN', 'EMAIL', 'ORG', 'CATEGORIES'], ?int $limit = null): array {
 		$contacts = [];
+		$options = $limit === null ? [] : ['limit' => $limit];
 
 		if (self::isEnabled()) {
-			foreach (Container::queryClass(IContactsManager::class)->search($query, $queryRange) as $contact) {
+			foreach (Container::queryClass(IContactsManager::class)->search($query, $queryRange, $options) as $contact) {
 				if (!array_key_exists('isLocalSystemBook', $contact) && array_key_exists('EMAIL', $contact)) {
 					$contacts[] = $contact;
 				}
@@ -135,12 +145,14 @@ class Contact extends UserBase {
 	}
 
 	/**
+	 * @param string[] $queryRange
+	 * @param int|null $limit Maximum number of matches per address book
 	 * @return Contact[]
 	 */
-	public static function search(string $query = '', array $queryRange = ['FN', 'EMAIL', 'ORG', 'CATEGORIES']): array {
+	public static function search(string $query = '', array $queryRange = ['FN', 'EMAIL', 'ORG', 'CATEGORIES'], ?int $limit = null): array {
 		$contacts = [];
-		foreach (self::listRaw($query, $queryRange) as $contact) {
-			$contacts[] = new self($contact['UID']);
+		foreach (self::listRaw($query, $queryRange, $limit) as $contact) {
+			$contacts[] = new self($contact['UID'], $contact);
 		}
 		return $contacts;
 	}

@@ -70,6 +70,8 @@ When the `admin_audit` app is enabled, Polls writes these entries to the audit l
 
 | Operation | Logged when |
 |-----------|-------------|
+| `polls.poll.archived` | A poll is archived by a user |
+| `polls.poll.restored` | An archived poll is restored |
 | `polls.poll.deleted` | A poll is deleted permanently, by a user or automatically |
 | `polls.poll.owner_changed` | The ownership of a poll is transferred or taken over |
 | `polls.share.created` | A poll is shared (including public links) or somebody is registered via a public link |
@@ -91,7 +93,7 @@ In locked anonymous polls, anonymity deliberately takes precedence over the audi
 So the audit log does not show who entered a locked anonymous poll via a public link, or when. Actions of the poll owner and poll admins, like creating or locking shares, are still logged. Entries written before the poll was locked remain in the audit log.
 
 ### Background jobs
-Polls deleted by background jobs are logged with the reason: the retention time of archived polls expired or the account of the owner was deleted. Other changes made by background jobs, like the cleanup of shares after the deletion of a user or group, are not logged.
+Polls deleted by background jobs are logged with the reason: the retention time of archived polls expired or the account of the owner was deleted. Other changes made by background jobs, like the automatic archiving of closed polls or the cleanup of shares after the deletion of a user or group, are not logged.
 
 ## Contribution Guidelines
 Please read the [Code of Conduct](https://nextcloud.com/community/code-of-conduct/). This document offers some guidance to ensure Nextcloud participants can cooperate effectively in a positive and inspiring atmosphere, and to explain how together we can strengthen and support each other.

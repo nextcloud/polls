@@ -38,7 +38,9 @@ const pollsStore = usePollsStore()
 const pollGroupsStore = usePollGroupsStore()
 const sessionStore = useSessionStore()
 
-const adminAccess = computed(() => !poll.permissions.view && sessionStore.currentUser.isAdmin)
+// Administrative actions are only offered in the administration list,
+// independent of the access to the poll
+const adminAccess = computed(() => route.params.type === 'admin' && sessionStore.currentUser.isAdmin)
 
 const showDeleteDialog = ref(false)
 const showTransferDialog = ref(false)

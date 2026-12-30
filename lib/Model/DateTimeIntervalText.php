@@ -19,8 +19,12 @@ class DateTimeIntervalText {
 	protected DateTimeImmutable $start;
 	protected DateInterval $interval;
 
+	/**
+	 * @param bool $shortTime Omit seconds and time zone, if the reader knows which time zone is used
+	 */
 	public function __construct(
 		protected IL10N $l10n,
+		private bool $shortTime = false,
 	) {
 		$this->start = new DateTimeImmutable();
 		$this->interval = new DateInterval('PT0S');
@@ -105,9 +109,16 @@ class DateTimeIntervalText {
 		DateTimeImmutable $dateTime,
 		string $format = self::FORMAT_DATE_TIME,
 	): string {
+		$width = match (true) {
+			!$this->shortTime, $format === self::FORMAT_DATE => 'long',
+			$format === self::FORMAT_TIME => 'short',
+			default => 'long|short',
+		};
+
 		return (string)$this->l10n->l(
 			$format,
-			DateTime::createFromImmutable($dateTime)
+			DateTime::createFromImmutable($dateTime),
+			['width' => $width]
 		);
 	}
 

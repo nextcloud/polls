@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import type { User } from '../../Types/index.ts'
+import type { UserSearchResult } from '../../Types/index.ts'
 
 import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
@@ -24,7 +24,7 @@ const configBoxProps = {
 	},
 }
 
-async function addShare(user: User) {
+async function addShare(user: UserSearchResult) {
 	try {
 		await sharesStore.add(user, 'pollGroup')
 	} catch {
@@ -44,7 +44,7 @@ async function addShare(user: User) {
 			:aria-label="t('polls', 'Add shares')"
 			:placeholder="t('polls', 'Type to add an individual share')"
 			:searchTypes="[0]"
-			@userSelected="(user: User) => addShare(user)" />
+			@userSelected="(user: UserSearchResult) => addShare(user)" />
 
 		<template v-if="sharesStore.shares">
 			<TransitionGroup tag="ul" name="list">

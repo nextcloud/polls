@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2023 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -20,6 +20,7 @@ export { default as PollGroupsAPI } from './modules/pollGroups.ts'
 export { default as PublicAPI } from './modules/public.ts'
 export { default as SharesAPI } from './modules/shares.ts'
 export { default as UserSettingsAPI } from './modules/userSettings.ts'
+export { default as UserStatusAPI } from './modules/userStatus.ts'
 export { default as ValidatorAPI } from './modules/validators.ts'
 export { default as VotesAPI } from './modules/votes.ts'
 export { default as SessionAPI } from './modules/session.ts'

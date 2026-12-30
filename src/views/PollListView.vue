@@ -144,7 +144,8 @@ async function loadMore() {
 						<PollItemActions
 							v-if="
 								poll.permissions.edit
-									|| sessionStore.appPermissions.pollCreation
+									|| (poll.permissions.view && sessionStore.appPermissions.pollCreation)
+									|| (route.params.type === 'admin' && sessionStore.currentUser.isAdmin)
 							"
 							:key="`actions-${poll.id}`"
 							:poll="poll" />

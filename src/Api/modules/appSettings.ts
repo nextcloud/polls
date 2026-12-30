@@ -1,6 +1,6 @@
 import type { AxiosResponse } from '@nextcloud/axios'
 import type { AppSettings, Group } from '../../stores/appSettings.types'
-import type { ISearchType, User } from '../../Types/index.ts'
+import type { ISearchType, UserSearchResult } from '../../Types/index.ts'
 
 /**
  * SPDX-FileCopyrightText: 2022 Nextcloud contributors
@@ -47,7 +47,7 @@ const appSettings = {
 	getUsers(
 		query: string,
 		types: ISearchType[],
-	): Promise<AxiosResponse<{ siteusers: User[] }>> {
+	): Promise<AxiosResponse<{ siteusers: UserSearchResult[] }>> {
 		return httpInstance.request({
 			method: 'GET',
 			url: `search/users${query.trim() ? `/${query.trim()}` : ''}`,

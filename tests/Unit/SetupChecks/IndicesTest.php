@@ -9,11 +9,15 @@ declare(strict_types=1);
 namespace OCA\Polls\Tests\Unit\SetupChecks;
 
 use OCA\Polls\Db\Preferences;
+use OCA\Polls\Db\Share;
 use OCA\Polls\Db\V12\IndexManager;
 use OCA\Polls\Db\V12\TableManager;
 use OCA\Polls\Db\Watch;
+use OCA\Polls\Migration\RepairSteps\DropOrphanedIndices;
 use OCA\Polls\SetupChecks\Indices;
+use OCP\IConfig;
 use OCP\IDBConnection;
+use OCP\Migration\IOutput;
 use OCP\Server;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\TestCase;
@@ -78,6 +82,35 @@ class IndicesTest extends TestCase {
 
 		$this->createForeignKeys();
 		$this->assertSame(SetupResult::SUCCESS, $this->setupCheck->run()->getSeverity());
+	}
+
+	/**
+	 * The index of the former foreign key has a generated name, which depends on the table prefix
+	 */
+	public function testObsoleteForeignKeyIndexIsRemoved(): void {
+		$expected = $this->getShareIndices();
+
+		$this->indexManager->createSchema();
+		$this->indexManager->createIndex(Share::TABLE, '', ['poll_id']);
+		$this->indexManager->migrateToSchema();
+		$this->assertCount(count($expected) + 1, $this->getShareIndices());
+
+		Server::get(DropOrphanedIndices::class)->run($this->createMock(IOutput::class));
+
+		$this->assertSame($expected, $this->getShareIndices());
+	}
+
+	/**
+	 * @return string[]
+	 */
+	private function getShareIndices(): array {
+		$prefix = Server::get(IConfig::class)->getSystemValueString('dbtableprefix', 'oc_');
+		$names = [];
+		foreach ($this->connection->createSchema()->getTable($prefix . Share::TABLE)->getIndexes() as $index) {
+			$names[] = $index->getName();
+		}
+		sort($names);
+		return $names;
 	}
 
 	private function createForeignKeys(): void {

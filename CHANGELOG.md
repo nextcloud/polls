@@ -10,7 +10,7 @@ All notable changes to this project will be documented in this file.
 ### Added
  - Settings for mail and push notifications of activities
  - Setting to disable push notifications for invitations
- - Show the poll title in link previews of public polls, e.g. in messengers
+ - Show the title and the beginning of the description in link previews of public polls, e.g. in messengers
  - Log poll actions to the admin audit log
 
 ### Fixed
@@ -19,6 +19,8 @@ All notable changes to this project will be documented in this file.
  - Deleting votes was published as voting in the activities
  - Adding an already existing share was published as a new share
  - User search listed the same user multiple times
+ - User search was slow with many matches, especially with LDAP. The number of results is limited by the Nextcloud setting `sharing.maxAutocompleteResults` (default 25) now, like in the files app
+ - The status of a user was requested for every single avatar, which slowed down polls with many options
  - Shares of different types with the same name could not be added to a poll
  - The previous owner was not notified, if a poll was transferred by occ
  - Invalid app settings were saved partially and without an audit log entry
@@ -34,24 +36,34 @@ All notable changes to this project will be documented in this file.
  - No activity was published, if a logged in user was automatically registered via a public share
  - Activities for comments, deleted votes and restored options and shares were missing in the polls filter
  - Activities could not be displayed, if somebody else changed the label of a share
+ - Activities displayed dates of options in a technical format
  - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
  - Invitations sent via API did not trigger a notification
+ - Automatic reminders were marked as sent long before the deadline and never sent, running polls are repaired
+ - Automatic reminders failed for external participants with unknown time zone
+ - Automatic reminders were sent to locked participants and more than once to persons, who are also invited by a group
  - Indices and foreign keys were not created on first time installations
  - Unique indices could be missing after failed repairs or a conversion of the database type, missing ones are reported in the admin overview now
  - Report missing foreign keys in the admin overview, `occ polls:index:create` adds them
  - Remove duplicate indices of former versions
  - Indices of Polls were reported as unexpected by `occ db:schema:check`
+ - Remove an orphaned index of the shares table, which was left over from former versions
  - Require edit permission for shifting date options
  - Public links of polls stayed accessible after disabling the account of the owner
+ - The text of options could be changed via API, although somebody already voted
  - Unclear error message, if a vote was rejected by a limit, and rejected votes were still displayed
  - Votes in public polls, which were rejected by a limit, resulted in a server error
+ - Avatars kept their colors after switching between light and dark theme
  - Do not report any actions of participants in locked anonymous polls, neither as activity nor by mail
  - Report actions of participants in anonymous polls to the owner only
  - Registered participants of public polls were remembered for 12 hours instead of 30 days or not at all
 
 ### Changes
+ - Polls with many options and participants, the poll list and the search load a lot faster, especially on large installations
+ - Less data is transferred, when loading and saving votes
  - Cloning date options shows a preview and uses the same inputs as adding date options
+ - Admins can archive, delete, transfer and take over all polls in the administration list, even if they have access to them
 
 ## [9.3.0] - 2026-09-16
 

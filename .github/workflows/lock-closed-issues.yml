@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: '2 4 * * *'
 
+permissions:
+  issues: write
+
 concurrency: lock_issues
 
 jobs:

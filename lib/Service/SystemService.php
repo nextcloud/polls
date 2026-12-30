@@ -48,7 +48,6 @@ class SystemService {
 	];
 
 	private const REGEX_INVALID_USERNAME_CHARACTERS = '/[\x{2000}-\x{206F}]/u';
-	private const MAX_SEARCH_RESULTS = 200;
 
 	/** @psalm-suppress PossiblyUnusedMethod */
 	public function __construct(
@@ -77,9 +76,7 @@ class SystemService {
 	 * Get a combined list of users, groups, team, contact groups and contacts
 	 *
 	 * @param list<int> $types list of types to search for
-	 * @return (Team|Email|Group|User|Contact|ContactGroup|mixed)[]
-	 *
-	 * @psalm-return array<array-key, Team|Email|Group|User|Contact|ContactGroup|mixed>
+	 * @return array[] list of search results, see UserBase::getSearchResultArray()
 	 */
 	public function getSiteUsersAndGroups(string $query, array $types): array {
 		$list = [];
@@ -90,7 +87,7 @@ class SystemService {
 			}
 			// try to identify an email address
 			$result = MailService::extractEmailAddressAndName($query);
-			$list[] = new Email($result['emailAddress'], $result['displayName'], $result['emailAddress']);
+			$list[] = (new Email($result['emailAddress'], $result['displayName'], $result['emailAddress']))->getSearchResultArray();
 		} catch (Exception $e) {
 			// catch silent
 		}
@@ -107,9 +104,10 @@ class SystemService {
 	 * @psalm-param list<integer> $types
 	 */
 	private function search(string $query, array $types): array {
-		// if no query or no types are given, return empty array
+		// if the query is too short or no types are given, return empty array
 		// if sharing is not allowed, return empty array
 		if (!$query
+			|| mb_strlen(trim($query)) < $this->systemSettings->getMinSearchLength()
 			|| !$types
 			|| !$this->systemSettings->getShareCreateAllowed()) {
 			return [];
@@ -131,9 +129,6 @@ class SystemService {
 				case IShare::TYPE_GROUP:
 					$IShareTypes[] = IShare::TYPE_GROUP;
 					break;
-				case IShare::TYPE_EMAIL:
-					$IShareTypes[] = IShare::TYPE_EMAIL;
-					break;
 				case IShare::TYPE_CIRCLE:
 					$IShareTypes[] = IShare::TYPE_CIRCLE;
 					break;
@@ -150,7 +145,6 @@ class SystemService {
 			$IShareTypes = [
 				IShare::TYPE_USER,
 				IShare::TYPE_GROUP,
-				IShare::TYPE_EMAIL,
 				IShare::TYPE_CIRCLE,
 			];
 			$searchContacts = true;
@@ -161,6 +155,7 @@ class SystemService {
 			return [];
 		}
 
+		$maxResults = $this->systemSettings->getMaxSearchResults();
 		$startSearchTimer = microtime(true);
 
 		$items = [];
@@ -168,52 +163,33 @@ class SystemService {
 		if (count($IShareTypes) > 0) {
 
 			$startCollaborationSearchTimer = microtime(true);
-			[$result, $more] = $this->userSearch->search($query, $IShareTypes, false, self::MAX_SEARCH_RESULTS, 0);
+			[$result, $more] = $this->userSearch->search($query, $IShareTypes, false, $maxResults, 0);
 
 			$this->logger->debug('Search took {time}s', ['time' => microtime(true) - $startCollaborationSearchTimer]);
 
 			if ($more) {
-				$this->logger->info('Only first {maxResults} matches will be returned.', ['maxResults' => self::MAX_SEARCH_RESULTS]);
+				$this->logger->info('Only first {maxResults} matches will be returned.', ['maxResults' => $maxResults]);
 			}
 
-			foreach (($result['users'] ?? []) as $item) {
+			// exact matches first
+			foreach (array_merge($result['exact']['users'] ?? [], $result['users'] ?? []) as $item) {
 				if (isset($item['value']['shareWith'])) {
-					$items[] = $this->userMapper->getUserFromUserBase($item['value']['shareWith'])->getRichUserArray();
+					$items[] = $this->userMapper->getUserFromUserBase($item['value']['shareWith'])->getSearchResultArray();
 				} else {
 					$this->handleFailedSearchResult($query, $item, 'users');
 				}
 			}
 
-			foreach (($result['exact']['users'] ?? []) as $item) {
+			foreach (array_merge($result['exact']['groups'] ?? [], $result['groups'] ?? []) as $item) {
 				if (isset($item['value']['shareWith'])) {
-					$items[] = $this->userMapper->getUserFromUserBase($item['value']['shareWith'])->getRichUserArray();
-				} else {
-					$this->handleFailedSearchResult($query, $item, 'exact users');
-				}
-			}
-
-			foreach (($result['groups'] ?? []) as $item) {
-				if (isset($item['value']['shareWith'])) {
-					$items[] = (new Group($item['value']['shareWith']))->getRichUserArray();
+					$items[] = (new Group($item['value']['shareWith']))->getSearchResultArray();
 				} else {
 					$this->handleFailedSearchResult($query, $item, 'groups');
 				}
 			}
 
-			foreach (($result['exact']['groups'] ?? []) as $item) {
-				if (isset($item['value']['shareWith'])) {
-					$items[] = (new Group($item['value']['shareWith']))->getRichUserArray();
-				} else {
-					$this->handleFailedSearchResult($query, $item, 'exact groups');
-				}
-			}
-
-			foreach (($result['circles'] ?? []) as $item) {
-				$items[] = UserMapper::createUserObject(UserBase::TYPE_TEAM, $item['value']['shareWith'])->getRichUserArray();
-			}
-
-			foreach (($result['exact']['circles'] ?? []) as $item) {
-				$items[] = UserMapper::createUserObject(UserBase::TYPE_TEAM, $item['value']['shareWith'])->getRichUserArray();
+			foreach (array_merge($result['exact']['circles'] ?? [], $result['circles'] ?? []) as $item) {
+				$items[] = UserMapper::createUserObject(UserBase::TYPE_TEAM, $item['value']['shareWith'])->getSearchResultArray();
 			}
 		}
 
@@ -221,11 +197,11 @@ class SystemService {
 			&& $searchContacts
 			&& $this->systemSettings->getExternalShareCreationAllowed()) {
 
-			foreach (Contact::search($query) as $contact) {
-				$items[] = $contact->getRichUserArray();
+			foreach (Contact::search($query, limit: $maxResults) as $contact) {
+				$items[] = $contact->getSearchResultArray();
 			}
 			foreach (ContactGroup::search($query) as $contact) {
-				$items[] = $contact->getRichUserArray();
+				$items[] = $contact->getSearchResultArray();
 			}
 		}
 

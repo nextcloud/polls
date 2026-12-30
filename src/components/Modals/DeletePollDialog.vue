@@ -9,19 +9,14 @@ import type { Poll } from '../../stores/poll.types'
 
 import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
-import { computed } from 'vue'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import { usePollsStore } from '../../stores/polls.ts'
-import { useSessionStore } from '../../stores/session.ts'
 
 const model = defineModel<boolean>({ required: true })
 const { poll } = defineProps<{ poll: Poll }>()
 const emit = defineEmits(['deleted'])
 
 const pollsStore = usePollsStore()
-const sessionStore = useSessionStore()
-
-const adminAccess = computed(() => !poll.permissions.view && sessionStore.currentUser.isAdmin)
 
 function dialogOK() {
 	try {
@@ -32,13 +27,13 @@ function dialogOK() {
 	}
 }
 
-const dialogText = adminAccess.value
-	? t(
+const dialogText = poll.currentUserStatus.isOwner
+	? t('polls', 'This will irreversibly delete the poll.')
+	: t(
 			'polls',
 			'This will irreversibly delete the poll and {username} will get notified.',
 			{ username: poll.owner.displayName },
 		)
-	: t('polls', 'This will irreversibly delete the poll.')
 
 const dialogProps = {
 	name: t('polls', 'Delete poll'),

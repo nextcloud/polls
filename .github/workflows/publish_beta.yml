@@ -10,6 +10,9 @@ on:
       - v*-RC*
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   checkout:
     runs-on: ubuntu-latest

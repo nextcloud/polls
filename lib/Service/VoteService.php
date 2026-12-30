@@ -12,6 +12,7 @@ use OCA\Polls\Db\Option;
 use OCA\Polls\Db\OptionMapper;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
+use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Db\Vote;
 use OCA\Polls\Db\VoteMapper;
 use OCA\Polls\Event\VotesDeletedEvent;
@@ -29,6 +30,7 @@ class VoteService {
 		private IEventDispatcher $eventDispatcher,
 		private OptionMapper $optionMapper,
 		private PollMapper $pollMapper,
+		private UserMapper $userMapper,
 		private Vote $vote,
 		private VoteMapper $voteMapper,
 		private UserSession $userSession,
@@ -47,12 +49,42 @@ class VoteService {
 		try {
 			$poll->request(Poll::PERMISSION_POLL_RESULTS_VIEW);
 			$votes = $this->voteMapper->findByPoll($pollId);
+			$userIds = array_unique(array_map(static fn (Vote $vote): string => $vote->getUserId(), $votes));
+			$this->userMapper->preloadParticipantShares($pollId, $userIds);
 		} catch (ForbiddenException $e) {
 			// Just return the participants votes, no further anoymizing or obfuscating is nessecary
 			$votes = $this->voteMapper->findByPollAndUser($pollId, ($this->userSession->getCurrentUserId()));
 		}
 
 		return $votes;
+	}
+
+	/**
+	 * Read all votes of a poll for the frontend
+	 *
+	 * Every voter is included only once, because repeating the user for every single vote
+	 * results in huge responses. `voter` is the position in the list of voters.
+	 * The user id must not be used as reference, it could be a hidden one of an anonymous poll.
+	 *
+	 * @return array{votes: list<array>, voters: list<array>}
+	 */
+	public function listWithVoters(int $pollId): array {
+		$votes = [];
+		$voters = [];
+		$positions = [];
+
+		foreach ($this->list($pollId) as $vote) {
+			$userId = $vote->getUserId();
+
+			if (!isset($positions[$userId])) {
+				$positions[$userId] = count($voters);
+				$voters[] = $vote->getUser()->jsonSerialize();
+			}
+
+			$votes[] = [...$vote->getArrayWithoutUser(), 'voter' => $positions[$userId]];
+		}
+
+		return ['votes' => $votes, 'voters' => $voters];
 	}
 
 	private function checkVoteLimit(Option $option): void {

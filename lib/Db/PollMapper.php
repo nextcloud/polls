@@ -11,6 +11,7 @@ namespace OCA\Polls\Db;
 use OCA\Polls\Helper\SqlHelper;
 use OCA\Polls\UserSession;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -72,6 +73,25 @@ class PollMapper extends QBMapper {
 	}
 
 	/**
+	 * Find all polls the given user could have access to. The permissions
+	 * of the found polls have to be checked afterwards.
+	 *
+	 * @param string $userId the user to find polls for
+	 * @param string[] $groupIds ids of all groups the user is member of
+	 * @param int $sharePollId id of the poll the user accessed via a share token, 0 if none
+	 * @return Poll[]
+	 */
+	public function findAccessCandidates(string $userId, array $groupIds, int $sharePollId = 0): array {
+		$qb = $this->buildQuery(detailed: false);
+		$qb->where($this->getAccessCandidates($qb, $userId, $groupIds, $sharePollId))
+			->andWhere($qb->expr()->orX(
+				$qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)),
+				$qb->expr()->eq(self::TABLE . '.owner', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)),
+			));
+		return $this->findEntities($qb);
+	}
+
+	/**
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException if not found
 	 * @return Poll[]
 	 */
@@ -82,12 +102,19 @@ class PollMapper extends QBMapper {
 	}
 
 	/**
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException if not found
+	 * Search in all polls the given user could have access to. The permissions
+	 * of the found polls have to be checked afterwards.
+	 *
+	 * @param ISearchQuery $query the search query
+	 * @param string $userId the user to find polls for
+	 * @param string[] $groupIds ids of all groups the user is member of
+	 * @param int $sharePollId id of the poll the user accessed via a share token, 0 if none
 	 * @return Poll[]
 	 */
-	public function search(ISearchQuery $query): array {
+	public function search(ISearchQuery $query, string $userId, array $groupIds, int $sharePollId = 0): array {
 		$qb = $this->buildQuery(detailed: false);
 		$qb->where($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+			->andWhere($this->getAccessCandidates($qb, $userId, $groupIds, $sharePollId))
 			->andWhere($qb->expr()->orX(
 				...array_map(function (string $token) use ($qb) {
 					return $qb->expr()->orX(
@@ -227,7 +254,7 @@ class PollMapper extends QBMapper {
 		$this->joinGroupShares($qb, self::TABLE);
 		$this->joinPollGroups($qb, self::TABLE, $pollGroupsAlias);
 		$this->joinPollGroupShares($qb, $pollGroupsAlias, $currentUserParam, $pollGroupsAlias);
-		$this->joinParticipantsCount($qb, self::TABLE);
+		$this->subQueryParticipantsCount($qb, self::TABLE);
 
 		$this->subQueryVotesCount($qb, self::TABLE, $currentUserParam);
 
@@ -486,25 +513,90 @@ class PollMapper extends QBMapper {
 	}
 
 	/**
-	 * Join to count of participants in poll
+	 * SubQuery the count of participants in poll
 	 *
-	 * @param IQueryBuilder $qb the query builder to add the join to
+	 * This is a subquery and not a join, because joined votes would multiply
+	 * the rows of the shares and the poll groups
+	 *
+	 * @param IQueryBuilder $qb the query builder to add the subquery to
 	 * @param string $fromAlias the alias of the main poll table
-	 * @param string $joinAlias the alias for the join, defaults to 'participants'
 	 */
-	protected function joinParticipantsCount(
+	protected function subQueryParticipantsCount(
 		IQueryBuilder &$qb,
 		string $fromAlias,
-		string $joinAlias = 'participants',
 	): void {
-		$qb->leftJoin(
-			$fromAlias,
-			Vote::TABLE,
-			$joinAlias,
-			$qb->expr()->andX(
-				$qb->expr()->eq($joinAlias . '.poll_id', $fromAlias . '.id'),
+		$subAlias = 'participants';
+
+		$subQuery = $this->db->getQueryBuilder();
+
+		$subQuery->select($subQuery->createFunction('COUNT(DISTINCT(' . $subAlias . '.user_id))'))
+			->from(Vote::TABLE, $subAlias)
+			->where($subQuery->expr()->eq($subAlias . '.poll_id', $fromAlias . '.id'));
+
+		$qb->selectAlias($qb->createFunction('(' . $subQuery->getSQL() . ')'), 'participants_count');
+	}
+
+	/**
+	 * Expression to preselect all polls, the given user could have access to
+	 *
+	 * This only limits the number of loaded polls and does not replace the permission check
+	 * of Poll::PERMISSION_POLL_ACCESS. Every way to get access to a poll in
+	 * Poll::getAllowAccessPoll() has to be covered here, otherwise polls are missing.
+	 *
+	 * @param IQueryBuilder $qb the query builder to add the parameters to
+	 * @param string $userId the user to find polls for
+	 * @param string[] $groupIds ids of all groups the user is member of
+	 * @param int $sharePollId id of the poll the user accessed via a share token, 0 if none
+	 */
+	protected function getAccessCandidates(IQueryBuilder $qb, string $userId, array $groupIds, int $sharePollId): ICompositeExpression {
+		$expr = $qb->expr();
+		$pollIdColumn = self::TABLE . '.id';
+		$userParam = $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR);
+		$notDeleted = $expr->literal(0, IQueryBuilder::PARAM_INT);
+
+		// The user participated in the poll
+		$voted = $this->db->getQueryBuilder();
+		$voted->select('own_votes.poll_id')
+			->from(Vote::TABLE, 'own_votes')
+			->where($expr->eq('own_votes.user_id', $userParam));
+
+		// The poll is shared with the user or one of the user's groups
+		$sharees = $expr->eq('own_shares.user_id', $userParam);
+		if ($groupIds) {
+			$sharees = $expr->orX(
+				$sharees,
+				$expr->andX(
+					$expr->eq('own_shares.type', $expr->literal(Share::TYPE_GROUP)),
+					$expr->in('own_shares.user_id', $qb->createNamedParameter($groupIds, IQueryBuilder::PARAM_STR_ARRAY)),
+				),
+			);
+		}
+		$shared = $this->db->getQueryBuilder();
+		$shared->select('own_shares.poll_id')
+			->from(Share::TABLE, 'own_shares')
+			->where($sharees)
+			->andWhere($expr->eq('own_shares.deleted', $notDeleted));
+
+		// The poll belongs to a poll group, which is shared with the user
+		$sharedByPollGroup = $this->db->getQueryBuilder();
+		$sharedByPollGroup->select('group_relation.poll_id')
+			->from(PollGroup::RELATION_TABLE, 'group_relation')
+			->innerJoin(
+				'group_relation',
+				Share::TABLE,
+				'own_group_shares',
+				$expr->eq('own_group_shares.group_id', 'group_relation.group_id'),
 			)
-		)
-			->selectAlias($qb->createFunction('COUNT(DISTINCT(' . $joinAlias . '.user_id))'), 'participants_count');
+			->where($expr->eq('own_group_shares.user_id', $userParam))
+			->andWhere($expr->eq('own_group_shares.deleted', $notDeleted));
+
+		return $expr->orX(
+			$expr->eq(self::TABLE . '.owner', $userParam),
+			$expr->eq(self::TABLE . '.access', $expr->literal(Poll::ACCESS_OPEN)),
+			$expr->eq($pollIdColumn, $qb->createNamedParameter($sharePollId, IQueryBuilder::PARAM_INT)),
+			$expr->in($pollIdColumn, $qb->createFunction($voted->getSQL())),
+			$expr->in($pollIdColumn, $qb->createFunction($shared->getSQL())),
+			$expr->in($pollIdColumn, $qb->createFunction($sharedByPollGroup->getSQL())),
+		);
 	}
 }

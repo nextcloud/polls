@@ -5,7 +5,7 @@
 
 <script setup lang="ts">
 import type { Share } from '../../stores/shares.types'
-import type { User } from '../../Types/index.ts'
+import type { UserSearchResult } from '../../Types/index.ts'
 
 import { showError } from '@nextcloud/dialogs/toast'
 import { t } from '@nextcloud/l10n'
@@ -44,7 +44,7 @@ function openQrModal(share: Share) {
 	qrModal.value = true
 }
 
-async function addShare(user: User) {
+async function addShare(user: UserSearchResult) {
 	try {
 		await sharesStore.add(user)
 	} catch {
@@ -64,7 +64,7 @@ async function addShare(user: User) {
 			class="add-share"
 			:aria-label="t('polls', 'Add shares')"
 			:placeholder="t('polls', 'Type to add an individual share')"
-			@userSelected="(user: User) => addShare(user)" />
+			@userSelected="(user: UserSearchResult) => addShare(user)" />
 
 		<!-- <template v-if="sharesStore.active.length"> -->
 		<TransitionGroup tag="ul" name="list">

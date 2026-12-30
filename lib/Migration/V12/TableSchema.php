@@ -95,6 +95,16 @@ abstract class TableSchema {
 	];
 
 	/**
+	 * Columns of obsolete generic indices, which were created implicitly for former foreign keys
+	 * They are identified by their columns, because the generated names depend on the table prefix
+	 */
+	public const GONE_GENERIC_INDICES = [
+		Share::TABLE => [
+			['poll_id'], // foreign key was removed in 8.3.0, leftmost prefix of UNIQ_shares
+		],
+	];
+
+	/**
 	 * define unique indices, which are not primary keys
 	 * tableName => [
 	 * 	indexName => ['columns' => [column1, column2, ...]],

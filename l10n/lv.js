@@ -43,10 +43,10 @@ OC.L10N.register(
     "To" : "Līdz",
     "Email address" : "E-pasta adrese",
     "OK" : "Labi",
+    "Preview" : "Priekšskatīt",
     "Timezone" : "Laika josla",
     "Duration" : "Ilgums",
     "All day" : "Visas dienas",
-    "Preview" : "Priekšskatīt",
     "Submit" : "Iesniegt",
     "Archived" : "Arhivēta",
     "Poll owner:" : "Aptaujas īpašnieks",
@@ -90,6 +90,7 @@ OC.L10N.register(
     "Week" : "Nedēļa",
     "Month" : "Mēnesis",
     "Year" : "Gads",
+    "Settings saved" : "Iestatījumi saglabāti",
     "Date poll" : "Datumu aptauja",
     "Created" : "Izveidots",
     "Owner" : "Īpašnieks",
@@ -99,7 +100,6 @@ OC.L10N.register(
     "Archive" : "Arhīvi",
     "My archived polls" : "Manas arhivētās aptaujas",
     "Your archived polls are only accessible to you." : "Tavas arhivētās aptaujas ir pieejamas tikai Tev.",
-    "Administration" : "Pārvaldīšana",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Šī saraksta aptaujas var izdzēst, arhivēt un pārņemt, bet piekļūšana joprojām nav iespējama."
+    "Administration" : "Pārvaldīšana"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);");

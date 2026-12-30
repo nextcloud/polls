@@ -6,6 +6,7 @@
 <script setup lang="ts">
 import type { User, VirtualUserItemType } from '../../Types/index.ts'
 
+import { useIsDarkTheme } from '@nextcloud/vue/composables/useIsDarkTheme'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
@@ -16,11 +17,20 @@ import OpenPollIcon from 'vue-material-design-icons/Earth.vue'
 import CircleIcon from 'vue-material-design-icons/GoogleCirclesExtended.vue'
 import AnoymousIcon from 'vue-material-design-icons/Incognito.vue'
 import LinkIcon from 'vue-material-design-icons/Link.vue'
-const { mdIconSize = 20, virtualUserType = undefined, user } = defineProps<Props>()
+import { useUserStatus } from '../../composables/useUserStatus.ts'
+
+const {
+	hideStatus = false,
+	mdIconSize = 20,
+	virtualUserType = undefined,
+	user,
+} = defineProps<Props>()
 
 const route = useRoute()
+const isDarkTheme = useIsDarkTheme()
 
 interface Props {
+	hideStatus?: boolean
 	mdIconSize?: number
 	virtualUserType?: VirtualUserItemType
 	user: User
@@ -33,6 +43,9 @@ const avatarUserId = computed(() => {
 	}
 	return user.id
 })
+
+// NcAvatar would request the status for each avatar
+const userStatus = useUserStatus(() => hideStatus || virtualUserType || user.isNoUser ? '' : user.id)
 
 const iconTypeComponent = computed(() => {
 	if (virtualUserType) {
@@ -66,10 +79,14 @@ const iconTypeComponent = computed(() => {
 </script>
 
 <template>
+	<!-- NcAvatar loads the image only once, the key replaces it after switching the theme -->
 	<NcAvatar
+		:key="String(isDarkTheme)"
 		v-bind="$attrs"
 		:isGuest="computedIsGuest"
 		:isNoUser="user.isNoUser"
+		:hideStatus="hideStatus"
+		:preloadedUserStatus="userStatus"
 		:displayName="user.displayName"
 		:user="avatarUserId"
 		class="user-item__avatar">
