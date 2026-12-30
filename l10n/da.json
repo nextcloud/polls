@@ -375,8 +375,8 @@
     "Download CSV file" : "Hent CSV-fil",
     "Download HTML file" : "Hent HTML-fil",
     "Error deleting poll." : "Fejl under sletning af afstemningen.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Afstemningen slettes uigenkaldeligt, og {username} får besked.",
     "This will irreversibly delete the poll." : "Afstemningen slettes uigenkaldeligt.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Afstemningen slettes uigenkaldeligt, og {username} får besked.",
     "OK" : "OK",
     "Add date option" : "Tilføj datovalgmulighed",
     "Adding options is disabled" : "Det er slået fra at tilføje valgmuligheder",
@@ -762,6 +762,7 @@
     "Month" : "Måned",
     "Year" : "År",
     "Settings saved" : "Indstillingerne er gemt",
+    "Error saving settings" : "Fejl ved gemning af indstillinger",
     "Text poll" : "Tekstafstemning",
     "Date poll" : "Datoafstemning",
     "Disallow proposals" : "Tillad ikke forslag",
@@ -797,7 +798,6 @@
     "My archived polls" : "Mine arkiverede afstemninger",
     "Your archived polls are only accessible to you." : "Dine arkiverede afstemninger er kun tilgængelige for dig.",
     "Administration" : "Administration",
-    "Administrative access" : "Administrativ adgang",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Du kan slette, arkivere og overtage afstemningerne på denne liste, men du har stadig ikke adgang til dem."
+    "Administrative access" : "Administrativ adgang"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

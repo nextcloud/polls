@@ -87,6 +87,7 @@ OC.L10N.register(
     "Activity" : "Актыўнасць",
     "Add options" : "Дадаць варыянты",
     "Year" : "Год",
+    "Settings saved" : "Налады захаваны",
     "Date poll" : "Апытанне па датах",
     "Access" : "Доступ",
     "Owner" : "Уладальнік",

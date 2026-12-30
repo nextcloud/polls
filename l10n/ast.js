@@ -243,6 +243,7 @@ OC.L10N.register(
     "Week" : "Selmana",
     "Month" : "Mes",
     "Year" : "Añu",
+    "Settings saved" : "Guardóse la configuración",
     "Date poll" : "Encuesta de dates",
     "Title must not be empty!" : "¡El títulu nun ha tar baleru!",
     "Error writing poll" : "Hebo un error al escribir la encuesta",

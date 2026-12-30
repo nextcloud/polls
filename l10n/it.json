@@ -361,8 +361,8 @@
     "Download CSV file" : "Scarica file CSV",
     "Download HTML file" : "Scarica file HTML",
     "Error deleting poll." : "Errore durante l'eliminazione del sondaggio.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Ciò eliminerà irreversibilmente il sondaggio e {username} verrà avvisato.",
     "This will irreversibly delete the poll." : "Ciò eliminerà definitivamente il sondaggio.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Ciò eliminerà irreversibilmente il sondaggio e {username} verrà avvisato.",
     "OK" : "OK",
     "Add date option" : "Aggiungi opzione data",
     "Adding options is disabled" : "L'aggiunta di opzioni è disabilitata",
@@ -774,7 +774,6 @@
     "My archived polls" : "I miei sondaggi archiviati",
     "Your archived polls are only accessible to you." : "I tuoi sondaggi archiviati sono accessibili solo a te.",
     "Administration" : "Amministrazione",
-    "Administrative access" : "Accesso amministrativo",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "È possibile eliminare, archiviare e rilevare i sondaggi in questo elenco, ma l'accesso non sarà comunque possibile."
+    "Administrative access" : "Accesso amministrativo"
 },"pluralForm" :"nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;"
 }

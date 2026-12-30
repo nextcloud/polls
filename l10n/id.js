@@ -364,8 +364,8 @@ OC.L10N.register(
     "Download CSV file" : "Unduh berkas CSV",
     "Download HTML file" : "Unduh berkas HTML",
     "Error deleting poll." : "Kesalahan saat menghapus jajak pendapat.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Tindakan ini akan menghapus jajak pendapat secara permanen dan {username} akan menerima notifikasi.",
     "This will irreversibly delete the poll." : "Tindakan ini akan menghapus jajak pendapat secara permanen.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Tindakan ini akan menghapus jajak pendapat secara permanen dan {username} akan menerima notifikasi.",
     "OK" : "OKE",
     "Add date option" : "Tambahkan opsi tanggal",
     "Adding options is disabled" : "Penambahan opsi dinonaktifkan",
@@ -782,7 +782,6 @@ OC.L10N.register(
     "My archived polls" : "Jajak pendapat saya yang diarsipkan",
     "Your archived polls are only accessible to you." : "Jajak pendapat Anda yang diarsipkan hanya dapat diakses oleh Anda.",
     "Administration" : "Administrasi",
-    "Administrative access" : "Akses administratif",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Anda dapat menghapus, mengarsipkan, dan mengambil alih jajak pendapat dalam daftar ini, tetapi tetap tidak dapat mengaksesnya."
+    "Administrative access" : "Akses administratif"
 },
 "nplurals=1; plural=0;");

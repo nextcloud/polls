@@ -377,8 +377,8 @@ OC.L10N.register(
     "Download CSV file" : "Download CSV file",
     "Download HTML file" : "Download HTML file",
     "Error deleting poll." : "Error deleting poll.",
-    "This will irreversibly delete the poll and {username} will get notified." : "This will irreversibly delete the poll and {username} will get notified.",
     "This will irreversibly delete the poll." : "This will irreversibly delete the poll.",
+    "This will irreversibly delete the poll and {username} will get notified." : "This will irreversibly delete the poll and {username} will get notified.",
     "OK" : "OK",
     "Add date option" : "Add date option",
     "Adding options is disabled" : "Adding options is disabled",
@@ -764,6 +764,7 @@ OC.L10N.register(
     "Month" : "Month",
     "Year" : "Year",
     "Settings saved" : "Settings saved",
+    "Error saving settings" : "Error saving settings",
     "Text poll" : "Text poll",
     "Date poll" : "Date poll",
     "Disallow proposals" : "Disallow proposals",
@@ -799,7 +800,6 @@ OC.L10N.register(
     "My archived polls" : "My archived polls",
     "Your archived polls are only accessible to you." : "Your archived polls are only accessible to you.",
     "Administration" : "Administration",
-    "Administrative access" : "Administrative access",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "You can delete, archive and take over polls in this list, but access is still not possible."
+    "Administrative access" : "Administrative access"
 },
 "nplurals=2; plural=(n != 1);");

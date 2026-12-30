@@ -362,8 +362,8 @@
     "Download CSV file" : "تنزيل ملف CSV",
     "Download HTML file" : "تنزيل ملف HTML",
     "Error deleting poll." : "خطأ في حذف الاستبيان.",
-    "This will irreversibly delete the poll and {username} will get notified." : "سيؤدي هذا إلى حذف الاستبيان نهائيًا، وسيتم إشعار {username}.",
     "This will irreversibly delete the poll." : "سيؤدي هذا إلى حذف الاستبيان نهائيًا.",
+    "This will irreversibly delete the poll and {username} will get notified." : "سيؤدي هذا إلى حذف الاستبيان نهائيًا، وسيتم إشعار {username}.",
     "OK" : "موافق",
     "Add date option" : "أضِف خيار التاريخ",
     "Adding options is disabled" : "إضافة الخيارات مُعطَّلة",
@@ -743,6 +743,8 @@
     "Week" : "أسبوع",
     "Month" : "شهر",
     "Year" : "السنة",
+    "Settings saved" : "تمّ حفظ الإعدادات",
+    "Error saving settings" : "خطأ في حفظ الإعدادات",
     "Text poll" : "استبيان نصي",
     "Date poll" : "تاريخ الاستبيان",
     "Disallow proposals" : "عدم السماح بالمقترحات",
@@ -778,7 +780,6 @@
     "My archived polls" : "استبياناتي المؤرشفة",
     "Your archived polls are only accessible to you." : "استبياناتك المؤرشفة متاحةٌ لك فقط.",
     "Administration" : "الإدارة",
-    "Administrative access" : "الوصول الإداري",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "بإمكانك حذف الاستطلاعات الموجودة في هذه القائمة وأرشفتها والتحكم فيها، ولكن لا يزال الوصول إليها غير ممكن."
+    "Administrative access" : "الوصول الإداري"
 },"pluralForm" :"nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;"
 }

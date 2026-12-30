@@ -375,8 +375,8 @@
     "Download CSV file" : "下載 CSV 檔案",
     "Download HTML file" : "下載 HTML 檔案",
     "Error deleting poll." : "刪除投票時發生錯誤。",
-    "This will irreversibly delete the poll and {username} will get notified." : "這將會不可逆轉地刪除投票，並將會通知 {username}。",
     "This will irreversibly delete the poll." : "這將會不可逆轉地刪除投票。",
+    "This will irreversibly delete the poll and {username} will get notified." : "這將會不可逆轉地刪除投票，並將會通知 {username}。",
     "OK" : "確定",
     "Add date option" : "新增日期選項",
     "Adding options is disabled" : "已停用新增選項",
@@ -798,7 +798,6 @@
     "My archived polls" : "我的已封存投票",
     "Your archived polls are only accessible to you." : "您封存的投票僅有您能存取。",
     "Administration" : "管理",
-    "Administrative access" : "管理權",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "您可以刪除、封存或接管此清單中的投票，但仍然無法存取。"
+    "Administrative access" : "管理權"
 },"pluralForm" :"nplurals=1; plural=0;"
 }

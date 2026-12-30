@@ -362,8 +362,8 @@
     "Download CSV file" : "Íoslódáil an comhad CSV i rúisis",
     "Download HTML file" : "Íoslódáil an comhad html",
     "Error deleting poll." : "Earráid agus vótaíocht á scriosadh.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Scriosfar an pobalbhreith go neamh-inchúlghairthe leis seo agus cuirfear {username} ar an eolas.",
     "This will irreversibly delete the poll." : "Scriosfaidh sé seo an pobalbhreith go dochúlaithe.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Scriosfar an pobalbhreith go neamh-inchúlghairthe leis seo agus cuirfear {username} ar an eolas.",
     "OK" : "Ceart go leor",
     "Add date option" : "Cuir rogha dáta leis",
     "Adding options is disabled" : "Tá roghanna curtha leis díchumasaithe",
@@ -780,7 +780,6 @@
     "My archived polls" : "Mo pobalbhreith cartlainne",
     "Your archived polls are only accessible to you." : "Níl rochtain agat ar do vótaíochtaí cartlainne ach amháin.",
     "Administration" : "Riarachán",
-    "Administrative access" : "Rochtain riaracháin",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Is féidir leat pobalbhreitheanna sa liosta seo a scriosadh, a chur i gcartlann agus a ghlacadh ar láimh, ach níl rochtain fós indéanta."
+    "Administrative access" : "Rochtain riaracháin"
 },"pluralForm" :"nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 }

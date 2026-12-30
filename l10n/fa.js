@@ -364,8 +364,8 @@ OC.L10N.register(
     "Download CSV file" : "دانلود فایل CSV",
     "Download HTML file" : "دانلود فایل HTML",
     "Error deleting poll." : "خطا در حذف نظرسنجی.",
-    "This will irreversibly delete the poll and {username} will get notified." : "این کار نظرسنجی را به طور غیرقابل بازگشتی حذف می‌کند و {username} مطلع خواهد شد.",
     "This will irreversibly delete the poll." : "این کار نظرسنجی را به طور غیرقابل بازگشتی حذف می‌کند.",
+    "This will irreversibly delete the poll and {username} will get notified." : "این کار نظرسنجی را به طور غیرقابل بازگشتی حذف می‌کند و {username} مطلع خواهد شد.",
     "OK" : "تأیید",
     "Add date option" : "افزودن گزینه تاریخ",
     "Adding options is disabled" : "افزودن گزینه‌ها غیرفعال است",
@@ -782,7 +782,6 @@ OC.L10N.register(
     "My archived polls" : "نظرسنجی‌های بایگانی‌شده من",
     "Your archived polls are only accessible to you." : "نظرسنجی‌های بایگانی‌شده شما فقط برای خودتان قابل دسترسی است.",
     "Administration" : "مدیریت",
-    "Administrative access" : "دسترسی مدیریتی",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "می‌توانید نظرسنجی‌های این فهرست را حذف، بایگانی و تصاحب کنید، اما دسترسی همچنان امکان‌پذیر نیست."
+    "Administrative access" : "دسترسی مدیریتی"
 },
 "nplurals=2; plural=(n > 1);");

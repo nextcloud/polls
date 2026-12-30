@@ -38,6 +38,7 @@ OC.L10N.register(
     "Day" : "Deiz",
     "Week" : "Sizun",
     "Month" : "Miz",
+    "Settings saved" : "Stummoù enrollet",
     "Created" : "Krouet",
     "Owner" : "Perc'henner",
     "Expiration" : "Termen",

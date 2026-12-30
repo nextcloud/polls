@@ -364,8 +364,8 @@ OC.L10N.register(
     "Download CSV file" : "Descarcă fișierul CSV",
     "Download HTML file" : "Descarcă fișierul HTML",
     "Error deleting poll." : "Eroare la ștergerea sondajului.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Sondajul va fi șters ireversibil, iar {username} va fi notificat.",
     "This will irreversibly delete the poll." : "Sondajul va fi șters ireversibil.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Sondajul va fi șters ireversibil, iar {username} va fi notificat.",
     "OK" : "OK",
     "Add date option" : "Adaugă o opțiune de dată",
     "Adding options is disabled" : "Adăugarea de opțiuni este dezactivată",
@@ -782,7 +782,6 @@ OC.L10N.register(
     "My archived polls" : "Sondajele mele arhivate",
     "Your archived polls are only accessible to you." : "Sondajele tale arhivate sunt accesibile doar ție.",
     "Administration" : "Administrare",
-    "Administrative access" : "Acces administrativ",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Poți șterge, arhiva și prelua sondajele din această listă, dar accesul la ele nu este totuși posibil."
+    "Administrative access" : "Acces administrativ"
 },
 "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));");

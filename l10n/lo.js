@@ -736,7 +736,6 @@ OC.L10N.register(
     "My archived polls" : "ການສຳຫຼວດທີ່ເກັບໄວ້ຂອງຂ້ອຍ",
     "Your archived polls are only accessible to you." : "ການສຳຫຼວດທີ່ທ່ານເກັບໄວ້ສາມາດເຂົ້າເຖິງໄດ້ສະເພາະທ່ານເທົ່ານັ້ນ.",
     "Administration" : "ການຈັດການ",
-    "Administrative access" : "ການເຂົ້າເຖິງແບບຜູ້ຈັດການ",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "ທ່ານສາມາດລຶບ, ເກັບ ແລະ ຮັບການສຳຫຼວດຕໍ່ໃນລາຍການນີ້ໄດ້, ແຕ່ຍັງບໍ່ສາມາດເຂົ້າເຖິງໄດ້."
+    "Administrative access" : "ການເຂົ້າເຖິງແບບຜູ້ຈັດການ"
 },
 "nplurals=1; plural=0;");

@@ -362,8 +362,8 @@
     "Download CSV file" : "Λήψη αρχείου CSV",
     "Download HTML file" : "Λήψη αρχείου HTML",
     "Error deleting poll." : "Σφάλμα διαγραφής δημοσκόπησης.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Αυτό θα διαγράψει οριστικά τη δημοσκόπηση και ο/η {username} θα ειδοποιηθεί.",
     "This will irreversibly delete the poll." : "Αυτό θα διαγράψει οριστικά τη δημοσκόπηση.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Αυτό θα διαγράψει οριστικά τη δημοσκόπηση και ο/η {username} θα ειδοποιηθεί.",
     "OK" : "Εντάξει",
     "Add date option" : "Προσθήκη επιλογής ημερομηνίας",
     "Adding options is disabled" : "Η προσθήκη επιλογών είναι απενεργοποιημένη",
@@ -779,7 +779,6 @@
     "My archived polls" : "Οι αρχειοθετημένες δημοσκοπήσεις μου",
     "Your archived polls are only accessible to you." : "Οι αρχειοθετημένες δημοσκοπήσεις σας είναι προσβάσιμες μόνο από εσάς.",
     "Administration" : "Διαχείριση",
-    "Administrative access" : "Διαχειριστική πρόσβαση",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Μπορείτε να διαγράψετε, να αρχειοθετήσετε και να αναλάβετε δημοσκοπήσεις σε αυτή τη λίστα, αλλά η πρόσβαση εξακολουθεί να μην είναι δυνατή."
+    "Administrative access" : "Διαχειριστική πρόσβαση"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

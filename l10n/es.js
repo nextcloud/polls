@@ -739,7 +739,6 @@ OC.L10N.register(
     "My archived polls" : "Mis encuestas archivadas",
     "Your archived polls are only accessible to you." : "Solo Ud. puede acceder a sus encuestas archivadas.",
     "Administration" : "Administración",
-    "Administrative access" : "Acceso administrativo",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Puede eliminar, archivar o tomar posesión de las encuestas en esta lista, pero el acceso a ellas será siendo imposible."
+    "Administrative access" : "Acceso administrativo"
 },
 "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

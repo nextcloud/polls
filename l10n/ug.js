@@ -737,7 +737,6 @@ OC.L10N.register(
     "My archived polls" : "مېنىڭ ئارخىپ راي سىناشلىرىم",
     "Your archived polls are only accessible to you." : "ئارخىپ راي سىناشلىرىڭىزنى پەقەت زىيارەت قىلالايسىز.",
     "Administration" : "باشقۇرۇش",
-    "Administrative access" : "باشقۇرغۇچىلىق زىيارەت",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "سىز بۇ تىزىملىكتىكى راي-سىناشلارنى ئۆچۈرەلەيسىز، ئارخىپلىيالايسىز ھەمدە ئىگەللىيەلەيسىز، لىكىن كىرىشكە تېخىچە مۇمكىن بولمايدۇ."
+    "Administrative access" : "باشقۇرغۇچىلىق زىيارەت"
 },
 "nplurals=2; plural=(n != 1);");

@@ -732,7 +732,6 @@ OC.L10N.register(
     "My archived polls" : "Моја архивирана гласања",
     "Your archived polls are only accessible to you." : "Ваша архивирана гласања су доступна само вама.",
     "Administration" : "Администрација",
-    "Administrative access" : "Административни приступ",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Можете да обришете, архивирате и преузмете гласања на овој листи, али приступ још увек није могућ."
+    "Administrative access" : "Административни приступ"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

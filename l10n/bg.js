@@ -428,6 +428,7 @@ OC.L10N.register(
     "Week" : "Седмица",
     "Month" : "Месец",
     "Year" : "Година",
+    "Settings saved" : "Настройките са запазени",
     "Text poll" : "Текстова анкета",
     "Date poll" : "Анкета за дата",
     "Disallow proposals" : "Забраняване на предложенията",

@@ -362,8 +362,8 @@
     "Download CSV file" : "Atsisiųsti CSV failą",
     "Download HTML file" : "Atsisiųsti HTML failą",
     "Error deleting poll." : "Klaida ištrinant apklausą.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Tai negrįžtamai ištrins apklausą ir {username} gaus pranešimą.",
     "This will irreversibly delete the poll." : "Tai negrįžtamai ištrins apklausą.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Tai negrįžtamai ištrins apklausą ir {username} gaus pranešimą.",
     "OK" : "Gerai",
     "Add date option" : "Pridėti datos parinktį",
     "Adding options is disabled" : "Parinkčių pridėjimas išjungtas",
@@ -779,7 +779,6 @@
     "My archived polls" : "Mano archyvuotos apklausos",
     "Your archived polls are only accessible to you." : "Jūsų archyvuotos apklausos yra pasiekiamos tik jums.",
     "Administration" : "Administravimas",
-    "Administrative access" : "Administracinė prieiga",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Šiame sąraše galite ištrinti, archyvuoti ir perimti apklausas, bet prieiga prie jų vis tiek nebus galima."
+    "Administrative access" : "Administracinė prieiga"
 },"pluralForm" :"nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < 11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 : n % 1 != 0 ? 2: 3);"
 }

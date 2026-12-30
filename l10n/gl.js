@@ -346,8 +346,8 @@ OC.L10N.register(
     "Download CSV file" : "Descargar ficheiro CSV",
     "Download HTML file" : "Descargar ficheiro HTML",
     "Error deleting poll." : "Produciuse un erro ao eliminar a enquisa.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Isto eliminará de xeito irreversíbel a enquisa e {username} será notificado.",
     "This will irreversibly delete the poll." : "Isto eliminará de xeito irreversíbel a enquisa.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Isto eliminará de xeito irreversíbel a enquisa e {username} será notificado.",
     "OK" : "Aceptar",
     "Add date option" : "Engadir a opción de data",
     "Adding options is disabled" : "O engadido de opcións está desactivado",
@@ -741,7 +741,6 @@ OC.L10N.register(
     "My archived polls" : "As miñas enquisas arquivadas",
     "Your archived polls are only accessible to you." : "Só Vde. pode acceder ás súas enquisas arquivadas.",
     "Administration" : "Administración",
-    "Administrative access" : "Acceso administrativo",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Pode eliminar, arquivar e facerse cargo das enquisas desta lista, mais aínda non é posíbel acceder a elas."
+    "Administrative access" : "Acceso administrativo"
 },
 "nplurals=2; plural=(n != 1);");

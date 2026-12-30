@@ -377,8 +377,8 @@ OC.L10N.register(
     "Download CSV file" : "下載 CSV 檔案",
     "Download HTML file" : "下載 HTML 檔案",
     "Error deleting poll." : "刪除投票時發生錯誤。",
-    "This will irreversibly delete the poll and {username} will get notified." : "這將會不可逆轉地刪除該投票，並將會通知 {username}。",
     "This will irreversibly delete the poll." : "這將會不可逆轉地刪除該投票。",
+    "This will irreversibly delete the poll and {username} will get notified." : "這將會不可逆轉地刪除該投票，並將會通知 {username}。",
     "OK" : "確定",
     "Add date option" : "添加日期選項",
     "Adding options is disabled" : "已停用添加選項",
@@ -800,7 +800,6 @@ OC.L10N.register(
     "My archived polls" : "我已封存的民意調查",
     "Your archived polls are only accessible to you." : "您封存的民意調查僅供您存取。",
     "Administration" : "管理",
-    "Administrative access" : "管理存取權",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "您可以刪除、封存或接管此清單中的投票，但仍然無法存取。"
+    "Administrative access" : "管理存取權"
 },
 "nplurals=1; plural=0;");

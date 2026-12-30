@@ -362,8 +362,8 @@ OC.L10N.register(
     "Download CSV file" : "Stáhnout si CSV soubor",
     "Download HTML file" : "Stáhnout si HTML soubor",
     "Error deleting poll." : "Chyba při mazání ankety.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Toto nevratně smaže anketu a {username} bude upozorněn/a.",
     "This will irreversibly delete the poll." : "Toto anketu nevratně smaže.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Toto nevratně smaže anketu a {username} bude upozorněn/a.",
     "OK" : "OK",
     "Add date option" : "Přidat volbu data",
     "Adding options is disabled" : "Přidávání voleb je vypnuté",
@@ -735,6 +735,8 @@ OC.L10N.register(
     "Week" : "Týden",
     "Month" : "Měsíc",
     "Year" : "Rok",
+    "Settings saved" : "Nastavení uložena",
+    "Error saving settings" : "Chyba při ukládání nastavení",
     "Text poll" : "Textová anketa",
     "Date poll" : "Datumová anketa",
     "Disallow proposals" : "Zakázat návrhy",
@@ -766,7 +768,6 @@ OC.L10N.register(
     "My archived polls" : "Moje archivované ankety",
     "Your archived polls are only accessible to you." : "Vaše archivované ankety jsou přístupné pouze vám.",
     "Administration" : "Správa",
-    "Administrative access" : "Administrativní přístup",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Ankety v tomto seznamu můžete mazat, archivovat a přebírat, ale přístup i tak není možný."
+    "Administrative access" : "Administrativní přístup"
 },
 "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;");

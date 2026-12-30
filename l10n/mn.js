@@ -346,8 +346,8 @@ OC.L10N.register(
     "Download CSV file" : "CSV файл татах",
     "Download HTML file" : "HTML файл татах",
     "Error deleting poll." : "Санал асуулга устгахад алдаа гарлаа.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Энэ нь санал асуулгыг эргүүлшгүйгээр устгах бөгөөд {username}-д мэдэгдэл очно.",
     "This will irreversibly delete the poll." : "Энэ нь санал асуулгыг бүрмөсөн устгана.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Энэ нь санал асуулгыг эргүүлшгүйгээр устгах бөгөөд {username}-д мэдэгдэл очно.",
     "OK" : "ок",
     "Add date option" : "Огнооны сонголт нэмэх",
     "Adding options is disabled" : "Сонголт нэмэх идэвхгүй болсон",
@@ -739,7 +739,6 @@ OC.L10N.register(
     "My archived polls" : "Миний архивлагдсан санал асуулгууд",
     "Your archived polls are only accessible to you." : "Таны архивлагдсан санал асуулгууд зөвхөн танд хандах боломжтой.",
     "Administration" : "Удирдлага",
-    "Administrative access" : "Удирдлагын хандалт",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Та энэ жагсаалтад байгаа санал асуулгуудыг устгах, архивлах болон хүлээн авах боломжтой, гэхдээ хандах боломжгүй хэвээр байна."
+    "Administrative access" : "Удирдлагын хандалт"
 },
 "nplurals=2; plural=(n != 1);");

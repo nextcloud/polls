@@ -364,8 +364,8 @@ OC.L10N.register(
     "Download CSV file" : "CSV olarak indir",
     "Download HTML file" : "HTML olarak indir",
     "Error deleting poll." : "Anket silinirken sorun çıktı.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Bu işlem anketi geri alınamayacak şekilde siler ve {username} kullanıcısına bildirir.",
     "This will irreversibly delete the poll." : "Bu işlem anketi geri alınamayacak şekilde siler.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Bu işlem anketi geri alınamayacak şekilde siler ve {username} kullanıcısına bildirir.",
     "OK" : "Tamam",
     "Add date option" : "Tarih seçeneği ekle",
     "Adding options is disabled" : "Seçenek ekleme özelliği kapalı",
@@ -782,7 +782,6 @@ OC.L10N.register(
     "My archived polls" : "Arşivlenmiş anketlerim",
     "Your archived polls are only accessible to you." : "Arşivlenmiş anketlerinize yalnızca siz erişebilirsiniz.",
     "Administration" : "Yönetim",
-    "Administrative access" : "Yönetici erişimi",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Bu listedeki anketleri silebilir, arşivleyebilir ve devralabilirsiniz. Ancak hala erişilemezler."
+    "Administrative access" : "Yönetici erişimi"
 },
 "nplurals=2; plural=(n > 1);");

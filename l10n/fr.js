@@ -364,8 +364,8 @@ OC.L10N.register(
     "Download CSV file" : "Télécharger le fichier CSV",
     "Download HTML file" : "Télécharger un fichier HTML",
     "Error deleting poll." : "Erreur de suppression du sondage.",
-    "This will irreversibly delete the poll and {username} will get notified." : "Cela supprimera définitivement le sondage et {username} sera notifié.",
     "This will irreversibly delete the poll." : "Cela supprimera définitivement le sondage.",
+    "This will irreversibly delete the poll and {username} will get notified." : "Cela supprimera définitivement le sondage et {username} sera notifié.",
     "OK" : "OK",
     "Add date option" : "Ajouter une option de date",
     "Adding options is disabled" : "L'ajout d'option est désactivé",
@@ -782,7 +782,6 @@ OC.L10N.register(
     "My archived polls" : "Mes sondages archivés",
     "Your archived polls are only accessible to you." : "Vous seul pouvez consulter les sondages que vous avez archivés.",
     "Administration" : "Administration",
-    "Administrative access" : "Accès administrateur",
-    "You can delete, archive and take over polls in this list, but access is still not possible." : "Vous pouvez supprimer, archiver et prendre le contrôle des sondage dans cette liste, mais l'accès est toujours impossible."
+    "Administrative access" : "Accès administrateur"
 },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

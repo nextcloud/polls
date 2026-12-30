@@ -52,6 +52,7 @@ OC.L10N.register(
     "Day" : "Dag",
     "Week" : "Week",
     "Month" : "Maand",
+    "Settings saved" : "Instellings gestoor",
     "Date poll" : "Datumpeiling",
     "Created" : "Geskep",
     "Owner" : "Eienaar",
