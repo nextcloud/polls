@@ -315,18 +315,31 @@ export const useSessionStore = defineStore('session', {
 			}
 		},
 
-		async resendInvitation() {
+		/**
+		 * Send the personal link to the external participant
+		 *
+		 * @param payload
+		 * @param payload.emailAddress is stored by the server, unless the owner does not want to ask for email addresses
+		 * @return false, if the request was replaced by a newer one
+		 * @throws {Error} if the mail could not be sent
+		 */
+		async sendPersonalLink(payload: { emailAddress: string }): Promise<boolean> {
 			if (!activeRoute.value.meta.publicVotePage) {
 				throw new Error('Not on public vote page')
 			}
 
 			try {
-				return await PublicAPI.resendInvitation(this.publicToken)
+				const { data } = await PublicAPI.sendPersonalLink(this.publicToken, payload.emailAddress)
+				this.share.user.emailAddress = data.share.user.emailAddress
+				if (data.sentResult.abortedMails.length > 0) {
+					throw new Error('Mail was not sent')
+				}
+				return true
 			} catch (error) {
 				if ((error as AxiosError)?.code === 'ERR_CANCELED') {
-					return
+					return false
 				}
-				Logger.error('Error sending invitation', {
+				Logger.error('Error sending personal link', {
 					error,
 					token: this.publicToken,
 				})
