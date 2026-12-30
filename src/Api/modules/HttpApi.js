@@ -7,6 +7,7 @@
 import axios from '@nextcloud/axios'
 import { getLanguage } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
+import { assignVoters } from '../../helpers/modules/voters.ts'
 import { useSessionStore } from '../../stores/session.ts'
 
 const axiosConfig = {
@@ -41,6 +42,15 @@ httpInstance.interceptors.request.use((config) => {
 	}
 	return config
 })
+
+// Votes only refer to their voters to keep the response small
+httpInstance.interceptors.response.use((response) => {
+	if (response.data?.voters) {
+		response.data = assignVoters(response.data)
+	}
+	return response
+})
+
 /**
  * @typedef {{ handleRequestCancellation: (subKey?: string | number) => AbortController }} CancelTokenHandlerEntry
  */

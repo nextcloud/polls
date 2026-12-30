@@ -110,13 +110,22 @@ class Vote extends EntityWithUser implements JsonSerializable {
 	/** @return PollsVote */
 	public function jsonSerialize(): array {
 		return [
+			...$this->getArrayWithoutUser(),
+			'user' => $this->getUser()->jsonSerialize(),
+		];
+	}
+
+	/**
+	 * @return array{id: int, pollId: int, optionText: string, answer: string, deleted: int, optionId: ?int, answerSymbol: string}
+	 */
+	public function getArrayWithoutUser(): array {
+		return [
 			'id' => $this->getId(),
 			'pollId' => $this->getPollId(),
 			'optionText' => $this->getVoteOptionText(),
 			'answer' => $this->getVoteAnswer(),
 			'deleted' => $this->getDeleted(),
 			'optionId' => $this->getOptionId(),
-			'user' => $this->getUser()->jsonSerialize(),
 			'answerSymbol' => $this->getAnswerSymbol(),
 		];
 	}

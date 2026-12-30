@@ -73,7 +73,7 @@ class OptionController extends BaseController {
 				Sequence::fromArray($sequence),
 			),
 			['options' => $this->optionService->list($pollId)],
-			['votes' => $this->voteService->list($pollId)],
+			$this->voteService->listWithVoters($pollId),
 		),
 			Http::STATUS_CREATED);
 	}

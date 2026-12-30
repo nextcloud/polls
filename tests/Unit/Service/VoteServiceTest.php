@@ -235,6 +235,60 @@ class VoteServiceTest extends UnitTestCase {
 
 	// --- deleteUserFromPoll ---
 
+	/**
+	 * @return array{array<string, mixed>[], array<string, mixed>[]} Votes with users and the votes with assigned voters
+	 */
+	private function getBothLists(): array {
+		$votes = json_decode(json_encode($this->voteService->list($this->poll->getId())), true);
+		$result = json_decode(json_encode($this->voteService->listWithVoters($this->poll->getId())), true);
+		$userIds = array_column($result['voters'], 'id');
+		$this->assertCount(2, $result['voters']);
+		$this->assertSame(array_unique($userIds), $userIds);
+
+		$assigned = array_map(static function (array $vote) use ($result): array {
+			$vote['user'] = $result['voters'][$vote['voter']];
+			unset($vote['voter']);
+			return $vote;
+		}, $result['votes']);
+
+		return [$votes, $assigned];
+	}
+
+	private function addVotesOfTwoUsers(): void {
+		$secondOption = $this->optionService->add($this->poll->getId(), (new SimpleOption())->setText('Second option'));
+		foreach ([$this->option, $secondOption] as $option) {
+			$this->loginAsOwner();
+			$this->voteService->set($option->getId(), Vote::VOTE_YES);
+			$this->loginAsExternalUser();
+			$this->voteService->set($option->getId(), Vote::VOTE_EVENTUALLY);
+		}
+	}
+
+	public function testVotersAreListedOnce(): void {
+		$this->addVotesOfTwoUsers();
+
+		foreach ([$this->loginAsOwner(...), $this->loginAsExternalUser(...)] as $login) {
+			$login();
+			[$votes, $assigned] = $this->getBothLists();
+			$this->assertCount(4, $votes);
+			$this->assertEquals($votes, $assigned);
+		}
+	}
+
+	public function testVotersStayAnonymous(): void {
+		$this->addVotesOfTwoUsers();
+		$this->poll->setAnonymous(-1);
+		$this->poll = $this->pollMapper->update($this->poll);
+
+		$this->loginAsOwner();
+		[$votes, $assigned] = $this->getBothLists();
+		$this->assertEquals($votes, $assigned);
+		$this->assertStringNotContainsString(
+			self::EXTERNAL_USER_ID,
+			json_encode($this->voteService->listWithVoters($this->poll->getId())),
+		);
+	}
+
 	public function testOwnerCanDeleteOwnVotesFromPoll(): void {
 		$this->voteService->set($this->option->getId(), Vote::VOTE_YES);
 		$userId = null;
