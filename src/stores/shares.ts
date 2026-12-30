@@ -5,7 +5,7 @@
 
 import type { AxiosError } from '@nextcloud/axios'
 import type { SentResults } from '../Api/modules/shares.ts'
-import type { User } from '../Types/index.ts'
+import type { UserSearchResult } from '../Types/index.ts'
 import type {
 	PublicPollEmailConditions,
 	Share,
@@ -105,7 +105,7 @@ export const useSharesStore = defineStore('shares', {
 			}
 		},
 
-		async add(user: User, purpose: SharePurpose = 'poll'): Promise<void> {
+		async add(user: UserSearchResult, purpose: SharePurpose = 'poll'): Promise<void> {
 			let pollOrPollGroupId: number
 
 			if (purpose === 'pollGroup') {

@@ -5,7 +5,7 @@
 
 <script setup lang="ts">
 import type { AxiosError } from '@nextcloud/axios'
-import type { ISearchType, User } from '../../Types/index.ts'
+import type { ISearchType, UserSearchResult } from '../../Types/index.ts'
 
 import { t } from '@nextcloud/l10n'
 import debounce from 'lodash/debounce'
@@ -30,7 +30,7 @@ const {
 
 const emit = defineEmits(['userSelected'])
 
-const users = shallowRef<User[]>([])
+const users = shallowRef<UserSearchResult[]>([])
 const isLoading = ref(false)
 
 const loadUsersAsync = debounce(async function(query: string) {
@@ -54,7 +54,7 @@ const loadUsersAsync = debounce(async function(query: string) {
 	}
 }, 250)
 
-async function optionSelected(user: User) {
+async function optionSelected(user: UserSearchResult) {
 	emit('userSelected', user)
 }
 
@@ -70,7 +70,7 @@ const selectProps = {
 	dropdownShouldOpen: () => users.value.length > 0,
 	label: 'displayName',
 	// ids are only unique per type, i.e. there is a user and a group named admin
-	getOptionKey: (user: User) => `${user.type}:${user.id}`,
+	getOptionKey: (user: UserSearchResult) => `${user.type}:${user.id}`,
 }
 </script>
 

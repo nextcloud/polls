@@ -337,6 +337,26 @@ class UserBase implements JsonSerializable {
 	}
 
 	/**
+	 * Reduced user array for the results of the user search
+	 *
+	 * Must not contain anything, that requires additional lookups per user, i.e. the
+	 * groups (for isAdmin), because this is expensive for user backends like LDAP
+	 */
+	public function getSearchResultArray(): array {
+		return	[
+			'displayName' => $this->getDisplayName(),
+			'emailAddress' => $this->getEmailAddress(),
+			'id' => $this->getId(),
+			'isGuest' => $this->getIsGuest(),
+			'isNoUser' => $this->getIsNoUser(),
+			'subname' => $this->getSubName(),
+			'type' => $this->getType(),
+			'user' => $this->getInternalUserId(),
+			'userId' => $this->getId(),
+		];
+	}
+
+	/**
 	 * privacy and anonymizing section
 	 */
 

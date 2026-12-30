@@ -9,15 +9,38 @@ declare(strict_types=1);
 namespace OCA\Polls\Model\Settings;
 
 use OCA\Polls\UserSession;
+use OCP\Constants;
 use OCP\IAppConfig;
+use OCP\IConfig;
 
 class SystemSettings {
 	/** @psalm-suppress PossiblyUnusedMethod */
 	public function __construct(
 		private IAppConfig $appConfig,
+		private IConfig $config,
 		private UserSession $userSession,
 	) {
 	}
+
+	/** Getters for system settings regarding the search for users, same as used by the files app */
+	/**
+	 * Maximum number of results per type
+	 */
+	public function getMaxSearchResults(): int {
+		$maxResults = $this->config->getSystemValueInt(
+			'sharing.maxAutocompleteResults',
+			Constants::SHARING_MAX_AUTOCOMPLETE_RESULTS_DEFAULT,
+		);
+		return $maxResults > 0 ? $maxResults : Constants::SHARING_MAX_AUTOCOMPLETE_RESULTS_DEFAULT;
+	}
+
+	/**
+	 * Minimum length of the search string
+	 */
+	public function getMinSearchLength(): int {
+		return $this->config->getSystemValueInt('sharing.minSearchStringLength', 0);
+	}
+
 	/** Getters for core settings regarding share creation */
 	/**
 	 * Permission to create shares is controlled by core settings

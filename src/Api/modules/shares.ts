@@ -5,7 +5,7 @@ import type {
 	SharePurpose,
 	ShareType,
 } from '../../stores/shares.types'
-import type { User } from '../../Types/index.ts'
+import type { UserSearchResult } from '../../Types/index.ts'
 
 /**
  * SPDX-FileCopyrightText: 2022 Nextcloud contributors
@@ -38,7 +38,7 @@ const shares = {
 
 	addUserShare(
 		pollOrPollGroupId: number,
-		user: User,
+		user: UserSearchResult,
 		purpose: SharePurpose = 'poll',
 	): Promise<AxiosResponse<{ share: Share }>> {
 		// make purpose lower case
