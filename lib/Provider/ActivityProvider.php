@@ -11,6 +11,9 @@ namespace OCA\Polls\Provider;
 use OCA\Polls\AppInfo\Application;
 use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Db\UserMapper;
+use OCA\Polls\Model\DateInterval;
+use OCA\Polls\Model\DateTimeImmutable;
+use OCA\Polls\Model\DateTimeIntervalText;
 use OCA\Polls\Model\User\Console;
 use OCA\Polls\Model\User\Ghost;
 use OCA\Polls\Model\UserBase;
@@ -20,6 +23,7 @@ use OCP\Activity\IEvent;
 use OCP\Activity\IEventMerger;
 use OCP\Activity\IManager as ActivityManager;
 use OCP\Activity\IProvider;
+use OCP\IDateTimeZone;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
@@ -28,6 +32,8 @@ use OCP\L10N\IFactory;
  * @psalm-suppress UnusedClass
  */
 class ActivityProvider implements IProvider {
+	private const ISO_DATE_TIME = '\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}';
+
 	public function __construct(
 		protected ActivityManager $activityManager,
 		protected ActivityService $activityService,
@@ -37,6 +43,7 @@ class ActivityProvider implements IProvider {
 		protected ShareMapper $shareMapper,
 		protected IL10N $l10n,
 		protected UserMapper $userMapper,
+		protected IDateTimeZone $dateTimeZone,
 	) {
 	}
 
@@ -84,7 +91,7 @@ class ActivityProvider implements IProvider {
 		];
 	}
 
-	private function patchParameters(array $parameters) : array {
+	private function patchParameters(array $parameters, string $userId) : array {
 		// add an ugly fix, because there are some activities that have misconfigured poll references
 		// the poll can exist as $parameters['poll'] or as $parameters['pollTitle']
 		// fix it to $parameters['pollTitle'] for consistency
@@ -94,11 +101,35 @@ class ActivityProvider implements IProvider {
 			$parameters['pollTitle'] = $parameters['poll'];
 		}
 
+		if (isset($parameters['optionTitle']['name'])) {
+			$parameters['optionTitle']['name'] = $this->getLocalizedOptionTitle($parameters['optionTitle']['name'], $userId);
+		}
+
 		return $parameters;
 	}
 
+	/**
+	 * The title of a date option is stored as "<start>" or "<start> - <end>" with ISO 8601 timestamps
+	 * Display it in the language and time zone of the user, who gets the activity
+	 */
+	private function getLocalizedOptionTitle(string $title, string $userId): string {
+		if (!preg_match('/^(' . self::ISO_DATE_TIME . ')(?: - (' . self::ISO_DATE_TIME . '))?$/', $title, $matches)) {
+			return $title;
+		}
+
+		/** @psalm-suppress TooManyArguments The user is supported since Nextcloud 32, Nextcloud 31 uses the current user */
+		$timeZone = $this->dateTimeZone->getTimeZone(false, $userId !== '' ? $userId : null);
+		$start = (new DateTimeImmutable($matches[1]))->setTimezone($timeZone);
+		$end = (new DateTimeImmutable($matches[2] ?? $matches[1]))->setTimezone($timeZone);
+
+		return (new DateTimeIntervalText($this->l10n, true))
+			->setStartDateTime($start)
+			->setInterval(new DateInterval($start->diff($end)->format('P%yY%mM%dDT%hH%iM%sS')))
+			->getLocalizedDateTimeString();
+	}
+
 	protected function setSubjects(IEvent $event, string $subject): void {
-		$parameters = $this->patchParameters($event->getSubjectParameters());
+		$parameters = $this->patchParameters($event->getSubjectParameters(), $event->getAffectedUser());
 
 		$parameters['actor'] = $this->getActorParameter($event);
 
