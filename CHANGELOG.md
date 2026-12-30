@@ -36,6 +36,7 @@ All notable changes to this project will be documented in this file.
  - No activity was published, if a logged in user was automatically registered via a public share
  - Activities for comments, deleted votes and restored options and shares were missing in the polls filter
  - Activities could not be displayed, if somebody else changed the label of a share
+ - Activities displayed dates of options in a technical format
  - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
  - Invitations sent via API did not trigger a notification
