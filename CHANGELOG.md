@@ -52,6 +52,7 @@ All notable changes to this project will be documented in this file.
  - The text of options could be changed via API, although somebody already voted
  - Unclear error message, if a vote was rejected by a limit, and rejected votes were still displayed
  - Votes in public polls, which were rejected by a limit, resulted in a server error
+ - Avatars kept their colors after switching between light and dark theme
  - Do not report any actions of participants in locked anonymous polls, neither as activity nor by mail
  - Report actions of participants in anonymous polls to the owner only
  - Registered participants of public polls were remembered for 12 hours instead of 30 days or not at all

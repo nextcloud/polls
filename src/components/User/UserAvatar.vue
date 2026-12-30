@@ -6,6 +6,7 @@
 <script setup lang="ts">
 import type { User, VirtualUserItemType } from '../../Types/index.ts'
 
+import { useIsDarkTheme } from '@nextcloud/vue/composables/useIsDarkTheme'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
@@ -26,6 +27,7 @@ const {
 } = defineProps<Props>()
 
 const route = useRoute()
+const isDarkTheme = useIsDarkTheme()
 
 interface Props {
 	hideStatus?: boolean
@@ -77,7 +79,9 @@ const iconTypeComponent = computed(() => {
 </script>
 
 <template>
+	<!-- NcAvatar loads the image only once, the key replaces it after switching the theme -->
 	<NcAvatar
+		:key="String(isDarkTheme)"
 		v-bind="$attrs"
 		:isGuest="computedIsGuest"
 		:isNoUser="user.isNoUser"
