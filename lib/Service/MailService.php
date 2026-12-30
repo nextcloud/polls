@@ -23,7 +23,10 @@ use OCA\Polls\Exceptions\NoEmailAddress;
 use OCA\Polls\Helper\Anonymity;
 use OCA\Polls\Model\Mail\ConfirmationMail;
 use OCA\Polls\Model\Mail\InvitationMail;
+use OCA\Polls\Model\Mail\MailBase;
 use OCA\Polls\Model\Mail\NotificationMail;
+use OCA\Polls\Model\Mail\PersonalLinkMail;
+use OCA\Polls\Model\Mail\RegistrationMail;
 use OCA\Polls\Model\Mail\ReminderMail;
 use OCA\Polls\Model\ReminderDeadline;
 use OCA\Polls\Model\SentResult;
@@ -202,30 +205,65 @@ class MailService {
 
 	public function sendInvitation(Share $share, SentResult &$sentResult = new SentResult()): SentResult {
 		foreach ($share->resolveUser()->getMembers() as $recipient) {
-			$invitation = new InvitationMail($recipient->getId(), $share);
-
-			try {
-				$invitation->send();
-				$sentResult->AddSentMail($recipient);
-
-			} catch (InvalidEmailAddress $e) {
-				$sentResult->AddAbortedMail($recipient, SentResult::INVALID_EMAIL_ADDRESS);
-				$this->logger->warning('Invalid or no email address for invitation', ['recipient' => json_encode($recipient)]);
-
-			} catch (\Exception $e) {
-				$sentResult->AddAbortedMail($recipient);
-
-				$this->logger->error('Error sending invitation', [
-					'recipient' => json_encode($recipient),
-					'exception' => $e,
-				]);
-			}
+			$this->sendPersonalMail(new InvitationMail($recipient->getId(), $share), $sentResult);
 		}
 
-		$share->setInvitationSent(time());
-		$this->shareMapper->update($share);
+		$this->setInvitationSent($share);
 
 		return $sentResult;
+	}
+
+	/**
+	 * Confirm the registration to an external participant and send the personal link
+	 */
+	public function sendRegistration(Share $share): void {
+		$this->sendPersonalMail(new RegistrationMail($share->getUserId(), $share->getPollIdOrFail()), new SentResult());
+		$this->setInvitationSent($share);
+	}
+
+	/**
+	 * Send the personal link to an external participant
+	 *
+	 * @param string $emailAddress Send the mail to this address instead of the stored one
+	 */
+	public function sendPersonalLink(Share $share, string $emailAddress = ''): SentResult {
+		$sentResult = new SentResult();
+		$this->sendPersonalMail(new PersonalLinkMail($share->getUserId(), $share->getPollIdOrFail(), $emailAddress), $sentResult);
+
+		return $sentResult;
+	}
+
+	private function setInvitationSent(Share $share): void {
+		$share->setInvitationSent(time());
+		$this->shareMapper->update($share);
+	}
+
+	/**
+	 * Send a mail containing a personal link and add the result to $sentResult
+	 */
+	private function sendPersonalMail(MailBase $mail, SentResult $sentResult): void {
+		$recipient = $mail->getRecipient();
+
+		try {
+			$mail->send();
+			$sentResult->AddSentMail($recipient);
+
+		} catch (InvalidEmailAddress $e) {
+			$sentResult->AddAbortedMail($recipient, SentResult::INVALID_EMAIL_ADDRESS);
+			$this->logger->warning('Invalid or no email address for {mail}', [
+				'mail' => $mail::class,
+				'recipient' => json_encode($recipient),
+			]);
+
+		} catch (\Exception $e) {
+			$sentResult->AddAbortedMail($recipient);
+
+			$this->logger->error('Error sending {mail}', [
+				'mail' => $mail::class,
+				'recipient' => json_encode($recipient),
+				'exception' => $e,
+			]);
+		}
 	}
 
 	public function sendAutoReminder(): void {

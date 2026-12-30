@@ -256,13 +256,17 @@ const publicPoll = {
 		})
 	},
 
-	resendInvitation(shareToken: string): Promise<AxiosResponse<{ share: Share, sentResult: SentResults }>> {
+	sendPersonalLink(
+		shareToken: string,
+		emailAddress: string,
+	): Promise<AxiosResponse<{ share: Share, sentResult: SentResults }>> {
 		return httpInstance.request({
 			method: 'POST',
 			url: `s/${shareToken}/resend`,
+			data: { emailAddress },
 			params: { time: +new Date() },
 			signal: cancelTokenHandlerObject[
-				this.resendInvitation.name
+				this.sendPersonalLink.name
 			].handleRequestCancellation().signal,
 		})
 	},

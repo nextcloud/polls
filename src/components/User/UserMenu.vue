@@ -129,18 +129,18 @@ async function deleteEmailAddress() {
 /**
  *
  */
-async function resendInvitation() {
+async function sendPersonalLink() {
+	const { emailAddress } = sessionStore.share.user
 	try {
-		const response = await sessionStore.resendInvitation()
-		if (response) {
-			showSuccess(t('polls', 'Invitation resent to {emailAddress}', {
-				emailAddress: response.data.share.user.emailAddress,
-			}))
+		if (await sessionStore.sendPersonalLink({ emailAddress })) {
+			showSuccess(t('polls', 'Your personal link was sent to {emailAddress}', { emailAddress }))
 		}
-	} catch {
-		showError(t('polls', 'Mail could not be resent to {emailAddress}', {
-			emailAddress: sessionStore.share.user.emailAddress,
-		}))
+	} catch (error) {
+		if (isRateLimited(error)) {
+			showRateLimitError()
+			return
+		}
+		showError(t('polls', 'Your personal link could not be sent to {emailAddress}', { emailAddress }))
 	}
 }
 
@@ -414,7 +414,7 @@ async function submitEmail() {
 			:name="t('polls', 'Get your personal link per mail')"
 			:aria-label="t('polls', 'Get your personal link per mail')"
 			:disabled="!sessionStore.share.user.emailAddress"
-			@click="resendInvitation()">
+			@click="sendPersonalLink()">
 			<template #icon>
 				<SendLinkPerEmailIcon />
 			</template>

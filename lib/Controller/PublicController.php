@@ -15,7 +15,6 @@ use OCA\Polls\Exceptions\Exception;
 use OCA\Polls\Exceptions\InsufficientAttributesException;
 use OCA\Polls\Helper\AssetLoader;
 use OCA\Polls\Helper\Teaser;
-use OCA\Polls\Model\SentResult;
 use OCA\Polls\Model\Sequence;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Model\SimpleOption;
@@ -61,7 +60,6 @@ class PublicController extends BaseController {
 		private AppSettings $appSettings,
 		private CommentService $commentService,
 		private Defaults $defaults,
-		private MailService $mailService,
 		private OptionService $optionService,
 		private PollService $pollService,
 		private ShareService $shareService,
@@ -552,20 +550,22 @@ class PublicController extends BaseController {
 	}
 
 	/**
-	 * Sent invitation mails for a share
-	 * Additionally send notification via notifications
+	 * Send the personal link to an external participant
 	 * @param string $token Share token
+	 * @param string $emailAddress Send the link to this address instead of the stored one
 	 */
 	#[PublicPage]
 	#[ShareTokenRequired]
+	#[AnonRateLimit(limit: Application::PUBLIC_RATE_LIMIT, period: Application::PUBLIC_RATE_LIMIT_PERIOD)]
 	#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
 	#[FrontpageRoute(verb: 'POST', url: '/s/{token}/resend')]
-	public function resendInvitation(string $token): JSONResponse {
-		$share = $this->shareService->getEffectiveShare($token);
-		$sentResult = new SentResult();
-		return $this->response(fn () => [
-			'share' => $share,
-			'sentResult' => $this->mailService->sendInvitation($share, $sentResult),
-		]);
+	public function sendPersonalLink(string $token, string $emailAddress = ''): JSONResponse {
+		return $this->response(function () use ($token, $emailAddress): array {
+			$share = $this->shareService->getEffectiveShare($token);
+			return [
+				'sentResult' => $this->shareService->sendPersonalLink($share, $emailAddress),
+				'share' => $share,
+			];
+		});
 	}
 }

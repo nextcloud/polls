@@ -42,7 +42,8 @@ All notable changes to this project will be documented in this file.
  - Activities displayed dates of options in a technical format
  - Activities did not show the name of the group, if a poll was shared with a group
  - Comments, options and votes of deleted users were not anonymized on SQLite
- - No invitation mail was sent after successful registration with email address
+ - No mail with the personal link was sent after successful registration with email address
+ - External participants got an invitation instead of a mail with their personal link, if they requested it
  - Invitations sent via API did not trigger a notification
  - Automatic reminders were marked as sent long before the deadline and never sent, running polls are repaired
  - Automatic reminders failed for external participants with unknown time zone

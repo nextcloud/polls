@@ -275,6 +275,31 @@ class ShareService {
 	}
 
 	/**
+	 * Send the personal link to an external participant
+	 *
+	 * @param string $emailAddress Send the link to this address. It is stored in the share, unless the owner
+	 *                             chose not to ask for email addresses. Empty: use the stored address
+	 * @throws InvalidShareTypeException if share type is not external
+	 * @throws InvalidEmailAddress if email address is not valid
+	 */
+	public function sendPersonalLink(Share $share, string $emailAddress = ''): SentResult {
+		if ($share->getType() !== Share::TYPE_EXTERNAL) {
+			throw new InvalidShareTypeException('The personal link can only be sent for external shares.');
+		}
+
+		MailService::validateEmailAddress($emailAddress, true);
+
+		if ($emailAddress !== ''
+			&& $emailAddress !== $share->getEmailAddress()
+			&& $share->getPublicPollEmail() !== Share::EMAIL_DISABLED
+		) {
+			$this->setEmailAddress($share, $emailAddress);
+		}
+
+		return $this->mailService->sendPersonalLink($share, $emailAddress);
+	}
+
+	/**
 	 * Set displayName of personal share
 	 *
 	 * @return Share
@@ -647,8 +672,12 @@ class ShareService {
 
 		$displayName = $this->systemService->validatePublicUsername($displayName, share: $this->share);
 
-		if ($this->share->getPublicPollEmail() !== Share::EMAIL_DISABLED) {
-			MailService::validateEmailAddress($emailAddress, $this->share->getPublicPollEmail() !== Share::EMAIL_MANDATORY);
+		$publicPollEmail = $this->share->getPublicPollEmail();
+
+		if ($publicPollEmail === Share::EMAIL_DISABLED) {
+			$emailAddress = '';
+		} else {
+			MailService::validateEmailAddress($emailAddress, $publicPollEmail !== Share::EMAIL_MANDATORY);
 		}
 
 		$language = $this->systemService->getGenericLanguage();
@@ -660,11 +689,14 @@ class ShareService {
 			$user,
 			$user->getEmailAddress() === '',
 		);
+		// The personal share has to know, whether an email address may be stored
+		$this->share->setPublicPollEmail($publicPollEmail);
+		$this->share = $this->shareMapper->update($this->share);
 		$this->eventDispatcher->dispatchTyped(new ShareRegistrationEvent($this->share, $publicShareId));
 
 		try {
 			if (!$this->share->getInvitationSent()) {
-				$this->mailService->sendInvitation($this->share);
+				$this->mailService->sendRegistration($this->share);
 			}
 		} catch (\Exception $e) {
 			$this->logger->error('Error sending Mail', ['emailAddress' => $this->share->getEmailAddress()]);

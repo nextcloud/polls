@@ -201,6 +201,15 @@ class UserBase implements JsonSerializable {
 		return $this->getDescription();
 	}
 
+	/**
+	 * Get a copy of this user with another email address, the user itself remains unchanged
+	 */
+	public function withEmailAddress(string $emailAddress): static {
+		$user = clone $this;
+		$user->emailAddress = $emailAddress;
+		return $user;
+	}
+
 	public function getEmailAddress(): string {
 		return $this->emailAddress;
 	}
