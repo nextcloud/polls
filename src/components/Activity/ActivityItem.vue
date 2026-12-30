@@ -68,6 +68,7 @@ const message = computed(() => {
 			case 'addressbook-contact':
 			case 'email':
 			case 'guest':
+			case 'user-group':
 				parameters[key] = {
 					component: GuestBubble,
 					props: {
