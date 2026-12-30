@@ -51,6 +51,7 @@ All notable changes to this project will be documented in this file.
  - Registered participants of public polls were remembered for 12 hours instead of 30 days or not at all
 
 ### Changes
+ - Polls with many options and participants, the poll list and the search load a lot faster, especially on large installations
  - Cloning date options shows a preview and uses the same inputs as adding date options
 
 ## [9.3.0] - 2026-09-16
