@@ -59,6 +59,34 @@ class VoteService {
 		return $votes;
 	}
 
+	/**
+	 * Read all votes of a poll for the frontend
+	 *
+	 * Every voter is included only once, because repeating the user for every single vote
+	 * results in huge responses. `voter` is the position in the list of voters.
+	 * The user id must not be used as reference, it could be a hidden one of an anonymous poll.
+	 *
+	 * @return array{votes: list<array>, voters: list<array>}
+	 */
+	public function listWithVoters(int $pollId): array {
+		$votes = [];
+		$voters = [];
+		$positions = [];
+
+		foreach ($this->list($pollId) as $vote) {
+			$userId = $vote->getUserId();
+
+			if (!isset($positions[$userId])) {
+				$positions[$userId] = count($voters);
+				$voters[] = $vote->getUser()->jsonSerialize();
+			}
+
+			$votes[] = [...$vote->getArrayWithoutUser(), 'voter' => $positions[$userId]];
+		}
+
+		return ['votes' => $votes, 'voters' => $voters];
+	}
+
 	private function checkVoteLimit(Option $option): void {
 		// check, if the optionlimit is reached or exceeded, if one is set
 		if ($option->getIsLockedByOptionLimit()) {

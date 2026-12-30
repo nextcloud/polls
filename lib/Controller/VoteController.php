@@ -40,7 +40,7 @@ class VoteController extends BaseController {
 	#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
 	#[FrontpageRoute(verb: 'GET', url: '/poll/{pollId}/votes')]
 	public function list(int $pollId): JSONResponse {
-		return $this->response(fn () => ['votes' => $this->voteService->list($pollId)]);
+		return $this->response(fn () => $this->voteService->listWithVoters($pollId));
 	}
 
 	/**
@@ -60,7 +60,7 @@ class VoteController extends BaseController {
 			return [
 				'vote' => $vote,
 				'options' => $this->optionService->list($option->getPollId()),
-				'votes' => $this->voteService->list($option->getPollId())
+				...$this->voteService->listWithVoters($option->getPollId()),
 			];
 		});
 	}
@@ -78,7 +78,7 @@ class VoteController extends BaseController {
 		$this->voteService->deleteUserFromPoll($pollId, $userId);
 		return $this->response(fn () => [
 			'options' => $this->optionService->list($pollId),
-			'votes' => $this->voteService->list($pollId)
+			...$this->voteService->listWithVoters($pollId),
 		]);
 	}
 
@@ -95,7 +95,7 @@ class VoteController extends BaseController {
 		return $this->response(fn () => [
 			'poll' => $this->pollService->get($pollId),
 			'options' => $this->optionService->list($pollId),
-			'votes' => $this->voteService->list($pollId)
+			...$this->voteService->listWithVoters($pollId),
 		]);
 	}
 }

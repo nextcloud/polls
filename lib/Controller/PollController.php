@@ -95,7 +95,8 @@ class PollController extends BaseController {
 	 * psalm-return JSONResponse<array{
 	 * 	poll: Poll,
 	 * 	options: array<int, Option>,
-	 * 	votes: array<int, Vote>,
+	 * 	votes: array<int, array>,
+	 * 	voters: array<int, User>,
 	 *  comments: array<int, Comment>,
 	 *  shares: array<int, Share>,
 	 *  subscribed: Subscription|null
@@ -112,7 +113,7 @@ class PollController extends BaseController {
 	private function getFullPoll(int $pollId): array {
 		$poll = $this->pollService->get($pollId);
 		$options = $this->optionService->list($pollId);
-		$votes = $this->voteService->list($pollId);
+		$votes = $this->voteService->listWithVoters($pollId);
 		$comments = $this->commentService->list($pollId);
 		$shares = $this->shareService->list($pollId);
 		$subscribed = $this->subscriptionService->get($pollId);
@@ -120,7 +121,7 @@ class PollController extends BaseController {
 		return [
 			'poll' => $poll,
 			'options' => $options,
-			'votes' => $votes,
+			...$votes,
 			'comments' => $comments,
 			'shares' => $shares,
 			'subscribed' => $subscribed,

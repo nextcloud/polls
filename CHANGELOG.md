@@ -54,6 +54,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
  - Polls with many options and participants, the poll list and the search load a lot faster, especially on large installations
+ - Less data is transferred, when loading and saving votes
  - Cloning date options shows a preview and uses the same inputs as adding date options
  - Admins can archive, delete, transfer and take over all polls in the administration list, even if they have access to them
 

@@ -215,9 +215,7 @@ class PublicController extends BaseController {
 	#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
 	#[FrontpageRoute(verb: 'GET', url: '/s/{token}/votes')]
 	public function getVotes(): JSONResponse {
-		return $this->response(fn () => [
-			'votes' => $this->voteService->list($this->userSession->getShare()->getPollIdOrFail())
-		]);
+		return $this->response(fn () => $this->voteService->listWithVoters($this->userSession->getShare()->getPollIdOrFail()));
 	}
 
 	/**
@@ -233,7 +231,7 @@ class PublicController extends BaseController {
 		return $this->response(fn () => [
 			'poll' => $this->pollService->get($pollId),
 			'options' => $this->optionService->list($pollId),
-			'votes' => $this->voteService->list($pollId)
+			...$this->voteService->listWithVoters($pollId),
 		]);
 	}
 
@@ -250,7 +248,7 @@ class PublicController extends BaseController {
 		return $this->response(fn () => [
 			'poll' => $this->pollService->get($pollId),
 			'options' => $this->optionService->list($pollId),
-			'votes' => $this->voteService->list($pollId)
+			...$this->voteService->listWithVoters($pollId),
 		]);
 	}
 
@@ -297,7 +295,7 @@ class PublicController extends BaseController {
 				Sequence::fromArray($sequence),
 			),
 			['options' => $this->optionService->list($pollId)],
-			['votes' => $this->voteService->list($pollId)],
+			$this->voteService->listWithVoters($pollId),
 		), Http::STATUS_CREATED);
 	}
 
@@ -345,7 +343,7 @@ class PublicController extends BaseController {
 			'vote' => $this->voteService->set($optionId, $setTo),
 			'poll' => $this->pollService->get($option->getPollId()),
 			'options' => $this->optionService->list($option->getPollId()),
-			'votes' => $this->voteService->list($option->getPollId())
+			...$this->voteService->listWithVoters($option->getPollId()),
 		]);
 	}
 
