@@ -12,6 +12,7 @@ use OCA\Polls\Db\Option;
 use OCA\Polls\Db\OptionMapper;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
+use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Db\Vote;
 use OCA\Polls\Db\VoteMapper;
 use OCA\Polls\Event\VotesDeletedEvent;
@@ -29,6 +30,7 @@ class VoteService {
 		private IEventDispatcher $eventDispatcher,
 		private OptionMapper $optionMapper,
 		private PollMapper $pollMapper,
+		private UserMapper $userMapper,
 		private Vote $vote,
 		private VoteMapper $voteMapper,
 		private UserSession $userSession,
@@ -47,6 +49,8 @@ class VoteService {
 		try {
 			$poll->request(Poll::PERMISSION_POLL_RESULTS_VIEW);
 			$votes = $this->voteMapper->findByPoll($pollId);
+			$userIds = array_unique(array_map(static fn (Vote $vote): string => $vote->getUserId(), $votes));
+			$this->userMapper->preloadParticipantShares($pollId, $userIds);
 		} catch (ForbiddenException $e) {
 			// Just return the participants votes, no further anoymizing or obfuscating is nessecary
 			$votes = $this->voteMapper->findByPollAndUser($pollId, ($this->userSession->getCurrentUserId()));

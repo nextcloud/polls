@@ -36,6 +36,8 @@ abstract class EntityWithUser extends Entity {
 	protected int $pollExpire = 0;
 	protected ?string $shareType = '';
 
+	private static ?UserSession $currentUserSession = null;
+
 	public function __construct() {
 		// joined Attributes
 		$this->addType('anonymized', 'integer');
@@ -43,12 +45,19 @@ abstract class EntityWithUser extends Entity {
 	}
 
 	/**
+	 * Keep the user session, because the lookup in the container is expensive
+	 * and needed several times for every single entity of a list
+	 */
+	private static function getUserSession(): UserSession {
+		return self::$currentUserSession ??= Container::queryClass(UserSession::class);
+	}
+
+	/**
 	 * Is the current user the owner of the entity
 	 * @return bool
 	 */
 	public function getCurrentUserIsEntityUser(): bool {
-		$userSession = Container::queryClass(UserSession::class);
-		return $userSession->getCurrentUserId() === $this->getUserId();
+		return self::getUserSession()->getCurrentUserId() === $this->getUserId();
 	}
 
 	protected function getEntityAnonymization(): bool {
@@ -62,8 +71,7 @@ abstract class EntityWithUser extends Entity {
 			return true;
 		}
 
-		$userSession = Container::queryClass(UserSession::class);
-		if ($this->getPollOwnerId() === $userSession->getCurrentUserId()) {
+		if ($this->getPollOwnerId() === self::getUserSession()->getCurrentUserId()) {
 			// if the current user is the poll owner, don't anonymize the entity
 			return false;
 		}

@@ -463,6 +463,16 @@ class UserBase implements JsonSerializable {
 	}
 
 	/**
+	 * returns the ids of all groups the user is member of
+	 * Only valid for User, empty for other user types
+	 *
+	 * @return string[]
+	 */
+	public function getGroupIds(): array {
+		return [];
+	}
+
+	/**
 	 * returns true, if the user is member of one of the requested groups
 	 * Only valid for User, false for other user types
 	 */
