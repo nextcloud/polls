@@ -196,6 +196,18 @@ class OptionMapper extends QBMapperWithUser {
 	}
 
 	/**
+	 * Purge the deleted option, which has the same date or text as the given one and would block it
+	 */
+	public function purgeDeletedDuplicate(Option $option): void {
+		$query = $this->db->getQueryBuilder();
+		$query->delete($this->getTableName())
+			->where($query->expr()->eq('poll_id', $query->createNamedParameter($option->getPollId(), IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->eq('poll_option_hash', $query->createNamedParameter($option->getPollOptionHash(), IQueryBuilder::PARAM_STR)))
+			->andWhere($query->expr()->gt('deleted', $query->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+		$query->executeStatement();
+	}
+
+	/**
 	 * Build the enhanced query with joined tables
 	 * @param bool $hideResults Whether poll results are defined as beeing hidden
 	 *                          injects the poll permission allowdSeeResults into the query

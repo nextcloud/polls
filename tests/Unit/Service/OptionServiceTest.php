@@ -297,6 +297,26 @@ class OptionServiceTest extends UnitTestCase {
 		$this->assertSame([0, 1, 0, 1], $votes($this->optionService->shift($pollId, -1, 'week')));
 	}
 
+	/**
+	 * A deleted date stays in the database for some hours
+	 */
+	#[DataProvider('timeZones')]
+	public function testShiftToDeletedDate(string $timeZone): void {
+		$pollId = $this->datePoll->getId();
+		$add = fn (string $date): Option => $this->optionService->add($pollId, (new SimpleOption())->setDateTime($date));
+		$add('2027-02-01T18:00:00+01:00');
+		$deleted = $add('2027-02-08T18:00:00+01:00');
+		$this->vote($deleted);
+		$this->optionService->delete($deleted->getId());
+		Server::get(UserSession::class)->setClientTimeZone($timeZone);
+
+		$shifted = array_values($this->optionService->shift($pollId, 1, 'week'));
+
+		$this->assertCount(1, $shifted);
+		$this->assertSame(strtotime('2027-02-08T18:00:00+01:00'), $shifted[0]->getTimestamp());
+		$this->assertSame(1, $shifted[0]->getVotesYes());
+	}
+
 	public static function timeZones(): array {
 		return [['Europe/Berlin'], ['UTC'], ['America/New_York']];
 	}

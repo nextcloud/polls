@@ -365,6 +365,7 @@ class OptionService {
 		foreach ($options as $option) {
 			$option->shiftOption($step, $unit, $timezone);
 			$option->adoptNotation($votedTexts);
+			$this->optionMapper->purgeDeletedDuplicate($option);
 			$this->optionMapper->update($option);
 		}
 
