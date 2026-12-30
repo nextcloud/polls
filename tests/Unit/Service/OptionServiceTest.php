@@ -26,6 +26,7 @@ use OCA\Polls\UserSession;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Server;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class OptionServiceTest extends UnitTestCase {
 	use RecordsEvents;
@@ -275,6 +276,80 @@ class OptionServiceTest extends UnitTestCase {
 		$options = array_values($this->optionService->shift($pollId, 1, 'week'));
 
 		$this->assertSame([1, 1, 0], array_map(fn (Option $option): int => $option->getVotesYes(), $options));
+	}
+
+	/**
+	 * The time zone of the user, who shifts the dates, must not make a difference
+	 */
+	#[DataProvider('timeZones')]
+	public function testShiftKeepsVotesInOtherTimeZones(string $timeZone): void {
+		$pollId = $this->datePoll->getId();
+		$add = fn (string $date, string $duration): Option => $this->optionService->add($pollId, (new SimpleOption())->setDateTime($date)->setInterval($duration));
+		$add('2027-02-01T18:00:00+01:00', 'PT2H');
+		$this->vote($add('2027-02-08T18:00:00+01:00', 'PT2H'));
+		// Same start with another duration is another question
+		$add('2027-02-15T18:00:00+01:00', 'PT2H');
+		$this->vote($add('2027-02-22T18:00:00+01:00', 'PT3H'));
+		Server::get(UserSession::class)->setClientTimeZone($timeZone);
+
+		$votes = fn (array $options): array => array_map(fn (Option $option): int => $option->getVotesYes(), array_values($options));
+		$this->assertSame([1, 0, 0, 0], $votes($this->optionService->shift($pollId, 1, 'week')));
+		$this->assertSame([0, 1, 0, 1], $votes($this->optionService->shift($pollId, -1, 'week')));
+	}
+
+	/**
+	 * A deleted date stays in the database for some hours
+	 */
+	#[DataProvider('timeZones')]
+	public function testShiftToDeletedDate(string $timeZone): void {
+		$pollId = $this->datePoll->getId();
+		$add = fn (string $date): Option => $this->optionService->add($pollId, (new SimpleOption())->setDateTime($date));
+		$add('2027-02-01T18:00:00+01:00');
+		$deleted = $add('2027-02-08T18:00:00+01:00');
+		$this->vote($deleted);
+		$this->optionService->delete($deleted->getId());
+		Server::get(UserSession::class)->setClientTimeZone($timeZone);
+
+		$shifted = array_values($this->optionService->shift($pollId, 1, 'week'));
+
+		$this->assertCount(1, $shifted);
+		$this->assertSame(strtotime('2027-02-08T18:00:00+01:00'), $shifted[0]->getTimestamp());
+		$this->assertSame(1, $shifted[0]->getVotesYes());
+	}
+
+	/**
+	 * The same date is the same question, regardless of the time zone it was added from
+	 */
+	#[DataProvider('dateNotations')]
+	public function testAddSameDateAgain(string $date): void {
+		$pollId = $this->datePoll->getId();
+		$add = fn (string $date, string $duration): Option => $this->optionService->add($pollId, (new SimpleOption())->setDateTime($date)->setInterval($duration));
+		$option = $add('2027-02-08T18:00:00+01:00', 'PT2H');
+		$this->vote($option);
+
+		// Still existing
+		$this->assertSame($option->getId(), $add($date, 'PT2H')->getId());
+		// Deleted, but not purged
+		$this->optionService->delete($option->getId());
+		$this->assertSame($option->getId(), $add($date, 'PT2H')->getId());
+		// Purged
+		Server::get(OptionMapper::class)->delete($option);
+		$add($date, 'PT2H');
+		// Another duration is another question
+		$add($date, 'PT3H');
+
+		$options = array_values($this->optionService->list($pollId));
+		$votes = array_map(fn (Option $option): int => $option->getVotesYes(), $options);
+		sort($votes);
+		$this->assertSame([0, 1], $votes);
+	}
+
+	public static function dateNotations(): array {
+		return [['2027-02-08T18:00:00+01:00'], ['2027-02-08T17:00:00+00:00'], ['2027-02-08T12:00:00-05:00']];
+	}
+
+	public static function timeZones(): array {
+		return [['Europe/Berlin'], ['UTC'], ['America/New_York']];
 	}
 
 	public function testUpdateDeniedWithVotes(): void {

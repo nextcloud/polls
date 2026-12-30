@@ -432,6 +432,33 @@ class Option extends EntityWithUser implements JsonSerializable {
 	}
 
 	/**
+	 * Use the time zone offset of already existing votes or options for the same date.
+	 * Votes are assigned by the text of the option, but the same date has different texts in different time zones
+	 *
+	 * @param string[] $existingTexts Option texts of the existing votes or options
+	 */
+	public function adoptNotation(array $existingTexts): void {
+		if (in_array($this->getPollOptionText(), $existingTexts, true)) {
+			return;
+		}
+
+		$dateTime = $this->getDateTime();
+		foreach ($existingTexts as $existingText) {
+			$start = explode(' - ', $existingText)[0];
+			if (strtotime($start) !== $dateTime->getTimestamp()) {
+				continue;
+			}
+
+			$this->setDateTime(new DateTimeImmutable($start));
+			if ($this->getPollOptionText() === $existingText) {
+				return;
+			}
+			// Same start, but another duration
+			$this->setDateTime($dateTime);
+		}
+	}
+
+	/**
 	 * Get the option's text for old options that only have a timestamp. If
 	 * the option has a valid timestamp, the text will be returned as an
 	 * ISO string of the timestamp. Otherwise, the regular option text will be

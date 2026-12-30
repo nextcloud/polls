@@ -82,6 +82,24 @@ class OptionMapper extends QBMapperWithUser {
 	}
 
 	/**
+	 * Get the texts of all options with the given start, including deleted options
+	 *
+	 * @return string[]
+	 */
+	public function findTextsByTimestamp(int $pollId, int $timestamp): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('poll_option_text')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('poll_id', $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('timestamp', $qb->createNamedParameter($timestamp, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$texts = $result->fetchAll(\PDO::FETCH_COLUMN);
+		$result->closeCursor();
+		return $texts;
+	}
+
+	/**
 	 * @return Option
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException if not found
 	 */
@@ -193,6 +211,18 @@ class OptionMapper extends QBMapperWithUser {
 				$query->expr()->lt('deleted', $query->expr()->literal($offset, IQueryBuilder::PARAM_INT))
 			);
 		return $query->executeStatement();
+	}
+
+	/**
+	 * Purge the deleted option, which has the same date or text as the given one and would block it
+	 */
+	public function purgeDeletedDuplicate(Option $option): void {
+		$query = $this->db->getQueryBuilder();
+		$query->delete($this->getTableName())
+			->where($query->expr()->eq('poll_id', $query->createNamedParameter($option->getPollId(), IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->eq('poll_option_hash', $query->createNamedParameter($option->getPollOptionHash(), IQueryBuilder::PARAM_STR)))
+			->andWhere($query->expr()->gt('deleted', $query->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+		$query->executeStatement();
 	}
 
 	/**

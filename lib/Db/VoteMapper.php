@@ -84,6 +84,23 @@ class VoteMapper extends QBMapperWithUser {
 	}
 
 	/**
+	 * Get the texts of all options with votes, including votes of deleted options
+	 *
+	 * @return string[]
+	 */
+	public function findOptionTexts(int $pollId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectDistinct('vote_option_text')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('poll_id', $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$texts = $result->fetchAll(\PDO::FETCH_COLUMN);
+		$result->closeCursor();
+		return $texts;
+	}
+
+	/**
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException if not found
 	 */
 	public function findSingleVote(int $pollId, string $optionText, string $userId): Vote {

@@ -14,6 +14,7 @@ use OCA\Polls\Db\OptionMapper;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\Vote;
+use OCA\Polls\Db\VoteMapper;
 use OCA\Polls\Event\OptionConfirmedEvent;
 use OCA\Polls\Event\OptionCreatedEvent;
 use OCA\Polls\Event\OptionDeletedEvent;
@@ -45,6 +46,7 @@ class OptionService {
 		private PollMapper $pollMapper,
 		private UserSession $userSession,
 		private Poll $poll,
+		private VoteMapper $voteMapper,
 		private VoteService $voteService,
 	) {
 		$this->options = [];
@@ -121,6 +123,12 @@ class OptionService {
 		// A new option initially is positioned at the end of the list
 		$newOption->setOrder($this->getHighestOrder($pollId) + 1);
 		$newOption->setFromSimpleOption($simpleOption, $this->poll->getType());
+
+		if ($this->poll->getType() === Poll::TYPE_DATE) {
+			// Find the votes for this date and avoid duplicates, even if they were created in another time zone
+			$newOption->adoptNotation($this->voteMapper->findOptionTexts($pollId));
+			$newOption->adoptNotation($this->optionMapper->findTextsByTimestamp($pollId, $newOption->getTimestamp()));
+		}
 
 		if (!$this->poll->getIsPollOwner()) {
 			$newOption->setOwner($this->userSession->getCurrentUserId());
@@ -352,6 +360,7 @@ class OptionService {
 		}
 
 		$timezone = $this->userSession->getClientTimeZone();
+		$votedTexts = $this->voteMapper->findOptionTexts($pollId);
 
 		if ($step > 0) {
 			// start from last item if moving option into the future
@@ -361,6 +370,8 @@ class OptionService {
 
 		foreach ($options as $option) {
 			$option->shiftOption($step, $unit, $timezone);
+			$option->adoptNotation($votedTexts);
+			$this->optionMapper->purgeDeletedDuplicate($option);
 			$this->optionMapper->update($option);
 		}
 
