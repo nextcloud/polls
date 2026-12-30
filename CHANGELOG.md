@@ -28,6 +28,7 @@ All notable changes to this project will be documented in this file.
  - Deleted groups were not removed from the app settings, remaining ones are removed after updating
  - Saving a single app setting overwrote changes of other admins
  - Emptying number and date inputs broke dialogs or saved wrong values
+ - Votes got lost, if the dates of a poll were shifted by somebody in another time zone
  - Adding a share to a poll group failed and broke its share list, broken shares are removed while updating
  - Require edit permission for listing and adding shares of poll groups
  - Mail notifications announced archived polls as deleted
