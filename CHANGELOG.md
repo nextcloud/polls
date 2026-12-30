@@ -39,6 +39,9 @@ All notable changes to this project will be documented in this file.
  - Comments, options and votes of deleted users were not anonymized on SQLite
  - No invitation mail was sent after successful registration with email address
  - Invitations sent via API did not trigger a notification
+ - Automatic reminders were marked as sent long before the deadline and never sent, running polls are repaired
+ - Automatic reminders failed for external participants with unknown time zone
+ - Automatic reminders were sent to locked participants and more than once to persons, who are also invited by a group
  - Indices and foreign keys were not created on first time installations
  - Unique indices could be missing after failed repairs or a conversion of the database type, missing ones are reported in the admin overview now
  - Report missing foreign keys in the admin overview, `occ polls:index:create` adds them
