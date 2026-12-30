@@ -82,6 +82,24 @@ class OptionMapper extends QBMapperWithUser {
 	}
 
 	/**
+	 * Get the texts of all options with the given start, including deleted options
+	 *
+	 * @return string[]
+	 */
+	public function findTextsByTimestamp(int $pollId, int $timestamp): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('poll_option_text')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('poll_id', $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('timestamp', $qb->createNamedParameter($timestamp, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$texts = $result->fetchAll(\PDO::FETCH_COLUMN);
+		$result->closeCursor();
+		return $texts;
+	}
+
+	/**
 	 * @return Option
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException if not found
 	 */

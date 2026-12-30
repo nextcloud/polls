@@ -317,6 +317,37 @@ class OptionServiceTest extends UnitTestCase {
 		$this->assertSame(1, $shifted[0]->getVotesYes());
 	}
 
+	/**
+	 * The same date is the same question, regardless of the time zone it was added from
+	 */
+	#[DataProvider('dateNotations')]
+	public function testAddSameDateAgain(string $date): void {
+		$pollId = $this->datePoll->getId();
+		$add = fn (string $date, string $duration): Option => $this->optionService->add($pollId, (new SimpleOption())->setDateTime($date)->setInterval($duration));
+		$option = $add('2027-02-08T18:00:00+01:00', 'PT2H');
+		$this->vote($option);
+
+		// Still existing
+		$this->assertSame($option->getId(), $add($date, 'PT2H')->getId());
+		// Deleted, but not purged
+		$this->optionService->delete($option->getId());
+		$this->assertSame($option->getId(), $add($date, 'PT2H')->getId());
+		// Purged
+		Server::get(OptionMapper::class)->delete($option);
+		$add($date, 'PT2H');
+		// Another duration is another question
+		$add($date, 'PT3H');
+
+		$options = array_values($this->optionService->list($pollId));
+		$votes = array_map(fn (Option $option): int => $option->getVotesYes(), $options);
+		sort($votes);
+		$this->assertSame([0, 1], $votes);
+	}
+
+	public static function dateNotations(): array {
+		return [['2027-02-08T18:00:00+01:00'], ['2027-02-08T17:00:00+00:00'], ['2027-02-08T12:00:00-05:00']];
+	}
+
 	public static function timeZones(): array {
 		return [['Europe/Berlin'], ['UTC'], ['America/New_York']];
 	}

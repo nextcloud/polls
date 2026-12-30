@@ -124,6 +124,12 @@ class OptionService {
 		$newOption->setOrder($this->getHighestOrder($pollId) + 1);
 		$newOption->setFromSimpleOption($simpleOption, $this->poll->getType());
 
+		if ($this->poll->getType() === Poll::TYPE_DATE) {
+			// Find the votes for this date and avoid duplicates, even if they were created in another time zone
+			$newOption->adoptNotation($this->voteMapper->findOptionTexts($pollId));
+			$newOption->adoptNotation($this->optionMapper->findTextsByTimestamp($pollId, $newOption->getTimestamp()));
+		}
+
 		if (!$this->poll->getIsPollOwner()) {
 			$newOption->setOwner($this->userSession->getCurrentUserId());
 		}
