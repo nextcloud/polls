@@ -9,8 +9,11 @@ declare(strict_types=1);
 namespace OCA\Polls\Tests\Unit\Service;
 
 use OCA\Polls\Db\Option;
+use OCA\Polls\Db\OptionMapper;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
+use OCA\Polls\Db\Vote;
+use OCA\Polls\Db\VoteMapper;
 use OCA\Polls\Event\OptionUpdatedEvent;
 use OCA\Polls\Event\PollOptionReorderedEvent;
 use OCA\Polls\Exceptions\ForbiddenException;
@@ -255,6 +258,39 @@ class OptionServiceTest extends UnitTestCase {
 
 		$this->assertCount(1, $shifted);
 		$this->assertSame(strtotime('+1 day', $timestamp), reset($shifted)->getTimestamp());
+	}
+
+	/**
+	 * The votes belong to the date and not to the position of an option
+	 */
+	public function testShiftKeepsVotesForTheSameDate(): void {
+		$pollId = $this->datePoll->getId();
+		$add = fn (string $date): Option => $this->optionService->add($pollId, (new SimpleOption())->setDateTime(strtotime($date)));
+		$add('2027-02-01 10:00:00 UTC');
+		$this->vote($add('2027-02-08 10:00:00 UTC'), 'polls_voter_kept');
+		$this->vote($add('2027-02-15 10:00:00 UTC'), 'polls_voter_kept');
+		// This date does not exist anymore after shifting
+		$this->vote(Server::get(OptionMapper::class)->findByPoll($pollId)[0], 'polls_voter_lost');
+
+		$options = array_values($this->optionService->shift($pollId, 1, 'week'));
+
+		$this->assertSame([1, 1, 0], array_map(fn (Option $option): int => $option->getVotesYes(), $options));
+	}
+
+	public function testUpdateDeniedWithVotes(): void {
+		$this->vote($this->textOption);
+		$text = $this->textOption->getPollOptionText();
+		// Nothing changed, the votes are kept
+		$this->assertSame($text, $this->optionService->update($this->textOption->getId(), $text)->getPollOptionText());
+
+		$this->expectException(ForbiddenException::class);
+		$this->optionService->update($this->textOption->getId(), 'Updated Text');
+	}
+
+	private function vote(Option $option, string $userId = 'polls_voter'): void {
+		$vote = $option->getNewVote($userId);
+		$vote->setVoteAnswer(Vote::VOTE_YES);
+		Server::get(VoteMapper::class)->insert($vote);
 	}
 
 	public function testShiftDeniedWithoutEditPermission(): void {

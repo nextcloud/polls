@@ -207,7 +207,11 @@ class OptionService {
 			if (!$pollOptionText) {
 				throw new InsufficientAttributesException('Text is required for text polls');
 			}
+			$formerText = $option->getPollOptionText();
 			$option->setText($pollOptionText);
+			if ($option->getPollOptionText() !== $formerText) {
+				$this->requestNoVotes($option->getPollId());
+			}
 		}
 
 		if ($this->poll->getType() === Poll::TYPE_DATE) {
@@ -470,6 +474,19 @@ class OptionService {
 			$this->poll = $this->pollMapper->get($pollId);
 		}
 		return $this->poll;
+	}
+
+	/**
+	 * An answer belongs to exactly the text, which has been voted for. Therefore the text must not be changed afterwards.
+	 * This does not apply to dates, the votes stay with their date (see Hash::getOptionHash).
+	 *
+	 * @throws ForbiddenException if someone already voted in this poll
+	 */
+	private function requestNoVotes(int $pollId): void {
+		// Do not rely on the cached poll, somebody could have voted in the meantime
+		if ($this->pollMapper->get($pollId)->getParticipantsCount() > 0) {
+			throw new ForbiddenException('Changing the text of an option is not allowed, when votes exist');
+		}
 	}
 
 	/**
