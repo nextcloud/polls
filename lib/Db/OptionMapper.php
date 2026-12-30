@@ -130,9 +130,11 @@ class OptionMapper extends QBMapperWithUser {
 
 		$qb->selectAlias($qb->func()->min('timestamp'), 'min_date')
 			->from($this->getTableName())
-			->where($qb->expr()->eq('poll_id', $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT)));
+			->where($qb->expr()->eq('poll_id', $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
 
-		return $qb->executeQuery()->fetchOne();
+		// Without options the result contains null
+		return (int)$qb->executeQuery()->fetchOne() ?: false;
 	}
 
 	/**

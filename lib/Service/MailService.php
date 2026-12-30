@@ -10,6 +10,7 @@ namespace OCA\Polls\Service;
 
 use OCA\Polls\Db\Log;
 use OCA\Polls\Db\LogMapper;
+use OCA\Polls\Db\OptionMapper;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\Share;
@@ -24,6 +25,7 @@ use OCA\Polls\Model\Mail\ConfirmationMail;
 use OCA\Polls\Model\Mail\InvitationMail;
 use OCA\Polls\Model\Mail\NotificationMail;
 use OCA\Polls\Model\Mail\ReminderMail;
+use OCA\Polls\Model\ReminderDeadline;
 use OCA\Polls\Model\SentResult;
 use OCA\Polls\Model\UserBase;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -46,6 +48,7 @@ class MailService {
 	public function __construct(
 		private LoggerInterface $logger,
 		private LogMapper $logMapper,
+		private OptionMapper $optionMapper,
 		private PollMapper $pollMapper,
 		private ShareMapper $shareMapper,
 		private SubscriptionMapper $subscriptionMapper,
@@ -270,7 +273,11 @@ class MailService {
 	}
 
 	private function processSharesForAutoReminder(Poll $poll): void {
-		$shares = $this->shareMapper->findByPollUnreminded($poll->getId());
+		$deadline = new ReminderDeadline($poll, $this->optionMapper);
+		// Leave the shares untouched, as long as it is not the time to remind
+		$deadline->getTimeLeft();
+
+		$shares = $this->shareMapper->findByPollUnreminded($poll->getId(), remindedBefore: $deadline->getEarliestReminder());
 		foreach ($shares as $share) {
 			if (in_array($share->getType(), [Share::TYPE_TEAM, Share::TYPE_CONTACTGROUP])) {
 				continue;
