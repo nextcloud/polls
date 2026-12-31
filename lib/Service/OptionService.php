@@ -445,8 +445,10 @@ class OptionService {
 			$newOrder = $this->getHighestOrder($this->poll->getId());
 		}
 
+		$oldOrder = $option->getOrder();
+
 		foreach ($this->optionMapper->findByPoll($this->poll->getId()) as $option) {
-			$option->setOrder($this->moveModifier($option->getOrder(), $newOrder, $option->getOrder()));
+			$option->setOrder($this->moveModifier($oldOrder, $newOrder, $option->getOrder()));
 			$this->optionMapper->update($option);
 		}
 
