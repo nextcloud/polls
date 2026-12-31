@@ -204,11 +204,17 @@ class MailService {
 	}
 
 	public function sendInvitation(Share $share, SentResult &$sentResult = new SentResult()): SentResult {
+		// Persons with an account are informed by a notification, even if they do not get a mail
+		$isInformed = in_array($share->getType(), [Share::TYPE_USER, Share::TYPE_ADMIN, Share::TYPE_GROUP], true);
+
 		foreach ($share->resolveUser()->getMembers() as $recipient) {
-			$this->sendPersonalMail(new InvitationMail($recipient->getId(), $share), $sentResult);
+			$isSent = $this->sendPersonalMail(new InvitationMail($recipient->getId(), $share), $sentResult);
+			$isInformed = $isInformed || $isSent;
 		}
 
-		$this->setInvitationSent($share);
+		if ($isInformed) {
+			$this->setInvitationSent($share);
+		}
 
 		return $sentResult;
 	}
@@ -240,14 +246,16 @@ class MailService {
 
 	/**
 	 * Send a mail containing a personal link and add the result to $sentResult
+	 *
+	 * @return bool true, if the mail was sent
 	 */
-	private function sendPersonalMail(MailBase $mail, SentResult $sentResult): void {
+	private function sendPersonalMail(MailBase $mail, SentResult $sentResult): bool {
 		$recipient = $mail->getRecipient();
 
 		try {
 			$mail->send();
 			$sentResult->AddSentMail($recipient);
-
+			return true;
 		} catch (InvalidEmailAddress $e) {
 			$sentResult->AddAbortedMail($recipient, SentResult::INVALID_EMAIL_ADDRESS);
 			$this->logger->warning('Invalid or no email address for {mail}', [
@@ -264,6 +272,8 @@ class MailService {
 				'exception' => $e,
 			]);
 		}
+
+		return false;
 	}
 
 	public function sendAutoReminder(): void {

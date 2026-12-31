@@ -36,6 +36,7 @@ class PersonalLinkMailTest extends UnitTestCase {
 	private ShareMapper $shareMapper;
 	private ShareService $shareService;
 	private Poll $poll;
+	private bool $isMailServerDown = false;
 	/** @var list<array{to: string, subject: string, text: string}> */
 	private array $mails = [];
 
@@ -48,6 +49,9 @@ class PersonalLinkMailTest extends UnitTestCase {
 		$this->originalMailer = Server::get(IMailer::class);
 		$mailer = $this->createMock(IMailer::class);
 		$mailer->method('createMessage')->willReturnCallback($this->createMessage(...));
+		$mailer->method('send')->willReturnCallback(fn (): array => $this->isMailServerDown
+			? throw new \RuntimeException('Mail server is down')
+			: []);
 		$mailer->method('createEMailTemplate')->willReturnCallback($this->originalMailer->createEMailTemplate(...));
 		\OC::$server->registerService(IMailer::class, fn () => $mailer);
 
@@ -183,6 +187,39 @@ class PersonalLinkMailTest extends UnitTestCase {
 			$this->assertSame([], $this->mails);
 			$this->assertSame(self::ADDRESS, $this->getStoredAddress($share));
 		}
+	}
+
+	private function invite(string $type, string $userId, string $emailAddress = ''): Share {
+		$share = $this->fm->instance('OCA\Polls\Db\Share');
+		$share->setPollId($this->poll->getId());
+		$share->setType($type);
+		$share->setUserId($userId);
+		$share->setDisplayName($userId);
+		$share->setEmailAddress($emailAddress);
+		$share->setInvitationSent(0);
+		$share->setDeleted(0);
+		$share = $this->shareMapper->insert($share);
+
+		$this->shareService->sendInvitation($share);
+		return $this->shareMapper->findByToken($share->getToken());
+	}
+
+	public function testInvitedAfterMailWasSent(): void {
+		$this->assertGreaterThan(0, $this->invite(Share::TYPE_EXTERNAL, 'invited', self::ADDRESS)->getInvitationSent());
+	}
+
+	public function testNotInvitedWithoutAddress(): void {
+		$this->assertSame(0, $this->invite(Share::TYPE_EXTERNAL, 'no-address')->getInvitationSent());
+	}
+
+	public function testNotInvitedIfMailFails(): void {
+		$this->isMailServerDown = true;
+		$this->assertSame(0, $this->invite(Share::TYPE_EXTERNAL, 'mail-fails', self::ADDRESS)->getInvitationSent());
+	}
+
+	public function testAccountIsInvitedByNotification(): void {
+		$this->isMailServerDown = true;
+		$this->assertGreaterThan(0, $this->invite(Share::TYPE_USER, 'admin')->getInvitationSent());
 	}
 
 	public function testPublicLinkIsNotSent(): void {
