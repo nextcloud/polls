@@ -42,6 +42,7 @@ class OptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Get all options of a poll
 	 * 200: Returns list of options
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{options: list<PollsOption>}, array{}>
 	 */
@@ -56,6 +57,7 @@ class OptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Add a new option
 	 * 201: Option added
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param PollsSimpleOption $option The array containing the option data
 	 * @param bool $voteYes Vote yes for this option and for all generated sequence
@@ -91,6 +93,7 @@ class OptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Add multiple new options from text
 	 * 201: Options added
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param string $text Options text (newline-separated) for text poll
 	 * @return DataResponse<Http::STATUS_CREATED, array{options: list<PollsOption>}, array{}>
@@ -106,6 +109,7 @@ class OptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Update option
 	 * 200: Option updated
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @param int $timestamp Unix timestamp for date poll
 	 * @param string $text Option text for text poll
@@ -130,6 +134,7 @@ class OptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Delete option
 	 * 200: Option deleted
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @return DataResponse<Http::STATUS_OK, array{option: PollsOption}, array{}>
 	 */
@@ -144,6 +149,7 @@ class OptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Restore option
 	 * 200: Option restored
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @return DataResponse<Http::STATUS_OK, array{option: PollsOption}, array{}>
 	 */
@@ -158,6 +164,7 @@ class OptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Switch option confirmation
 	 * 200: Option confirmation toggled
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @return DataResponse<Http::STATUS_OK, array{option: PollsOption}, array{}>
 	 */
@@ -172,6 +179,7 @@ class OptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Set order position for option
 	 * 200: Option order updated
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @param int $order Option's new position
 	 * @return DataResponse<Http::STATUS_OK, array{options: list<PollsOption>}, array{}>

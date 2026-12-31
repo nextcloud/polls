@@ -22,6 +22,7 @@ class Capabilities implements ICapability {
 	public function getCapabilities(): array {
 		return [
 			'polls' => [
+				'apiVersions' => ['v1.0', 'v2'],
 				'pollType' => [Poll::TYPE_DATE, Poll::TYPE_TEXT],
 				'voteVariant' => [Poll::VARIANT_SIMPLE],
 				'access' => [Poll::ACCESS_PRIVATE, Poll::ACCESS_OPEN],

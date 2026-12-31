@@ -37,6 +37,7 @@ class UserApiController extends BaseApiV2OCSController {
 	/**
 	 * Write user preferences
 	 * 200: Preferences saved
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param array<string, mixed> $preferences Preferences to save
 	 * @return DataResponse<Http::STATUS_OK, array{preferences: array<string, mixed>}, array{}>
 	 */
@@ -51,6 +52,7 @@ class UserApiController extends BaseApiV2OCSController {
 	/**
 	 * Get current user session info
 	 * 200: Returns session info
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string|null $token Share token for public poll sessions
 	 * @return DataResponse<Http::STATUS_OK, PollsSession, array{}>
 	 */

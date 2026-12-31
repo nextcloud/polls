@@ -33,6 +33,7 @@ class CommentApiController extends BaseApiV2OCSController {
 	/**
 	 * Get all comments of a poll
 	 * 200: Returns list of comments
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{comments: list<PollsComment>}, array{}>
 	 */
@@ -47,6 +48,7 @@ class CommentApiController extends BaseApiV2OCSController {
 	/**
 	 * Add comment
 	 * 200: Comment added
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param string $comment Comment text to add
 	 * @param bool $confidential Whether the comment is only visible to the poll owner and the author
@@ -63,6 +65,7 @@ class CommentApiController extends BaseApiV2OCSController {
 	/**
 	 * Delete comment
 	 * 200: Comment deleted
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $commentId Id of comment to delete
 	 * @return DataResponse<Http::STATUS_OK, array{comment: PollsComment}, array{}>
 	 */
@@ -77,6 +80,7 @@ class CommentApiController extends BaseApiV2OCSController {
 	/**
 	 * Restore comment
 	 * 200: Comment restored
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $commentId Id of comment to restore
 	 * @return DataResponse<Http::STATUS_OK, array{comment: PollsComment}, array{}>
 	 */

@@ -11,6 +11,7 @@ namespace OCA\Polls;
 
 /**
  * @psalm-type PollsCapabilities = array{
+ *   apiVersions: list<string>,
  *   pollType: list<string>,
  *   voteVariant: list<string>,
  *   access: list<string>,

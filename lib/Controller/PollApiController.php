@@ -48,6 +48,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Get list of polls
 	 * 200: Returns list of polls
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @return DataResponse<Http::STATUS_OK, array{polls: list<PollsPoll>}, array{}>
 	 */
 	#[CORS]
@@ -61,6 +62,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Get complete poll with all related data
 	 * 200: Returns complete poll data
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{poll: PollsPoll, options: list<PollsOption>, votes: list<PollsVote>, comments: list<PollsComment>, shares: list<PollsShare>, subscribed: bool}, array{}>
 	 */
@@ -82,6 +84,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Add poll
 	 * 201: Poll created
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $type Poll type ('datePoll', 'textPoll')
 	 * @param string $title Poll title
 	 * @param string $votingVariant Voting variant
@@ -98,6 +101,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Update poll configuration
 	 * 200: Poll updated
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param array<string, mixed> $pollConfiguration Poll configuration
 	 * @return DataResponse<Http::STATUS_OK, array{poll: PollsPoll, diff: array<string, mixed>, changes: array<string, mixed>}, array{}>
@@ -120,6 +124,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Toggle archived status of a poll
 	 * 200: Archive status toggled
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{poll: PollsPoll}, array{}>
 	 */
@@ -134,6 +139,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Close poll
 	 * 200: Poll closed
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{poll: PollsPoll}, array{}>
 	 */
@@ -148,6 +154,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Reopen poll
 	 * 200: Poll reopened
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{poll: PollsPoll}, array{}>
 	 */
@@ -162,6 +169,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Delete poll
 	 * 200: Poll deleted
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{poll: PollsPoll}, array{}>
 	 */
@@ -176,6 +184,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Clone poll
 	 * 201: Poll cloned
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_CREATED, array{poll: PollsPoll}, array{}>
 	 */
@@ -194,6 +203,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Transfer all polls from one user to another
 	 * 200: Polls transferred
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $sourceUserId User id to transfer polls from
 	 * @param string $targetUserId User id to transfer polls to
 	 * @return DataResponse<Http::STATUS_OK, array{transferred: list<PollsPoll>}, array{}>
@@ -208,6 +218,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Transfer single poll to another user
 	 * 200: Poll transferred
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll to transfer
 	 * @param string $targetUserId User id to transfer the poll to
 	 * @return DataResponse<Http::STATUS_OK, array{transferred: PollsPoll}, array{}>
@@ -222,6 +233,7 @@ class PollApiController extends BaseApiV2OCSController {
 	/**
 	 * Collect email addresses from participants
 	 * 200: Returns participant email addresses
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{addresses: list<array{displayName: string, emailAddress: string, combined: string}>}, array{}>
 	 */

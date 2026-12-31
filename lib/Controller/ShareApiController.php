@@ -39,6 +39,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * List shares of a poll
 	 * 200: Returns list of shares
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{shares: list<PollsShare>}, array{}>
 	 */
@@ -53,6 +54,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Get share by token
 	 * 200: Returns share
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
 	 * @return DataResponse<Http::STATUS_OK, array{share: PollsShare}, array{}>
 	 */
@@ -69,6 +71,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Register as guest for a public poll
 	 * 201: Guest registered
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
 	 * @param string $displayName Guest display name
 	 * @param string $emailAddress Guest email address
@@ -91,6 +94,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Set email address for a share
 	 * 200: Email address updated
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
 	 * @param string $emailAddress New email address
 	 * @return DataResponse<Http::STATUS_OK, array{share: PollsShare}, array{}>
@@ -110,6 +114,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Delete email address from share
 	 * 200: Email address removed
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
 	 * @return DataResponse<Http::STATUS_OK, array{share: PollsShare}, array{}>
 	 */
@@ -128,6 +133,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Add share to a poll
 	 * 201: Share added
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param string $type Share type
 	 * @param string $userId User id
@@ -146,6 +152,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Delete share
 	 * 200: Share deleted
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
 	 * @return DataResponse<Http::STATUS_OK, array{share: PollsShare}, array{}>
 	 */
@@ -160,6 +167,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Restore deleted share
 	 * 200: Share restored
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
 	 * @return DataResponse<Http::STATUS_OK, array{share: PollsShare}, array{}>
 	 */
@@ -174,6 +182,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Lock a share (read only)
 	 * 200: Share locked
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
 	 * @return DataResponse<Http::STATUS_OK, array{share: PollsShare}, array{}>
 	 */
@@ -188,6 +197,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Unlock share
 	 * 200: Share unlocked
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
 	 * @return DataResponse<Http::STATUS_OK, array{share: PollsShare}, array{}>
 	 */
@@ -202,6 +212,7 @@ class ShareApiController extends BaseApiV2OCSController {
 	/**
 	 * Send invitation mails for a share
 	 * 200: Invitation sent
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
 	 * @return DataResponse<Http::STATUS_OK, array{share: PollsShare, sentResult: PollsSentResult}, array{}>
 	 */

@@ -33,6 +33,7 @@ class VoteApiController extends BaseApiV2OCSController {
 	/**
 	 * Get all votes of a poll
 	 * 200: Returns list of votes
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{votes: list<PollsVote>}, array{}>
 	 */
@@ -47,6 +48,7 @@ class VoteApiController extends BaseApiV2OCSController {
 	/**
 	 * Set vote answer
 	 * 200: Vote answer set
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @param string $answer Answer string ('yes', 'no', 'maybe')
 	 * @return DataResponse<Http::STATUS_OK, array{vote: PollsVote|null}, array{}>
@@ -62,6 +64,7 @@ class VoteApiController extends BaseApiV2OCSController {
 	/**
 	 * Remove user from poll
 	 * 200: User removed from poll
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param string $userId User to remove
 	 * @return DataResponse<Http::STATUS_OK, array{deleted: string}, array{}>
@@ -77,6 +80,7 @@ class VoteApiController extends BaseApiV2OCSController {
 	/**
 	 * Delete orphaned votes of a user
 	 * 200: Orphaned votes deleted
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param string $userId User to delete orphan votes from
 	 * @return DataResponse<Http::STATUS_OK, array{deleted: string}, array{}>

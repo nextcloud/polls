@@ -32,6 +32,7 @@ class SubscriptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Get subscription status for a poll
 	 * 200: Returns subscription status
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{pollId: int, subscribed: bool}, array{}>
 	 */
@@ -49,6 +50,7 @@ class SubscriptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Subscribe to poll
 	 * 200: Subscribed to poll
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{pollId: int, subscribed: bool}, array{}>
 	 */
@@ -66,6 +68,7 @@ class SubscriptionApiController extends BaseApiV2OCSController {
 	/**
 	 * Unsubscribe from poll
 	 * 200: Unsubscribed from poll
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{pollId: int, subscribed: bool}, array{}>
 	 */

@@ -33,6 +33,7 @@ class WatchApiController extends BaseApiV2OCSController {
 	/**
 	 * Watch poll for updates
 	 * 200: Returns poll updates
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id of poll to watch
 	 * @param string $mode The mode of watching, e.g. 'longPolling'
 	 * @param int|null $offset Only watch changes after this timestamp
