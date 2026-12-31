@@ -210,8 +210,8 @@ class ShareApiController extends BaseApiV2OCSController {
 	#[NoCSRFRequired]
 	#[ApiRoute(verb: 'PUT', url: '/api/v1.0/share/{token}/invite')]
 	public function sendInvitation(string $token): DataResponse {
-		$share = $this->shareService->get($token);
-		return $this->response(function () use ($share): array {
+		return $this->response(function () use ($token): array {
+			$share = $this->shareService->get($token);
 			$sentResult = new SentResult();
 			return [
 				'share' => $share->jsonSerialize(),

@@ -86,4 +86,8 @@ class ShareTest extends IntegrationTestCase {
 		$share = self::assertOk($this->anonymous->ocs('DELETE', "/s/$token/email"))['share'];
 		self::assertSame('', $share['user']['emailAddress']);
 	}
+
+	public function testUnknownShareCannotBeInvited(): void {
+		self::assertRejected($this->owner->ocs('PUT', '/share/unknown/invite'));
+	}
 }

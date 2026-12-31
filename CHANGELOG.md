@@ -73,6 +73,7 @@ All notable changes to this project will be documented in this file.
  - API: The voting variant of new polls was stored as time zone and the response contained wrong default settings
  - API: Saving the preferences of new users failed
  - API: Error messages contained database queries
+ - API: Sending an invitation for an unknown share failed with an internal server error
 
 ### Changes
  - Polls with many options and participants, the poll list and the search load a lot faster, especially on large installations
