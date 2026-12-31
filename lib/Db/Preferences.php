@@ -47,7 +47,7 @@ class Preferences extends Entity implements JsonSerializable {
 	];
 
 	// schema columns
-	public $id = 0;
+	public $id = null;
 	protected string $userId = '';
 	protected int $timestamp = 0;
 	protected ?string $preferences = '';
