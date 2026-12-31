@@ -256,6 +256,8 @@ class PollService {
 		$this->poll->setAdminAccess(0);
 
 		$this->pollMapper->update($this->poll);
+		// load the defaults of the database
+		$this->poll = $this->pollMapper->get($this->poll->getId());
 
 		$this->eventDispatcher->dispatchTyped(new PollCreatedEvent($this->poll));
 
