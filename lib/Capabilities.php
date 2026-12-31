@@ -12,11 +12,11 @@ use OCA\Polls\Db\Poll;
 use OCP\Capabilities\ICapability;
 
 /**
- * @psalm-import-type PollsCapabilities from \OCA\Polls\ResponseDefinitions
+ * @psalm-import-type PollsSupportedValues from \OCA\Polls\ResponseDefinitions
  */
 class Capabilities implements ICapability {
 	/**
-	 * @return array{polls: PollsCapabilities}
+	 * @return array{polls: PollsSupportedValues}
 	 * @psalm-suppress ImplementedReturnTypeMismatch
 	 */
 	public function getCapabilities(): array {

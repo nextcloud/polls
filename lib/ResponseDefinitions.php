@@ -10,7 +10,9 @@ declare(strict_types=1);
 namespace OCA\Polls;
 
 /**
- * @psalm-type PollsCapabilities = array{
+ * Must not be called PollsCapabilities, the OpenAPI generator removes the prefix and uses the name Capabilities itself
+ *
+ * @psalm-type PollsSupportedValues = array{
  *   apiVersions: list<string>,
  *   pollType: list<string>,
  *   voteVariant: list<string>,

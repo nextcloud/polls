@@ -132,7 +132,7 @@
                 ],
                 "properties": {
                     "polls": {
-                        "$ref": "#/components/schemas/Capabilities"
+                        "$ref": "#/components/schemas/SupportedValues"
                     }
                 }
             },
@@ -902,6 +902,48 @@
                     },
                     "isoTimestamp": {
                         "type": "string"
+                    }
+                }
+            },
+            "SupportedValues": {
+                "type": "object",
+                "required": [
+                    "apiVersions",
+                    "pollType",
+                    "voteVariant",
+                    "access",
+                    "showResults"
+                ],
+                "properties": {
+                    "apiVersions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "pollType": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "voteVariant": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "access": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "showResults": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 }
             },
