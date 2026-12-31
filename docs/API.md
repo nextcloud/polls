@@ -62,21 +62,23 @@ Look for the `polls` key in the response.
 
 The supported versions of the API are listed as `apiVersions`. The key is missing, if only `v1.0` is supported.
 
-## Errors
+## Status codes
 
 | Status | Meaning                                                       |
 | ------ | ------------------------------------------------------------- |
+| `304`  | No updates while watching a poll                              |
 | `400`  | Invalid input                                                 |
 | `401`  | Not logged in                                                 |
 | `403`  | Not allowed for the current user                              |
 | `404`  | Not found                                                     |
 | `409`  | The limit of votes is reached or the mode of watching changed |
+| `429`  | Too many requests, e.g. with unknown share tokens             |
 
 ## Migrating from v1.0 to v2
 
 Replace `/api/v1.0/` by `/api/v2/` and check these differences:
 
-- Errors are answered with the status codes above. `v1.0` answers nearly all of them with `400`.
+- Errors are answered with the [status codes](#status-codes) above. `v1.0` answers nearly all of them with `400`.
 - Listing comments or shares and subscribing to a poll without permission is answered with `403`.
   `v1.0` answers with an empty list or `"subscribed": false`.
 - Adding a comment (`POST /poll/{pollId}/comment`) is answered with `201` instead of `200`.
