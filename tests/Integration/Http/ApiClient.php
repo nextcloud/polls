@@ -18,9 +18,11 @@ use GuzzleHttp\RequestOptions;
  * The responses of the public API are always checked against the published specification.
  */
 class ApiClient {
-	private const OCS_PATH = '/ocs/v2.php/apps/polls/api/v1.0';
+	public const OCS_PATH = '/ocs/v2.php/apps/polls/api/';
 	private const WEB_PATH = '/index.php/apps/polls';
 
+	/** Version of the public API */
+	public string $apiVersion = 'v2';
 	private Client $client;
 	private string $requestToken = '';
 
@@ -54,8 +56,9 @@ class ApiClient {
 	 * @param string $path Path relative to the API, i.e. '/polls'
 	 */
 	public function ocs(string $method, string $path, array $body = []): ApiResponse {
-		$response = $this->send($method, self::OCS_PATH . $path, $body, ['OCS-APIRequest' => 'true']);
-		OpenApiSpecification::getInstance()->assertValid($method, self::OCS_PATH . $path, $response);
+		$url = self::OCS_PATH . $this->apiVersion . $path;
+		$response = $this->send($method, $url, $body, ['OCS-APIRequest' => 'true']);
+		OpenApiSpecification::getInstance()->assertValid($method, $url, $response);
 
 		return new ApiResponse(
 			$response->request,

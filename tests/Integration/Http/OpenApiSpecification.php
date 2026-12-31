@@ -38,7 +38,7 @@ class OpenApiSpecification {
 	}
 
 	/**
-	 * @return array<string, array{method: string, path: string, isPublic: bool, isAdmin: bool}> All documented endpoints
+	 * @return array<string, array{method: string, path: string, isPublic: bool, isAdmin: bool, isDeprecated: bool}> All documented endpoints
 	 */
 	public function getEndpoints(): array {
 		$endpoints = [];
@@ -49,7 +49,8 @@ class OpenApiSpecification {
 					'method' => $method,
 					'path' => $path,
 					'isPublic' => !isset($operation->responses->{'401'}),
-					'isAdmin' => isset($operation->responses->{'403'}),
+					'isAdmin' => ($operation->responses->{'403'}->description ?? '') === 'Logged in account must be an admin',
+					'isDeprecated' => $operation->deprecated ?? false,
 				];
 			}
 		}
@@ -57,22 +58,28 @@ class OpenApiSpecification {
 	}
 
 	/**
-	 * Errors are not part of the specification, they are only checked for a documented endpoint
+	 * The errors of version 1.0 are not part of the specification, they are only checked for a documented endpoint
 	 */
 	public function assertValid(string $method, string $url, ApiResponse $response): void {
 		$path = $this->findPath($method, $url);
 		Assert::assertNotNull($path, "$method $url is not documented in openapi-full.json");
 
-		if (!$response->isSuccess()) {
+		$operation = $this->specification->paths->{$path}->{strtolower($method)};
+		if (!$response->isSuccess() && ($operation->deprecated ?? false)) {
 			return;
 		}
 
-		$documented = $this->specification->paths->{$path}->{strtolower($method)}->responses;
+		$documented = $operation->responses;
 		Assert::assertObjectHasProperty(
 			(string)$response->status,
 			$documented,
 			"The status is not documented in openapi-full.json. $response",
 		);
+
+		// Not modified, there is no content
+		if ($response->body === '') {
+			return;
+		}
 
 		$pointer = implode('/', array_map(
 			static fn (string $key): string => rawurlencode(str_replace(['~', '/'], ['~0', '~1'], $key)),

@@ -29,6 +29,6 @@ class WatchTest extends IntegrationTestCase {
 	public function testUnexpectedModeIsRejected(): void {
 		$pollId = $this->createPoll();
 
-		self::assertRejected($this->owner->ocs('GET', "/poll/$pollId/watch", ['mode' => 'unknown', 'offset' => 0]));
+		self::assertRejected($this->owner->ocs('GET', "/poll/$pollId/watch", ['mode' => 'unknown', 'offset' => 0]), 409);
 	}
 }

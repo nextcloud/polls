@@ -22,11 +22,29 @@ class VoteTest extends IntegrationTestCase {
 		}
 
 		self::assertOk($this->participant->ocs('PUT', "/option/$optionId/vote/yes"));
-		$votes = self::assertOk($this->owner->ocs('GET', "/poll/$pollId/votes"))['votes'];
-		self::assertSame([['Tea', 'yes', $this->participant->userId]], array_map(
-			static fn (array $vote): array => [$vote['optionText'], $vote['answer'], $vote['user']['id']],
-			$votes,
-		));
+		$result = self::assertOk($this->owner->ocs('GET', "/poll/$pollId/votes"));
+		self::assertSame([['Tea', 'yes']], array_map(static fn (array $vote): array => [$vote['optionText'], $vote['answer']], $result['votes']));
+		self::assertSame([$this->participant->userId], $this->getVoterIds($result));
+	}
+
+	public function testVotesAreAssignedToTheirVoters(): void {
+		$pollId = $this->createPoll();
+		$optionIds = [$this->createOption($pollId, 'Tea'), $this->createOption($pollId, 'Coffee')];
+		$this->invite($pollId, $this->participant);
+		foreach ([$this->owner, $this->participant] as $client) {
+			foreach ($optionIds as $optionId) {
+				self::assertOk($client->ocs('PUT', "/option/$optionId/vote/yes"));
+			}
+		}
+		$voterIds = [$this->owner->userId, $this->owner->userId, $this->participant->userId, $this->participant->userId];
+
+		foreach (["/poll/$pollId/votes", "/poll/$pollId"] as $path) {
+			$result = self::assertOk($this->owner->ocs('GET', $path));
+			self::assertEqualsCanonicalizing($voterIds, $this->getVoterIds($result));
+			if (static::API_VERSION !== 'v1.0') {
+				self::assertCount(2, $result['voters']);
+			}
+		}
 	}
 
 	public function testVoteLimitPerParticipant(): void {
@@ -35,7 +53,7 @@ class VoteTest extends IntegrationTestCase {
 		$second = $this->createOption($pollId, 'Coffee');
 
 		self::assertOk($this->owner->ocs('PUT', "/option/$first/vote/yes"));
-		self::assertRejected($this->owner->ocs('PUT', "/option/$second/vote/yes"));
+		self::assertRejected($this->owner->ocs('PUT', "/option/$second/vote/yes"), 409);
 	}
 
 	public function testVoteLimitPerOption(): void {
@@ -44,7 +62,7 @@ class VoteTest extends IntegrationTestCase {
 		$this->invite($pollId, $this->participant);
 
 		self::assertOk($this->owner->ocs('PUT', "/option/$optionId/vote/yes"));
-		self::assertRejected($this->participant->ocs('PUT', "/option/$optionId/vote/yes"));
+		self::assertRejected($this->participant->ocs('PUT', "/option/$optionId/vote/yes"), 409);
 	}
 
 	public function testHiddenResultsContainOwnVotesOnly(): void {
@@ -54,9 +72,9 @@ class VoteTest extends IntegrationTestCase {
 		self::assertOk($this->owner->ocs('PUT', "/option/$optionId/vote/yes"));
 		self::assertOk($this->participant->ocs('PUT', "/option/$optionId/vote/yes"));
 
-		$votes = self::assertOk($this->participant->ocs('GET', "/poll/$pollId/votes"))['votes'];
+		$result = self::assertOk($this->participant->ocs('GET', "/poll/$pollId/votes"));
 
-		self::assertSame([$this->participant->userId], array_column(array_column($votes, 'user'), 'id'));
+		self::assertSame([$this->participant->userId], $this->getVoterIds($result));
 	}
 
 	public function testAnonymousVotesDoNotRevealNames(): void {
@@ -81,8 +99,8 @@ class VoteTest extends IntegrationTestCase {
 		self::assertRejected($this->participant->ocs('DELETE', "/poll/$pollId/user/{$this->owner->userId}"));
 		self::assertOk($this->owner->ocs('DELETE', "/poll/$pollId/user/{$this->participant->userId}"));
 
-		$votes = self::assertOk($this->owner->ocs('GET', "/poll/$pollId/votes"))['votes'];
-		self::assertSame([$this->owner->userId], array_column(array_column($votes, 'user'), 'id'));
+		$result = self::assertOk($this->owner->ocs('GET', "/poll/$pollId/votes"));
+		self::assertSame([$this->owner->userId], $this->getVoterIds($result));
 	}
 
 	/**
@@ -101,5 +119,12 @@ class VoteTest extends IntegrationTestCase {
 
 		$votes = self::assertOk($this->owner->ocs('GET', "/poll/$pollId/votes"))['votes'];
 		self::assertSame(['Coffee'], array_column($votes, 'optionText'));
+	}
+
+	/**
+	 * @return string[] User id of every vote
+	 */
+	protected function getVoterIds(array $result): array {
+		return array_map(static fn (array $vote): string => $result['voters'][$vote['voter']]['id'], $result['votes']);
 	}
 }

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Tests\Integration\Api;
 
+use OCA\Polls\Tests\Integration\Http\ApiResponse;
 use OCA\Polls\Tests\Integration\IntegrationTestCase;
 
 class ShareTest extends IntegrationTestCase {
@@ -72,22 +73,30 @@ class ShareTest extends IntegrationTestCase {
 	public function testRegistrationNeedsAName(): void {
 		$token = $this->createPublicShare($this->createPoll());
 
-		self::assertRejected($this->anonymous->ocs('POST', "/s/$token/register", ['displayName' => '']));
+		self::assertRejected($this->anonymous->ocs('POST', "/s/$token/register", ['displayName' => '']), 400);
 	}
 
 	public function testExternalParticipantChangesEmailAddress(): void {
 		$publicToken = $this->createPublicShare($this->createPoll());
 		$token = self::assertCreated($this->anonymous->ocs('POST', "/s/$publicToken/register", ['displayName' => 'Jane Doe']))['share']['token'];
 
-		$share = self::assertOk($this->anonymous->ocs('PUT', "/s/$token/email/jane@example.com"))['share'];
+		$share = self::assertOk($this->setEmailAddress($token, 'jane@example.com'))['share'];
 		self::assertSame('jane@example.com', $share['user']['emailAddress']);
-		self::assertRejected($this->anonymous->ocs('PUT', "/s/$token/email/invalid"));
+		self::assertRejected($this->setEmailAddress($token, 'invalid'), 400);
 
 		$share = self::assertOk($this->anonymous->ocs('DELETE', "/s/$token/email"))['share'];
 		self::assertSame('', $share['user']['emailAddress']);
 	}
 
+	public function testUnknownShare(): void {
+		self::assertRejected($this->anonymous->ocs('GET', '/share/unknown'), 404);
+	}
+
 	public function testUnknownShareCannotBeInvited(): void {
-		self::assertRejected($this->owner->ocs('PUT', '/share/unknown/invite'));
+		self::assertRejected($this->owner->ocs('PUT', '/share/unknown/invite'), 404);
+	}
+
+	protected function setEmailAddress(string $token, string $emailAddress): ApiResponse {
+		return $this->anonymous->ocs('PUT', "/s/$token/email", ['emailAddress' => $emailAddress]);
 	}
 }
