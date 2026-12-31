@@ -36,6 +36,22 @@ class PollTest extends IntegrationTestCase {
 		self::assertSame('Changed', self::assertOk($this->owner->web('GET', "/poll/$pollId/poll"))['poll']['configuration']['title']);
 	}
 
+	public function testAdminForbidsOpeningPollsToAllUsers(): void {
+		$openId = $this->createPoll(configuration: ['access' => 'open']);
+		$privateId = $this->createPoll();
+		self::assertOk($this->admin->web('POST', '/settings/app', ['appSettings' => ['allowAllAccess' => false]]));
+
+		try {
+			self::assertRejected($this->owner->web('PUT', "/poll/$privateId", ['poll' => ['access' => 'open']]));
+			self::assertSame('private', self::assertOk($this->owner->web('GET', "/poll/$privateId/poll"))['poll']['configuration']['access']);
+
+			// Polls, which are already open, can still be edited
+			self::assertOk($this->owner->web('PUT', "/poll/$openId", ['poll' => ['access' => 'open', 'title' => 'Changed']]));
+		} finally {
+			self::assertOk($this->admin->web('POST', '/settings/app', ['appSettings' => ['allowAllAccess' => true]]));
+		}
+	}
+
 	/**
 	 * @dataProvider foreignRequests
 	 */
