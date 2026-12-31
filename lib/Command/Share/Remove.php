@@ -55,7 +55,7 @@ class Remove extends Base {
 	 * @psalm-suppress PossiblyUnusedParam
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$pollId = $input->getArgument('id');
+		$pollId = (int)$input->getArgument('id');
 		$users = $input->getOption('user');
 		$groups = $input->getOption('group');
 		$emails = $input->getOption('email');
@@ -146,11 +146,13 @@ class Remove extends Base {
 	private function getEmailShares(Poll $poll): array {
 		$shares = $this->shareMapper->findByPoll($poll->getId());
 		return array_values(array_filter($shares, static function (Share $share): bool {
-			if (($share->getType() === UserBase::TYPE_GENERIC) && $share->getEmailAddress()) {
-				return true;
-			}
-
-			return (($share->getType() === UserBase::TYPE_EMAIL) || ($share->getType() === UserBase::TYPE_CONTACT));
+			// Invitations by email are stored as external shares
+			return $share->getEmailAddress() && in_array($share->getType(), [
+				UserBase::TYPE_EXTERNAL,
+				UserBase::TYPE_EMAIL,
+				UserBase::TYPE_CONTACT,
+				UserBase::TYPE_GENERIC,
+			], true);
 		}));
 	}
 }

@@ -46,6 +46,11 @@ class SystemSettings {
 	 * Permission to create shares is controlled by core settings
 	 */
 	public function getShareCreateAllowed(): bool {
+		// Console has god mode
+		if (defined('OC_CONSOLE')) {
+			return true;
+		}
+
 		if (!$this->userSession->getIsLoggedIn()) {
 			// only logged in users can create shares
 			return false;

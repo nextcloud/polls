@@ -56,7 +56,7 @@ class Add extends Base {
 	 * @psalm-suppress PossiblyUnusedParam
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$pollId = $input->getArgument('id');
+		$pollId = (int)$input->getArgument('id');
 		$users = $input->getOption('user');
 		$groups = $input->getOption('group');
 		$emails = $input->getOption('email');
