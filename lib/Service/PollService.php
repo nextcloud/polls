@@ -297,8 +297,12 @@ class PollService {
 				throw new InvalidAccessException('Invalid value for prop access ' . $pollConfiguration['access']);
 			}
 
-			if ($pollConfiguration['access'] === (Poll::ACCESS_OPEN)) {
-				$this->appSettings->getAllAccessAllowed();
+			// Polls, which are already open, must stay editable
+			if ($pollConfiguration['access'] === Poll::ACCESS_OPEN
+				&& $this->poll->getAccess() !== Poll::ACCESS_OPEN
+				&& !$this->appSettings->getAllAccessAllowed()
+			) {
+				throw new ForbiddenException('Openly accessible polls are not allowed');
 			}
 		}
 

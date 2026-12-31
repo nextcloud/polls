@@ -75,6 +75,7 @@ All notable changes to this project will be documented in this file.
  - API: Saving the preferences of new users failed
  - API: Error messages contained database queries
  - API: Sending an invitation for an unknown share failed with an internal server error
+ - Polls could be made openly accessible via API, although this is disabled in the settings
 
 ### Changes
  - Polls with many options and participants, the poll list and the search load a lot faster, especially on large installations

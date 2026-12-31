@@ -574,7 +574,7 @@ class Poll extends EntityWithUser implements JsonSerializable {
 		return explode(PollGroup::CONCAT_SEPARATOR, $this->pollGroupUserShares);
 	}
 
-	private function getAccess(): string {
+	public function getAccess(): string {
 		if ($this->access === 'public') {
 			return self::ACCESS_OPEN;
 		}
