@@ -12,12 +12,14 @@ use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
+use OCA\Polls\Db\VoteMapper;
 use OCA\Polls\Exceptions\InvalidEmailAddress;
 use OCA\Polls\Exceptions\InvalidShareTypeException;
 use OCA\Polls\Service\ShareService;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
 use OCP\ISession;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
@@ -189,7 +191,7 @@ class PersonalLinkMailTest extends UnitTestCase {
 		}
 	}
 
-	private function invite(string $type, string $userId, string $emailAddress = ''): Share {
+	private function addShare(string $type, string $userId, string $emailAddress = ''): Share {
 		$share = $this->fm->instance('OCA\Polls\Db\Share');
 		$share->setPollId($this->poll->getId());
 		$share->setType($type);
@@ -198,8 +200,37 @@ class PersonalLinkMailTest extends UnitTestCase {
 		$share->setEmailAddress($emailAddress);
 		$share->setInvitationSent(0);
 		$share->setDeleted(0);
-		$share = $this->shareMapper->insert($share);
+		return $this->shareMapper->insert($share);
+	}
 
+	private function vote(Share $share): void {
+		$vote = $this->fm->instance('OCA\Polls\Db\Vote');
+		$vote->setPollId($this->poll->getId());
+		$vote->setUserId($share->getUserId());
+		Server::get(VoteMapper::class)->insert($vote);
+	}
+
+	/**
+	 * Invite everyone as owner of the poll
+	 *
+	 * @return string[] addresses, a mail was sent to
+	 */
+	private function inviteAll(): array {
+		Server::get(UserSession::class)->cleanSession();
+		Server::get(IUserSession::class)->setUser(Server::get(IUserManager::class)->get('admin'));
+		$this->shareService->sendAllInvitations($this->poll->getId());
+		return array_column($this->mails, 'to');
+	}
+
+	public function testInviteAllSkipsVoters(): void {
+		$this->addShare(Share::TYPE_EXTERNAL, 'unaware', self::ADDRESS);
+		$this->vote($this->addShare(Share::TYPE_EXTERNAL, 'voter', self::OTHER_ADDRESS));
+
+		$this->assertSame([self::ADDRESS], $this->inviteAll());
+	}
+
+	private function invite(string $type, string $userId, string $emailAddress = ''): Share {
+		$share = $this->addShare($type, $userId, $emailAddress);
 		$this->shareService->sendInvitation($share);
 		return $this->shareMapper->findByToken($share->getToken());
 	}

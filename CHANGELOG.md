@@ -46,6 +46,7 @@ All notable changes to this project will be documented in this file.
  - External participants got an invitation instead of a mail with their personal link, if they requested it
  - Invitations sent via API did not trigger a notification
  - Persons were marked as invited, even if the invitation mail could not be sent
+ - Sending all invitations at once also invited persons, who had already voted
  - Automatic reminders were marked as sent long before the deadline and never sent, running polls are repaired
  - Automatic reminders failed for external participants with unknown time zone
  - Automatic reminders were sent to locked participants and more than once to persons, who are also invited by a group

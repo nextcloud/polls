@@ -503,9 +503,10 @@ class ShareService {
 		}
 
 		// finally send invitation for all not already invited sharees
+		// Who has already voted, knows about the poll
 		$shares = $this->listNotInvited($pollId);
 		foreach ($shares as $share) {
-			if (!in_array($share->getType(), Share::RESOLVABLE_SHARES)) {
+			if (!in_array($share->getType(), Share::RESOLVABLE_SHARES) && !$share->getHasVoted()) {
 				$this->sendInvitation($share, $sentResult);
 			}
 		}

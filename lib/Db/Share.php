@@ -210,6 +210,13 @@ class Share extends EntityWithUser implements JsonSerializable {
 	}
 
 	/**
+	 * Always false, if it has to be kept secret
+	 */
+	public function getHasVoted(): bool {
+		return $this->getVoted() > 0;
+	}
+
+	/**
 	 * Returns the poll ID or throws if this share is not associated with a poll.
 	 * @throws InvalidShareTypeException
 	 */
