@@ -12,6 +12,7 @@ use OCA\Polls\Tests\Integration\IntegrationTestCase;
 
 class OptionTest extends IntegrationTestCase {
 	private const DAY = 86400;
+	protected const ISO_TIMESTAMP = 'isoTimestamp';
 
 	public function testAddTextOption(): void {
 		$pollId = $this->createPoll();
@@ -77,11 +78,31 @@ class OptionTest extends IntegrationTestCase {
 		self::assertSame(['Coffee'], $this->getTexts($pollId));
 	}
 
+	public function testUpdateDate(): void {
+		$pollId = $this->createPoll('datePoll');
+		$option = ['isoTimestamp' => '2035-05-01T10:00:00+00:00', 'isoDuration' => 'PT1H'];
+		$optionId = self::assertCreated($this->owner->ocs('POST', "/poll/$pollId/option", ['option' => $option]))['option']['id'];
+
+		$option = self::assertOk($this->owner->ocs('PUT', "/option/$optionId", [
+			static::ISO_TIMESTAMP => '2035-05-02T10:00:00+00:00',
+			'isoDuration' => 'PT2H',
+		]))['option'];
+
+		self::assertSame(strtotime('2035-05-02T10:00:00+00:00'), $option['timestamp']);
+		self::assertSame(7200, $option['duration']);
+	}
+
+	public function testTextIsRequired(): void {
+		$optionId = $this->createOption($this->createPoll());
+
+		self::assertRejected($this->owner->ocs('PUT', "/option/$optionId", ['text' => '']), 400);
+	}
+
 	public function testDeleteAndRestore(): void {
 		$optionId = $this->createOption($pollId = $this->createPoll());
 
 		self::assertGreaterThan(0, self::assertOk($this->owner->ocs('DELETE', "/option/$optionId"))['option']['deleted']);
-		self::assertRejected($this->owner->ocs('PUT', "/option/$optionId/vote/yes"));
+		self::assertRejected($this->owner->ocs('PUT', "/option/$optionId/vote/yes"), 404);
 
 		self::assertSame(0, self::assertOk($this->owner->ocs('PUT', "/option/$optionId/restore"))['option']['deleted']);
 		self::assertCount(1, $this->getTexts($pollId));

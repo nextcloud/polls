@@ -14,12 +14,14 @@ use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\CORS;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 
 /**
  * @psalm-api
  */
+#[OpenAPI(scope: 'deprecated')]
 class SubscriptionApiController extends BaseApiV2OCSController {
 	public function __construct(
 		string $appName,
@@ -31,7 +33,11 @@ class SubscriptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get subscription status for a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns subscription status
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{pollId: int, subscribed: bool}, array{}>
 	 */
@@ -48,7 +54,11 @@ class SubscriptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Subscribe to poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Subscribed to poll
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{pollId: int, subscribed: bool}, array{}>
 	 */
@@ -65,7 +75,11 @@ class SubscriptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Unsubscribe from poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Unsubscribed from poll
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{pollId: int, subscribed: bool}, array{}>
 	 */

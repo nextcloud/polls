@@ -8,12 +8,11 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Tests\Integration\Api;
 
-use OCA\Polls\Tests\Integration\IntegrationTestCase;
+use OCA\Polls\Tests\Integration\Http\ApiClient;
 use OCA\Polls\Tests\Integration\Http\OpenApiSpecification;
+use OCA\Polls\Tests\Integration\IntegrationTestCase;
 
 class AccessTest extends IntegrationTestCase {
-	private const PREFIX = '/ocs/v2.php/apps/polls/api/v1.0';
-
 	/**
 	 * @dataProvider protectedEndpoints
 	 */
@@ -39,7 +38,7 @@ class AccessTest extends IntegrationTestCase {
 		$pollId = $this->createPoll(configuration: ['allowComment' => true]);
 		$optionId = $this->createOption($pollId);
 		$token = $this->invite($pollId, $this->participant);
-		$commentId = self::assertOk($this->owner->ocs('POST', "/poll/$pollId/comment", ['comment' => 'Hello']))['comment']['id'];
+		$commentId = $this->addComment($pollId, $this->owner)['id'];
 		$before = $this->getContent($pollId);
 
 		$response = $this->stranger->ocs($method, strtr($path, [
@@ -53,25 +52,18 @@ class AccessTest extends IntegrationTestCase {
 		self::assertSame($before, $this->getContent($pollId), 'The poll was changed by somebody without access');
 	}
 
-	/**
-	 * These endpoints answer without an error, but must not reveal anything
-	 */
-	public function testForeignListsAreEmpty(): void {
-		$pollId = $this->createPoll(configuration: ['allowComment' => true]);
-		$this->invite($pollId, $this->participant);
-		self::assertOk($this->owner->ocs('POST', "/poll/$pollId/comment", ['comment' => 'Hello']));
+	public function testUnsubscribingIsAlwaysPossible(): void {
+		$pollId = $this->createPoll();
 
-		self::assertSame([], self::assertOk($this->stranger->ocs('GET', "/poll/$pollId/comments"))['comments']);
-		self::assertSame([], self::assertOk($this->stranger->ocs('GET', "/poll/$pollId/shares"))['shares']);
-		self::assertFalse(self::assertOk($this->stranger->ocs('PUT', "/poll/$pollId/subscription"))['subscribed']);
+		self::assertFalse(self::assertOk($this->stranger->ocs('DELETE', "/poll/$pollId/subscription"))['subscribed']);
 	}
 
 	public static function protectedEndpoints(): array {
-		return self::getEndpoints(static fn (array $endpoint): bool => !$endpoint['isPublic']);
+		return static::getEndpoints(static fn (array $endpoint): bool => !$endpoint['isPublic']);
 	}
 
 	public static function adminEndpoints(): array {
-		return self::getEndpoints(static fn (array $endpoint): bool => $endpoint['isAdmin']);
+		return static::getEndpoints(static fn (array $endpoint): bool => $endpoint['isAdmin']);
 	}
 
 	public static function foreignRequests(): array {
@@ -99,8 +91,11 @@ class AccessTest extends IntegrationTestCase {
 			['DELETE', '/poll/{pollId}/user/polls-test-participant'],
 			['DELETE', '/poll/{pollId}/votes/orphaned'],
 			['POST', '/poll/{pollId}/comment', ['comment' => 'New']],
+			['GET', '/poll/{pollId}/comments'],
 			['DELETE', '/comment/{commentId}'],
-			['POST', '/comment/{commentId}/restore'],
+			['PUT', '/comment/{commentId}/restore'],
+			['PUT', '/poll/{pollId}/subscription'],
+			['GET', '/poll/{pollId}/shares'],
 			['POST', '/poll/{pollId}/share/public'],
 			['POST', '/poll/{pollId}/share/user', ['userId' => 'polls-test-stranger']],
 			['DELETE', '/share/{token}'],
@@ -111,10 +106,14 @@ class AccessTest extends IntegrationTestCase {
 		return array_combine(array_map(static fn (array $request): string => "$request[0] $request[1]", $requests), $requests);
 	}
 
-	private static function getEndpoints(callable $filter): array {
+	protected static function getEndpoints(callable $filter): array {
+		$prefix = ApiClient::OCS_PATH . static::API_VERSION;
 		return array_map(
-			static fn (array $endpoint): array => [$endpoint['method'], substr($endpoint['path'], strlen(self::PREFIX))],
-			array_filter(OpenApiSpecification::getInstance()->getEndpoints(), $filter),
+			static fn (array $endpoint): array => [$endpoint['method'], substr($endpoint['path'], strlen($prefix))],
+			array_filter(
+				OpenApiSpecification::getInstance()->getEndpoints(),
+				static fn (array $endpoint): bool => str_starts_with($endpoint['path'], "$prefix/") && $filter($endpoint),
+			),
 		);
 	}
 

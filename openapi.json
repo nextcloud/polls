@@ -132,7 +132,7 @@
                 ],
                 "properties": {
                     "polls": {
-                        "$ref": "#/components/schemas/Capabilities"
+                        "$ref": "#/components/schemas/SupportedValues"
                     }
                 }
             },
@@ -905,6 +905,48 @@
                     }
                 }
             },
+            "SupportedValues": {
+                "type": "object",
+                "required": [
+                    "apiVersions",
+                    "pollType",
+                    "voteVariant",
+                    "access",
+                    "showResults"
+                ],
+                "properties": {
+                    "apiVersions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "pollType": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "voteVariant": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "access": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "showResults": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
             "User": {
                 "type": "object",
                 "required": [
@@ -1042,6 +1084,51 @@
                     }
                 }
             },
+            "VoteWithVoter": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "pollId",
+                    "optionText",
+                    "answer",
+                    "deleted",
+                    "optionId",
+                    "voter",
+                    "answerSymbol"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "pollId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "optionText": {
+                        "type": "string"
+                    },
+                    "answer": {
+                        "type": "string"
+                    },
+                    "deleted": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "optionId": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "voter": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "answerSymbol": {
+                        "type": "string"
+                    }
+                }
+            },
             "Watch": {
                 "type": "object",
                 "required": [
@@ -1071,13 +1158,13 @@
         }
     },
     "paths": {
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/comments": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/comments": {
             "get": {
-                "operationId": "comment_api-list",
+                "operationId": "comment_api_v2-list",
                 "summary": "Get all comments of a poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "comment_api"
+                    "comment_api_v2"
                 ],
                 "security": [
                     {
@@ -1148,6 +1235,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -1179,13 +1322,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/comment": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/comment": {
             "post": {
-                "operationId": "comment_api-add",
+                "operationId": "comment_api_v2-add",
                 "summary": "Add comment",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "comment_api"
+                    "comment_api_v2"
                 ],
                 "security": [
                     {
@@ -1239,7 +1382,7 @@
                     }
                 ],
                 "responses": {
-                    "200": {
+                    "201": {
                         "description": "Comment added",
                         "content": {
                             "application/json": {
@@ -1270,6 +1413,62 @@
                                                         }
                                                     }
                                                 }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
                                             }
                                         }
                                     }
@@ -1308,13 +1507,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/comment/{commentId}": {
+        "/ocs/v2.php/apps/polls/api/v2/comment/{commentId}": {
             "delete": {
-                "operationId": "comment_api-delete",
+                "operationId": "comment_api_v2-delete",
                 "summary": "Delete comment",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "comment_api"
+                    "comment_api_v2"
                 ],
                 "security": [
                     {
@@ -1382,6 +1581,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -1413,13 +1668,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/comment/{commentId}/restore": {
-            "post": {
-                "operationId": "comment_api-restore",
+        "/ocs/v2.php/apps/polls/api/v2/comment/{commentId}/restore": {
+            "put": {
+                "operationId": "comment_api_v2-restore",
                 "summary": "Restore comment",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "comment_api"
+                    "comment_api_v2"
                 ],
                 "security": [
                     {
@@ -1487,6 +1742,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -1518,13 +1829,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/options": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/options": {
             "get": {
-                "operationId": "option_api-list",
+                "operationId": "option_api_v2-list",
                 "summary": "Get all options of a poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "option_api"
+                    "option_api_v2"
                 ],
                 "security": [
                     {
@@ -1595,6 +1906,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -1626,11 +1993,11 @@
                 }
             },
             "post": {
-                "operationId": "option_api-add-bulk",
+                "operationId": "option_api_v2-add-bulk",
                 "summary": "Add multiple new options from text",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "option_api"
+                    "option_api_v2"
                 ],
                 "security": [
                     {
@@ -1718,6 +2085,90 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -1749,13 +2200,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/option": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/option": {
             "post": {
-                "operationId": "option_api-add",
+                "operationId": "option_api_v2-add",
                 "summary": "Add a new option",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "option_api"
+                    "option_api_v2"
                 ],
                 "security": [
                     {
@@ -1843,19 +2294,13 @@
                                                     "type": "object",
                                                     "required": [
                                                         "option",
-                                                        "repetitions",
                                                         "options",
-                                                        "votes"
+                                                        "votes",
+                                                        "voters"
                                                     ],
                                                     "properties": {
                                                         "option": {
                                                             "$ref": "#/components/schemas/Option"
-                                                        },
-                                                        "repetitions": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "$ref": "#/components/schemas/Option"
-                                                            }
                                                         },
                                                         "options": {
                                                             "type": "array",
@@ -1866,11 +2311,101 @@
                                                         "votes": {
                                                             "type": "array",
                                                             "items": {
-                                                                "$ref": "#/components/schemas/Vote"
+                                                                "$ref": "#/components/schemas/VoteWithVoter"
+                                                            }
+                                                        },
+                                                        "voters": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/User"
                                                             }
                                                         }
                                                     }
                                                 }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
                                             }
                                         }
                                     }
@@ -1909,13 +2444,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}": {
+        "/ocs/v2.php/apps/polls/api/v2/option/{optionId}": {
             "put": {
-                "operationId": "option_api-update",
+                "operationId": "option_api_v2-update",
                 "summary": "Update option",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "option_api"
+                    "option_api_v2"
                 ],
                 "security": [
                     {
@@ -1946,7 +2481,7 @@
                                         "default": 0,
                                         "description": "Duration of option in seconds"
                                     },
-                                    "isoTimestamo": {
+                                    "isoTimestamp": {
                                         "type": "string",
                                         "nullable": true,
                                         "default": null,
@@ -2024,6 +2559,90 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -2055,11 +2674,11 @@
                 }
             },
             "delete": {
-                "operationId": "option_api-delete",
+                "operationId": "option_api_v2-delete",
                 "summary": "Delete option",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "option_api"
+                    "option_api_v2"
                 ],
                 "security": [
                     {
@@ -2127,6 +2746,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -2158,13 +2833,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}/restore": {
+        "/ocs/v2.php/apps/polls/api/v2/option/{optionId}/restore": {
             "put": {
-                "operationId": "option_api-restore",
+                "operationId": "option_api_v2-restore",
                 "summary": "Restore option",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "option_api"
+                    "option_api_v2"
                 ],
                 "security": [
                     {
@@ -2232,6 +2907,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -2263,13 +2994,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}/confirm": {
+        "/ocs/v2.php/apps/polls/api/v2/option/{optionId}/confirm": {
             "put": {
-                "operationId": "option_api-confirm",
+                "operationId": "option_api_v2-confirm",
                 "summary": "Switch option confirmation",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "option_api"
+                    "option_api_v2"
                 ],
                 "security": [
                     {
@@ -2337,6 +3068,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -2368,13 +3155,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}/order/{order}": {
+        "/ocs/v2.php/apps/polls/api/v2/option/{optionId}/order/{order}": {
             "put": {
-                "operationId": "option_api-set-order",
+                "operationId": "option_api_v2-set-order",
                 "summary": "Set order position for option",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "option_api"
+                    "option_api_v2"
                 ],
                 "security": [
                     {
@@ -2455,6 +3242,90 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -2486,13 +3357,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/polls": {
+        "/ocs/v2.php/apps/polls/api/v2/polls": {
             "get": {
-                "operationId": "poll_api-list-polls",
+                "operationId": "poll_api_v2-list-polls",
                 "summary": "Get list of polls",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -2584,13 +3455,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}": {
             "get": {
-                "operationId": "poll_api-get",
+                "operationId": "poll_api_v2-get",
                 "summary": "Get complete poll with all related data",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -2646,6 +3517,7 @@
                                                         "poll",
                                                         "options",
                                                         "votes",
+                                                        "voters",
                                                         "comments",
                                                         "shares",
                                                         "subscribed"
@@ -2663,7 +3535,13 @@
                                                         "votes": {
                                                             "type": "array",
                                                             "items": {
-                                                                "$ref": "#/components/schemas/Vote"
+                                                                "$ref": "#/components/schemas/VoteWithVoter"
+                                                            }
+                                                        },
+                                                        "voters": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/User"
                                                             }
                                                         },
                                                         "comments": {
@@ -2683,6 +3561,62 @@
                                                         }
                                                     }
                                                 }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
                                             }
                                         }
                                     }
@@ -2721,11 +3655,11 @@
                 }
             },
             "put": {
-                "operationId": "poll_api-update",
+                "operationId": "poll_api_v2-update",
                 "summary": "Update poll configuration",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -2829,6 +3763,90 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -2860,11 +3878,11 @@
                 }
             },
             "delete": {
-                "operationId": "poll_api-delete",
+                "operationId": "poll_api_v2-delete",
                 "summary": "Delete poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -2932,6 +3950,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -2963,13 +4037,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll": {
+        "/ocs/v2.php/apps/polls/api/v2/poll": {
             "post": {
-                "operationId": "poll_api-add",
+                "operationId": "poll_api_v2-add",
                 "summary": "Add poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -3055,6 +4129,62 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -3086,13 +4216,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/archive/toggle": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/archive/toggle": {
             "put": {
-                "operationId": "poll_api-toggle-archive",
+                "operationId": "poll_api_v2-toggle-archive",
                 "summary": "Toggle archived status of a poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -3160,6 +4290,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -3191,13 +4377,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/close": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/close": {
             "put": {
-                "operationId": "poll_api-close",
+                "operationId": "poll_api_v2-close",
                 "summary": "Close poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -3265,6 +4451,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -3296,13 +4538,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/reopen": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/reopen": {
             "put": {
-                "operationId": "poll_api-reopen",
+                "operationId": "poll_api_v2-reopen",
                 "summary": "Reopen poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -3370,6 +4612,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -3401,13 +4699,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/clone": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/clone": {
             "post": {
-                "operationId": "poll_api-clone",
+                "operationId": "poll_api_v2-clone",
                 "summary": "Clone poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -3475,6 +4773,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -3506,13 +4860,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/addresses": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/addresses": {
             "get": {
-                "operationId": "poll_api-get-participants-email-addresses",
+                "operationId": "poll_api_v2-get-participants-email-addresses",
                 "summary": "Collect email addresses from participants",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "poll_api"
+                    "poll_api_v2"
                 ],
                 "security": [
                     {
@@ -3599,6 +4953,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -3630,13 +5040,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/shares": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/shares": {
             "get": {
-                "operationId": "share_api-list",
+                "operationId": "share_api_v2-list",
                 "summary": "List shares of a poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {
@@ -3707,6 +5117,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -3738,13 +5204,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/share/{token}": {
+        "/ocs/v2.php/apps/polls/api/v2/share/{token}": {
             "get": {
-                "operationId": "share_api-get",
+                "operationId": "share_api_v2-get",
                 "summary": "Get share by token",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {},
@@ -3811,15 +5277,71 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             },
             "delete": {
-                "operationId": "share_api-delete",
+                "operationId": "share_api_v2-delete",
                 "summary": "Delete share",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {
@@ -3886,6 +5408,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -3917,13 +5495,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/s/{token}/register": {
+        "/ocs/v2.php/apps/polls/api/v2/s/{token}/register": {
             "post": {
-                "operationId": "share_api-register",
-                "summary": "Register as guest for a public poll",
+                "operationId": "share_api_v2-register",
+                "summary": "Register as external participant of a public poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {},
@@ -3943,17 +5521,17 @@
                                 "properties": {
                                     "displayName": {
                                         "type": "string",
-                                        "description": "Guest display name"
+                                        "description": "Display name of the participant"
                                     },
                                     "emailAddress": {
                                         "type": "string",
                                         "default": "",
-                                        "description": "Guest email address"
+                                        "description": "Email address of the participant"
                                     },
                                     "timeZone": {
                                         "type": "string",
                                         "default": "",
-                                        "description": "Guest time zone"
+                                        "description": "Time zone of the participant"
                                     }
                                 }
                             }
@@ -3983,7 +5561,7 @@
                 ],
                 "responses": {
                     "201": {
-                        "description": "Guest registered",
+                        "description": "Participant registered",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4019,17 +5597,101 @@
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/s/{token}/email/{emailAddress}": {
+        "/ocs/v2.php/apps/polls/api/v2/s/{token}/email": {
             "put": {
-                "operationId": "share_api-set-email-address",
+                "operationId": "share_api_v2-set-email-address",
                 "summary": "Set email address for a share",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {},
@@ -4037,6 +5699,25 @@
                         "basic_auth": []
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "emailAddress"
+                                ],
+                                "properties": {
+                                    "emailAddress": {
+                                        "type": "string",
+                                        "description": "New email address"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "parameters": [
                     {
                         "name": "token",
@@ -4045,16 +5726,6 @@
                         "required": true,
                         "schema": {
                             "type": "string"
-                        }
-                    },
-                    {
-                        "name": "emailAddress",
-                        "in": "path",
-                        "description": "New email address",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "default": ""
                         }
                     },
                     {
@@ -4106,17 +5777,99 @@
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-            }
-        },
-        "/ocs/v2.php/apps/polls/api/v1.0/s/{token}/email": {
+            },
             "delete": {
-                "operationId": "share_api-delete-email-address",
+                "operationId": "share_api_v2-delete-email-address",
                 "summary": "Delete email address from share",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {},
@@ -4183,17 +5936,101 @@
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/share/{type}": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/share/{type}": {
             "post": {
-                "operationId": "share_api-add",
+                "operationId": "share_api_v2-add",
                 "summary": "Add share to a poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {
@@ -4297,6 +6134,90 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -4328,13 +6249,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/share/{token}/restore": {
+        "/ocs/v2.php/apps/polls/api/v2/share/{token}/restore": {
             "put": {
-                "operationId": "share_api-restore",
+                "operationId": "share_api_v2-restore",
                 "summary": "Restore deleted share",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {
@@ -4401,6 +6322,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -4432,13 +6409,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/share/{token}/lock": {
+        "/ocs/v2.php/apps/polls/api/v2/share/{token}/lock": {
             "put": {
-                "operationId": "share_api-lock",
+                "operationId": "share_api_v2-lock",
                 "summary": "Lock a share (read only)",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {
@@ -4505,6 +6482,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -4536,13 +6569,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/share/{token}/unlock": {
+        "/ocs/v2.php/apps/polls/api/v2/share/{token}/unlock": {
             "put": {
-                "operationId": "share_api-unlock",
+                "operationId": "share_api_v2-unlock",
                 "summary": "Unlock share",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {
@@ -4609,6 +6642,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -4640,13 +6729,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/share/{token}/invite": {
+        "/ocs/v2.php/apps/polls/api/v2/share/{token}/invite": {
             "put": {
-                "operationId": "share_api-send-invitation",
+                "operationId": "share_api_v2-send-invitation",
                 "summary": "Send invitation mails for a share",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "share_api"
+                    "share_api_v2"
                 ],
                 "security": [
                     {
@@ -4717,6 +6806,34 @@
                             }
                         }
                     },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -4748,13 +6865,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/subscription": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/subscription": {
             "get": {
-                "operationId": "subscription_api-get",
+                "operationId": "subscription_api_v2-get",
                 "summary": "Get subscription status for a poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "subscription_api"
+                    "subscription_api_v2"
                 ],
                 "security": [
                     {
@@ -4827,6 +6944,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -4858,11 +7031,11 @@
                 }
             },
             "put": {
-                "operationId": "subscription_api-subscribe",
+                "operationId": "subscription_api_v2-subscribe",
                 "summary": "Subscribe to poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "subscription_api"
+                    "subscription_api_v2"
                 ],
                 "security": [
                     {
@@ -4935,6 +7108,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -4966,11 +7195,11 @@
                 }
             },
             "delete": {
-                "operationId": "subscription_api-unsubscribe",
+                "operationId": "subscription_api_v2-unsubscribe",
                 "summary": "Unsubscribe from poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "subscription_api"
+                    "subscription_api_v2"
                 ],
                 "security": [
                     {
@@ -5074,13 +7303,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/preferences": {
+        "/ocs/v2.php/apps/polls/api/v2/preferences": {
             "post": {
-                "operationId": "user_api-write-preferences",
+                "operationId": "user_api_v2-write-preferences",
                 "summary": "Write user preferences",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "user_api"
+                    "user_api_v2"
                 ],
                 "security": [
                     {
@@ -5194,13 +7423,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/session": {
+        "/ocs/v2.php/apps/polls/api/v2/session": {
             "get": {
-                "operationId": "user_api-get-session",
+                "operationId": "user_api_v2-get-session",
                 "summary": "Get current user session info",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "user_api"
+                    "user_api_v2"
                 ],
                 "security": [
                     {
@@ -5291,13 +7520,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/votes": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/votes": {
             "get": {
-                "operationId": "vote_api-list",
+                "operationId": "vote_api_v2-list",
                 "summary": "Get all votes of a poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "vote_api"
+                    "vote_api_v2"
                 ],
                 "security": [
                     {
@@ -5328,7 +7557,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Returns list of votes",
+                        "description": "Returns list of votes and every voter once",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5350,17 +7579,80 @@
                                                 "data": {
                                                     "type": "object",
                                                     "required": [
-                                                        "votes"
+                                                        "votes",
+                                                        "voters"
                                                     ],
                                                     "properties": {
                                                         "votes": {
                                                             "type": "array",
                                                             "items": {
-                                                                "$ref": "#/components/schemas/Vote"
+                                                                "$ref": "#/components/schemas/VoteWithVoter"
+                                                            }
+                                                        },
+                                                        "voters": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/User"
                                                             }
                                                         }
                                                     }
                                                 }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
                                             }
                                         }
                                     }
@@ -5399,13 +7691,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}/vote/{answer}": {
+        "/ocs/v2.php/apps/polls/api/v2/option/{optionId}/vote/{answer}": {
             "put": {
-                "operationId": "vote_api-set",
+                "operationId": "vote_api_v2-set",
                 "summary": "Set vote answer",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "vote_api"
+                    "vote_api_v2"
                 ],
                 "security": [
                     {
@@ -5487,6 +7779,92 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "Limit of the option or the participant is reached",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "type": "object"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -5518,13 +7896,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/user/{userId}": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/user/{userId}": {
             "delete": {
-                "operationId": "vote_api-delete",
+                "operationId": "vote_api_v2-delete",
                 "summary": "Remove user from poll",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "vote_api"
+                    "vote_api_v2"
                 ],
                 "security": [
                     {
@@ -5602,6 +7980,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -5633,13 +8067,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/votes/orphaned": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/votes/orphaned": {
             "delete": {
-                "operationId": "vote_api-delete-orphaned",
+                "operationId": "vote_api_v2-delete-orphaned",
                 "summary": "Delete orphaned votes of a user",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "vote_api"
+                    "vote_api_v2"
                 ],
                 "security": [
                     {
@@ -5716,6 +8150,62 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -5747,13 +8237,13 @@
                 }
             }
         },
-        "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/watch": {
+        "/ocs/v2.php/apps/polls/api/v2/poll/{pollId}/watch": {
             "get": {
-                "operationId": "watch_api-watch-poll",
+                "operationId": "watch_api_v2-watch-poll",
                 "summary": "Watch poll for updates",
                 "description": "This endpoint allows CORS requests",
                 "tags": [
-                    "watch_api"
+                    "watch_api_v2"
                 ],
                 "security": [
                     {
@@ -5843,6 +8333,95 @@
                             }
                         }
                     },
+                    "304": {
+                        "description": "No updates"
+                    },
+                    "409": {
+                        "description": "The mode differs from the setting of the app",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {
+                                                    "type": "object"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed for the current user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Current user is not logged in",
                         "content": {
@@ -5875,10 +8454,5 @@
             }
         }
     },
-    "tags": [
-        {
-            "name": "public",
-            "description": "Always use parent's class response* methods to make sure, the token gets set correctly. Requesting the token inside the controller is not possible, because the token is submitted as a paramter and not known while contruction time"
-        }
-    ]
+    "tags": []
 }

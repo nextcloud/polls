@@ -10,7 +10,10 @@ declare(strict_types=1);
 namespace OCA\Polls;
 
 /**
- * @psalm-type PollsCapabilities = array{
+ * Must not be called PollsCapabilities, the OpenAPI generator removes the prefix and uses the name Capabilities itself
+ *
+ * @psalm-type PollsSupportedValues = array{
+ *   apiVersions: list<string>,
  *   pollType: list<string>,
  *   voteVariant: list<string>,
  *   access: list<string>,
@@ -200,6 +203,19 @@ namespace OCA\Polls;
  *   deleted: int,
  *   optionId: ?int,
  *   user: PollsUser,
+ *   answerSymbol: string,
+ * }
+ *
+ * `voter` is the position in the list of voters, which is part of the same response
+ *
+ * @psalm-type PollsVoteWithVoter = array{
+ *   id: int,
+ *   pollId: int,
+ *   optionText: string,
+ *   answer: string,
+ *   deleted: int,
+ *   optionId: ?int,
+ *   voter: int,
  *   answerSymbol: string,
  * }
  *

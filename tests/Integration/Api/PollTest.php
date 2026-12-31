@@ -26,12 +26,12 @@ class PollTest extends IntegrationTestCase {
 	}
 
 	public function testInvalidPollsAreRejected(): void {
-		self::assertRejected($this->owner->ocs('POST', '/poll', ['type' => 'textPoll', 'title' => '']));
-		self::assertRejected($this->owner->ocs('POST', '/poll', ['type' => 'unknown', 'title' => 'New poll']));
+		self::assertRejected($this->owner->ocs('POST', '/poll', ['type' => 'textPoll', 'title' => '']), 400);
+		self::assertRejected($this->owner->ocs('POST', '/poll', ['type' => 'unknown', 'title' => 'New poll']), 400);
 	}
 
 	public function testUnknownPollIsRejected(): void {
-		self::assertRejected($this->owner->ocs('GET', '/poll/999999999'));
+		self::assertRejected($this->owner->ocs('GET', '/poll/999999999'), 404);
 	}
 
 	public function testGetContainsTheWholePoll(): void {
@@ -39,7 +39,7 @@ class PollTest extends IntegrationTestCase {
 		$optionId = $this->createOption($pollId);
 		$token = $this->invite($pollId, $this->participant);
 		self::assertOk($this->participant->ocs('PUT', "/option/$optionId/vote/yes"));
-		self::assertOk($this->participant->ocs('POST', "/poll/$pollId/comment", ['comment' => 'Hello']));
+		$this->addComment($pollId, $this->participant);
 
 		$content = self::assertOk($this->owner->ocs('GET', "/poll/$pollId"));
 
@@ -136,7 +136,8 @@ class PollTest extends IntegrationTestCase {
 
 		self::assertOk($this->owner->ocs('DELETE', "/poll/$poll[id]"));
 
-		self::assertRejected($this->owner->ocs('GET', "/poll/$poll[id]"));
+		self::assertRejected($this->owner->ocs('GET', "/poll/$poll[id]"), 404);
+		self::assertRejected($this->owner->ocs('DELETE', "/poll/$poll[id]"), 404);
 	}
 
 	public function testGetAddresses(): void {

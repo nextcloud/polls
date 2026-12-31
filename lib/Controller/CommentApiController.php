@@ -14,6 +14,7 @@ use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\CORS;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 
@@ -21,6 +22,7 @@ use OCP\IRequest;
  * @psalm-api
  * @psalm-import-type PollsComment from \OCA\Polls\ResponseDefinitions
  */
+#[OpenAPI(scope: 'deprecated')]
 class CommentApiController extends BaseApiV2OCSController {
 	public function __construct(
 		string $appName,
@@ -32,7 +34,11 @@ class CommentApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get all comments of a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns list of comments
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{comments: list<PollsComment>}, array{}>
 	 */
@@ -46,7 +52,11 @@ class CommentApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Add comment
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Comment added
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param string $comment Comment text to add
 	 * @param bool $confidential Whether the comment is only visible to the poll owner and the author
@@ -62,7 +72,11 @@ class CommentApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Delete comment
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Comment deleted
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $commentId Id of comment to delete
 	 * @return DataResponse<Http::STATUS_OK, array{comment: PollsComment}, array{}>
 	 */
@@ -76,7 +90,11 @@ class CommentApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Restore comment
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Comment restored
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $commentId Id of comment to restore
 	 * @return DataResponse<Http::STATUS_OK, array{comment: PollsComment}, array{}>
 	 */

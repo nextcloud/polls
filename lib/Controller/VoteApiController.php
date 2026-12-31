@@ -14,6 +14,7 @@ use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\CORS;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 
@@ -21,6 +22,7 @@ use OCP\IRequest;
  * @psalm-api
  * @psalm-import-type PollsVote from \OCA\Polls\ResponseDefinitions
  */
+#[OpenAPI(scope: 'deprecated')]
 class VoteApiController extends BaseApiV2OCSController {
 	public function __construct(
 		string $appName,
@@ -32,7 +34,11 @@ class VoteApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get all votes of a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns list of votes
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{votes: list<PollsVote>}, array{}>
 	 */
@@ -46,7 +52,11 @@ class VoteApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Set vote answer
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Vote answer set
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @param string $answer Answer string ('yes', 'no', 'maybe')
 	 * @return DataResponse<Http::STATUS_OK, array{vote: PollsVote|null}, array{}>
@@ -61,7 +71,11 @@ class VoteApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Remove user from poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: User removed from poll
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param string $userId User to remove
 	 * @return DataResponse<Http::STATUS_OK, array{deleted: string}, array{}>
@@ -76,7 +90,11 @@ class VoteApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Delete orphaned votes of a user
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Orphaned votes deleted
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param string $userId User to delete orphan votes from
 	 * @return DataResponse<Http::STATUS_OK, array{deleted: string}, array{}>

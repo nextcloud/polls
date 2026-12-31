@@ -21,6 +21,8 @@ use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 
 /**
+ * Base of the controllers for version 1.0 of the public API, which is replaced by ApiV2BaseOCSController
+ *
  * @psalm-api
  * @psalm-import-type HttpStatusCode from \OCA\Polls\Types
  */

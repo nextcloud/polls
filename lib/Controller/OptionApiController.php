@@ -19,6 +19,7 @@ use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\CORS;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 
@@ -29,6 +30,7 @@ use OCP\IRequest;
  * @psalm-import-type PollsSimpleOption from \OCA\Polls\ResponseDefinitions
  * @psalm-import-type PollsSequence from \OCA\Polls\ResponseDefinitions
  */
+#[OpenAPI(scope: 'deprecated')]
 class OptionApiController extends BaseApiV2OCSController {
 	public function __construct(
 		string $appName,
@@ -41,7 +43,11 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get all options of a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns list of options
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @return DataResponse<Http::STATUS_OK, array{options: list<PollsOption>}, array{}>
 	 */
@@ -55,7 +61,11 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Add a new option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 201: Option added
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param PollsSimpleOption $option The array containing the option data
 	 * @param bool $voteYes Vote yes for this option and for all generated sequence
@@ -90,7 +100,11 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Add multiple new options from text
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 201: Options added
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
 	 * @param string $text Options text (newline-separated) for text poll
 	 * @return DataResponse<Http::STATUS_CREATED, array{options: list<PollsOption>}, array{}>
@@ -105,7 +119,11 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Update option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option updated
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @param int $timestamp Unix timestamp for date poll
 	 * @param string $text Option text for text poll
@@ -129,7 +147,11 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Delete option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option deleted
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @return DataResponse<Http::STATUS_OK, array{option: PollsOption}, array{}>
 	 */
@@ -143,7 +165,11 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Restore option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option restored
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @return DataResponse<Http::STATUS_OK, array{option: PollsOption}, array{}>
 	 */
@@ -157,7 +183,11 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Switch option confirmation
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option confirmation toggled
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @return DataResponse<Http::STATUS_OK, array{option: PollsOption}, array{}>
 	 */
@@ -171,7 +201,11 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Set order position for option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option order updated
+	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
 	 * @param int $order Option's new position
 	 * @return DataResponse<Http::STATUS_OK, array{options: list<PollsOption>}, array{}>

@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
  - Setting to disable push notifications for invitations
  - Show the title and the beginning of the description in link previews of public polls, e.g. in messengers
  - Log poll actions to the admin audit log
+ - Version 2 of the API with proper error codes, see `docs/API.md`
 
 ### Fixed
  - Notifications about invitations, owner changes, archived and deleted polls were not shown
@@ -80,6 +81,7 @@ All notable changes to this project will be documented in this file.
  - Less data is transferred, when loading and saving votes
  - Cloning date options shows a preview and uses the same inputs as adding date options
  - Admins can archive, delete, transfer and take over all polls in the administration list, even if they have access to them
+ - Version 1.0 of the API is deprecated and will be removed in 2027
 
 ## [9.3.0] - 2026-09-16
 

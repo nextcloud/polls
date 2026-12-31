@@ -12,6 +12,7 @@ use GuzzleHttp\Exception\ConnectException;
 use OCA\Polls\Tests\Integration\Http\ApiClient;
 use OCA\Polls\Tests\Integration\Http\ApiResponse;
 use OCP\IUserManager;
+use OCP\Security\Bruteforce\IThrottler;
 use OCP\Security\ISecureRandom;
 use OCP\Server;
 use PHPUnit\Framework\TestCase;
@@ -22,6 +23,9 @@ use PHPUnit\Framework\TestCase;
  * The test process only creates the accounts, everything else has to be done by requests.
  */
 abstract class IntegrationTestCase extends TestCase {
+	/** Version of the public API, which is used by the tests */
+	protected const API_VERSION = 'v2';
+
 	/** @var array<string, ApiClient> */
 	private static array $clients = [];
 
@@ -44,6 +48,10 @@ abstract class IntegrationTestCase extends TestCase {
 	 */
 	public static function setUpBeforeClass(): void {
 		parent::setUpBeforeClass();
+		// Requests with unknown tokens are slowed down and finally blocked, if the tests are repeated
+		foreach (['127.0.0.1', '::1'] as $ipAddress) {
+			Server::get(IThrottler::class)->resetDelayForIP($ipAddress);
+		}
 		if (self::$clients) {
 			return;
 		}
@@ -66,6 +74,9 @@ abstract class IntegrationTestCase extends TestCase {
 		$this->stranger = self::$clients['stranger'];
 		$this->admin = self::$clients['admin'];
 		$this->anonymous = new ApiClient();
+		foreach ([$this->owner, $this->participant, $this->stranger, $this->admin, $this->anonymous] as $client) {
+			$client->apiVersion = static::API_VERSION;
+		}
 
 		try {
 			$this->anonymous->webWithoutRequestToken('GET', '/polls');
@@ -116,6 +127,14 @@ abstract class IntegrationTestCase extends TestCase {
 		return self::assertCreated($this->owner->ocs('POST', "/poll/$pollId/share/user", ['userId' => $client->userId]))['share']['token'];
 	}
 
+	/**
+	 * @return array The comment
+	 */
+	protected function addComment(int $pollId, ApiClient $client, string $comment = 'Hello', bool $confidential = false): array {
+		$response = $client->ocs('POST', "/poll/$pollId/comment", ['comment' => $comment, 'confidential' => $confidential]);
+		return self::assertSuccess($response, static::API_VERSION === 'v1.0' ? 200 : 201)['comment'];
+	}
+
 	protected function createPublicShare(int $pollId): string {
 		return self::assertCreated($this->owner->ocs('POST', "/poll/$pollId/share/public"))['share']['token'];
 	}
@@ -124,23 +143,31 @@ abstract class IntegrationTestCase extends TestCase {
 	 * @return array Payload of the response
 	 */
 	protected static function assertOk(ApiResponse $response): array {
-		self::assertSame(200, $response->status, (string)$response);
-		return $response->data;
+		return self::assertSuccess($response, 200);
 	}
 
 	/**
 	 * @return array Payload of the response
 	 */
 	protected static function assertCreated(ApiResponse $response): array {
-		self::assertSame(201, $response->status, (string)$response);
+		return self::assertSuccess($response, 201);
+	}
+
+	/**
+	 * @return array Payload of the response
+	 */
+	protected static function assertSuccess(ApiResponse $response, int $status): array {
+		self::assertSame($status, $response->status, (string)$response);
 		return $response->data;
 	}
 
 	/**
 	 * The request was understood, but is not allowed or not possible
+	 *
+	 * @param int $status Expected status. Version 1.0 of the public API answers nearly all of them with 400.
 	 */
-	protected static function assertRejected(ApiResponse $response): void {
-		self::assertContains($response->status, [400, 401, 403, 404, 409], (string)$response);
+	protected static function assertRejected(ApiResponse $response, int $status = 403): void {
+		self::assertContains($response->status, static::API_VERSION === 'v1.0' ? [400, $status] : [$status], (string)$response);
 	}
 
 	protected static function createUser(string $userId): ApiClient {

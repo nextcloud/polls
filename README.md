@@ -33,7 +33,7 @@
 - :ballot_box_with_check: Confirm options after poll closing
 - :loudspeaker: Subscribe to notifications per poll
 - :date: Get hints about possible conflicting entries in your calendar around the date option
-- :toolbox: Usable via REST-API
+- :toolbox: Usable via REST-API ([documentation](docs/API.md))
 - Supports the following nextcloud apps
     - Circles
     - Contacts
