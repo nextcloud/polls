@@ -5,6 +5,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - tbd
+### Changed
+ - Load the poll list page by page and the counts of the navigation separately (from 8.3.11)
+ - Distinguish the types of shares visually in the user search (from 8.3.12)
+
 ## [8.6.3] - 2026-01-18
 ### Fixed
  - Fixed missing user menu items, when table view is active
@@ -84,6 +89,14 @@ All notable changes to this project will be documented in this file.
 ### Changed
  - Compatible to Nextcloud 31 and 32
  - Design changes from Nextcloud's vue library
+
+## [8.3.12] - 2026-10-27
+### Changed
+ - Distinguish the types of shares visually in the user search
+
+## [8.3.11] - 2026-10-07
+### Changed
+ - Load the poll list page by page and the counts of the navigation separately
 
 ## [8.3.10] - 2025-08-29
 ### Fixed
