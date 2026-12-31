@@ -33,6 +33,9 @@ class SubscriptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get subscription status for a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns subscription status
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -51,6 +54,9 @@ class SubscriptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Subscribe to poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Subscribed to poll
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -69,6 +75,9 @@ class SubscriptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Unsubscribe from poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Unsubscribed from poll
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id

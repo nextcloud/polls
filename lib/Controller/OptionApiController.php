@@ -43,6 +43,9 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get all options of a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns list of options
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -58,6 +61,9 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Add a new option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 201: Option added
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -94,6 +100,9 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Add multiple new options from text
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 201: Options added
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -110,6 +119,9 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Update option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option updated
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
@@ -135,6 +147,9 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Delete option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option deleted
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
@@ -150,6 +165,9 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Restore option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option restored
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
@@ -165,6 +183,9 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Switch option confirmation
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option confirmation toggled
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
@@ -180,6 +201,9 @@ class OptionApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Set order position for option
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Option order updated
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id

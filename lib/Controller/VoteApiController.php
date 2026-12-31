@@ -34,6 +34,9 @@ class VoteApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get all votes of a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns list of votes
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -49,6 +52,9 @@ class VoteApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Set vote answer
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Vote answer set
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $optionId Option id
@@ -65,6 +71,9 @@ class VoteApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Remove user from poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: User removed from poll
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -81,6 +90,9 @@ class VoteApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Delete orphaned votes of a user
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Orphaned votes deleted
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id

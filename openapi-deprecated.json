@@ -1075,7 +1075,7 @@
             "get": {
                 "operationId": "comment_api-list",
                 "summary": "Get all comments of a poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "comment_api"
@@ -1184,7 +1184,7 @@
             "post": {
                 "operationId": "comment_api-add",
                 "summary": "Add comment",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "comment_api"
@@ -1314,7 +1314,7 @@
             "delete": {
                 "operationId": "comment_api-delete",
                 "summary": "Delete comment",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "comment_api"
@@ -1420,7 +1420,7 @@
             "post": {
                 "operationId": "comment_api-restore",
                 "summary": "Restore comment",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "comment_api"
@@ -1526,7 +1526,7 @@
             "get": {
                 "operationId": "option_api-list",
                 "summary": "Get all options of a poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "option_api"
@@ -1633,7 +1633,7 @@
             "post": {
                 "operationId": "option_api-add-bulk",
                 "summary": "Add multiple new options from text",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "option_api"
@@ -1759,7 +1759,7 @@
             "post": {
                 "operationId": "option_api-add",
                 "summary": "Add a new option",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "option_api"
@@ -1920,7 +1920,7 @@
             "put": {
                 "operationId": "option_api-update",
                 "summary": "Update option",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "option_api"
@@ -2065,7 +2065,7 @@
             "delete": {
                 "operationId": "option_api-delete",
                 "summary": "Delete option",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "option_api"
@@ -2171,7 +2171,7 @@
             "put": {
                 "operationId": "option_api-restore",
                 "summary": "Restore option",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "option_api"
@@ -2277,7 +2277,7 @@
             "put": {
                 "operationId": "option_api-confirm",
                 "summary": "Switch option confirmation",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "option_api"
@@ -2383,7 +2383,7 @@
             "put": {
                 "operationId": "option_api-set-order",
                 "summary": "Set order position for option",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "option_api"
@@ -2502,7 +2502,7 @@
             "get": {
                 "operationId": "poll_api-list-polls",
                 "summary": "Get list of polls",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -2601,7 +2601,7 @@
             "get": {
                 "operationId": "poll_api-get",
                 "summary": "Get complete poll with all related data",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -2737,7 +2737,7 @@
             "put": {
                 "operationId": "poll_api-update",
                 "summary": "Update poll configuration",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -2877,7 +2877,7 @@
             "delete": {
                 "operationId": "poll_api-delete",
                 "summary": "Delete poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -2983,7 +2983,7 @@
             "post": {
                 "operationId": "poll_api-add",
                 "summary": "Add poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -3107,7 +3107,7 @@
             "put": {
                 "operationId": "poll_api-toggle-archive",
                 "summary": "Toggle archived status of a poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -3213,7 +3213,7 @@
             "put": {
                 "operationId": "poll_api-close",
                 "summary": "Close poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -3319,7 +3319,7 @@
             "put": {
                 "operationId": "poll_api-reopen",
                 "summary": "Reopen poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -3425,7 +3425,7 @@
             "post": {
                 "operationId": "poll_api-clone",
                 "summary": "Clone poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -3531,7 +3531,7 @@
             "put": {
                 "operationId": "poll_api-transfer-polls",
                 "summary": "Transfer all polls from one user to another",
-                "description": "This endpoint requires admin access\nThis endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint requires admin access\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -3676,7 +3676,7 @@
             "put": {
                 "operationId": "poll_api-transfer-poll",
                 "summary": "Transfer single poll to another user",
-                "description": "This endpoint requires admin access\nThis endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint requires admin access\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -3819,7 +3819,7 @@
             "get": {
                 "operationId": "poll_api-get-participants-email-addresses",
                 "summary": "Collect email addresses from participants",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "poll_api"
@@ -3944,7 +3944,7 @@
             "get": {
                 "operationId": "share_api-list",
                 "summary": "List shares of a poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4053,7 +4053,7 @@
             "get": {
                 "operationId": "share_api-get",
                 "summary": "Get share by token",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4129,7 +4129,7 @@
             "delete": {
                 "operationId": "share_api-delete",
                 "summary": "Delete share",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4234,7 +4234,7 @@
             "post": {
                 "operationId": "share_api-register",
                 "summary": "Register as guest for a public poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4341,7 +4341,7 @@
             "put": {
                 "operationId": "share_api-set-email-address",
                 "summary": "Set email address for a share",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4429,7 +4429,7 @@
             "delete": {
                 "operationId": "share_api-delete-email-address",
                 "summary": "Delete email address from share",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4507,7 +4507,7 @@
             "post": {
                 "operationId": "share_api-add",
                 "summary": "Add share to a poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4649,7 +4649,7 @@
             "put": {
                 "operationId": "share_api-restore",
                 "summary": "Restore deleted share",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4754,7 +4754,7 @@
             "put": {
                 "operationId": "share_api-lock",
                 "summary": "Lock a share (read only)",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4859,7 +4859,7 @@
             "put": {
                 "operationId": "share_api-unlock",
                 "summary": "Unlock share",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -4964,7 +4964,7 @@
             "put": {
                 "operationId": "share_api-send-invitation",
                 "summary": "Send invitation mails for a share",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "share_api"
@@ -5073,7 +5073,7 @@
             "get": {
                 "operationId": "subscription_api-get",
                 "summary": "Get subscription status for a poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "subscription_api"
@@ -5182,7 +5182,7 @@
             "put": {
                 "operationId": "subscription_api-subscribe",
                 "summary": "Subscribe to poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "subscription_api"
@@ -5291,7 +5291,7 @@
             "delete": {
                 "operationId": "subscription_api-unsubscribe",
                 "summary": "Unsubscribe from poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "subscription_api"
@@ -5402,7 +5402,7 @@
             "post": {
                 "operationId": "user_api-write-preferences",
                 "summary": "Write user preferences",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "user_api"
@@ -5523,7 +5523,7 @@
             "get": {
                 "operationId": "user_api-get-session",
                 "summary": "Get current user session info",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "user_api"
@@ -5621,7 +5621,7 @@
             "get": {
                 "operationId": "vote_api-list",
                 "summary": "Get all votes of a poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "vote_api"
@@ -5730,7 +5730,7 @@
             "put": {
                 "operationId": "vote_api-set",
                 "summary": "Set vote answer",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "vote_api"
@@ -5850,7 +5850,7 @@
             "delete": {
                 "operationId": "vote_api-delete",
                 "summary": "Remove user from poll",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "vote_api"
@@ -5966,7 +5966,7 @@
             "delete": {
                 "operationId": "vote_api-delete-orphaned",
                 "summary": "Delete orphaned votes of a user",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "vote_api"
@@ -6081,7 +6081,7 @@
             "get": {
                 "operationId": "watch_api-watch-poll",
                 "summary": "Watch poll for updates",
-                "description": "This endpoint allows CORS requests",
+                "description": "Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.\nThis endpoint allows CORS requests",
                 "deprecated": true,
                 "tags": [
                     "watch_api"
@@ -6206,10 +6206,5 @@
             }
         }
     },
-    "tags": [
-        {
-            "name": "public",
-            "description": "Always use parent's class response* methods to make sure, the token gets set correctly. Requesting the token inside the controller is not possible, because the token is submitted as a paramter and not known while contruction time"
-        }
-    ]
+    "tags": []
 }

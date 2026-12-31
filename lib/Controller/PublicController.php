@@ -43,10 +43,9 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\Util;
 
+// Every route needs the attribute ShareTokenRequired. The RequestAttributesMiddleware uses it
+// to set the share token of the request, before the method is called.
 /**
- * Always use parent's class response* methods to make sure, the token gets set correctly.
- * Requesting the token inside the controller is not possible, because the token is submitted
- * as a paramter and not known while contruction time
  * @psalm-api
  * @psalm-import-type SimpleOptionsArray from SimpleOption
  * @psalm-import-type SequenceArray from Sequence

@@ -34,6 +34,9 @@ class WatchApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Watch poll for updates
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns poll updates
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id of poll to watch

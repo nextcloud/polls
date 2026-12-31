@@ -40,6 +40,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * List shares of a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns list of shares
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -55,6 +58,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get share by token
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns share
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
@@ -72,6 +78,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Register as guest for a public poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 201: Guest registered
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
@@ -95,6 +104,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Set email address for a share
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Email address updated
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
@@ -115,6 +127,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Delete email address from share
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Email address removed
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
@@ -134,6 +149,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Add share to a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 201: Share added
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -153,6 +171,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Delete share
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Share deleted
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
@@ -168,6 +189,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Restore deleted share
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Share restored
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
@@ -183,6 +207,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Lock a share (read only)
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Share locked
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
@@ -198,6 +225,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Unlock share
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Share unlocked
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token
@@ -213,6 +243,9 @@ class ShareApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Send invitation mails for a share
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Invitation sent
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $token Share token

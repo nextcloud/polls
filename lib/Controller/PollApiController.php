@@ -49,6 +49,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get list of polls
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns list of polls
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @return DataResponse<Http::STATUS_OK, array{polls: list<PollsPoll>}, array{}>
@@ -63,6 +66,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get complete poll with all related data
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns complete poll data
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -85,6 +91,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Add poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 201: Poll created
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $type Poll type ('datePoll', 'textPoll')
@@ -102,6 +111,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Update poll configuration
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Poll updated
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -125,6 +137,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Toggle archived status of a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Archive status toggled
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -140,6 +155,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Close poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Poll closed
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -155,6 +173,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Reopen poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Poll reopened
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -170,6 +191,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Delete poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Poll deleted
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -185,6 +209,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Clone poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 201: Poll cloned
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -204,6 +231,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Transfer all polls from one user to another
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Polls transferred
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param string $sourceUserId User id to transfer polls from
@@ -219,6 +249,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Transfer single poll to another user
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Poll transferred
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll to transfer
@@ -234,6 +267,9 @@ class PollApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Collect email addresses from participants
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns participant email addresses
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id

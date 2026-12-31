@@ -34,6 +34,9 @@ class CommentApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Get all comments of a poll
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Returns list of comments
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -49,6 +52,9 @@ class CommentApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Add comment
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Comment added
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $pollId Poll id
@@ -66,6 +72,9 @@ class CommentApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Delete comment
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Comment deleted
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $commentId Id of comment to delete
@@ -81,6 +90,9 @@ class CommentApiController extends BaseApiV2OCSController {
 
 	/**
 	 * Restore comment
+	 *
+	 * Version 1.0 of the API is deprecated and will be removed in 2027, use version 2 instead.
+	 *
 	 * 200: Comment restored
 	 * @deprecated 9.4.0 Use version 2 of the API
 	 * @param int $commentId Id of comment to restore

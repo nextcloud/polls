@@ -899,10 +899,5 @@
             }
         }
     },
-    "tags": [
-        {
-            "name": "public",
-            "description": "Always use parent's class response* methods to make sure, the token gets set correctly. Requesting the token inside the controller is not possible, because the token is submitted as a paramter and not known while contruction time"
-        }
-    ]
+    "tags": []
 }
