@@ -6,6 +6,7 @@
 /lib
 /openapi.json
 /openapi-administration.json
+/openapi-deprecated.json
 /openapi-full.json
 /templates
 /vendor

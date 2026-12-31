@@ -18,6 +18,7 @@ use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\CORS;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
@@ -27,6 +28,7 @@ use OCP\IRequest;
  * @psalm-import-type PollsShare from \OCA\Polls\ResponseDefinitions
  * @psalm-import-type PollsSentResult from \OCA\Polls\ResponseDefinitions
  */
+#[OpenAPI(scope: 'deprecated')]
 class ShareApiController extends BaseApiV2OCSController {
 	public function __construct(
 		string $appName,

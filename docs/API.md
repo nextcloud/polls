@@ -15,13 +15,16 @@ Optional additions to the endpoints or its payload may occur.
 The Polls API is documented via the [OpenAPI](https://www.openapis.org/) specification.
 The generated spec files are located in the root of this repository:
 
-| File                          | Scope                                      |
-| ----------------------------- | ------------------------------------------ |
-| `openapi.json`                | All endpoints available to regular users   |
-| `openapi-administration.json` | Admin-only endpoints                       |
-| `openapi-full.json`           | All endpoints combined                     |
+| File                          | Scope                                               |
+| ----------------------------- | --------------------------------------------------- |
+| `openapi.json`                | Endpoints of `v2` available to regular users        |
+| `openapi-administration.json` | Admin-only endpoints of `v2`                        |
+| `openapi-deprecated.json`     | All endpoints of `v1.0`                             |
+| `openapi-full.json`           | All endpoints of both versions                      |
 
 ## Browsing the spec
+
+The app [OCS API Viewer](https://apps.nextcloud.com/apps/ocs_api_viewer) shows the files inside of Nextcloud.
 
 Use any OpenAPI-compatible viewer, e.g. [Swagger UI](https://swagger.io/tools/swagger-ui/)
 or the [Redoc CLI](https://github.com/Redocly/redoc):
