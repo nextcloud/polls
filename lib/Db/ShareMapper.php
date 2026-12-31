@@ -83,14 +83,18 @@ class ShareMapper extends QBMapper {
 	public function findByPollNotInvited(int $pollId, bool $getDeleted = false): array {
 		$qb = $this->db->getQueryBuilder();
 
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('poll_id', $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('invitation_sent', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+		$qb->select(self::TABLE . '.*')
+			->from($this->getTableName(), self::TABLE)
+			->groupBy(self::TABLE . '.id')
+			->where($qb->expr()->eq(self::TABLE . '.poll_id', $qb->createNamedParameter($pollId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq(self::TABLE . '.invitation_sent', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
 
 		if (!$getDeleted) {
-			$qb->andWhere($qb->expr()->eq('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+			$qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
 		}
+
+		$this->joinUserVoteCount($qb, self::TABLE);
+		$this->joinAnon($qb, self::TABLE);
 
 		return $this->findEntities($qb);
 	}

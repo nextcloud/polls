@@ -12,12 +12,14 @@ use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
+use OCA\Polls\Db\VoteMapper;
 use OCA\Polls\Exceptions\InvalidEmailAddress;
 use OCA\Polls\Exceptions\InvalidShareTypeException;
 use OCA\Polls\Service\ShareService;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCA\Polls\UserSession;
 use OCP\ISession;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
@@ -36,6 +38,7 @@ class PersonalLinkMailTest extends UnitTestCase {
 	private ShareMapper $shareMapper;
 	private ShareService $shareService;
 	private Poll $poll;
+	private bool $isMailServerDown = false;
 	/** @var list<array{to: string, subject: string, text: string}> */
 	private array $mails = [];
 
@@ -48,6 +51,9 @@ class PersonalLinkMailTest extends UnitTestCase {
 		$this->originalMailer = Server::get(IMailer::class);
 		$mailer = $this->createMock(IMailer::class);
 		$mailer->method('createMessage')->willReturnCallback($this->createMessage(...));
+		$mailer->method('send')->willReturnCallback(fn (): array => $this->isMailServerDown
+			? throw new \RuntimeException('Mail server is down')
+			: []);
 		$mailer->method('createEMailTemplate')->willReturnCallback($this->originalMailer->createEMailTemplate(...));
 		\OC::$server->registerService(IMailer::class, fn () => $mailer);
 
@@ -183,6 +189,68 @@ class PersonalLinkMailTest extends UnitTestCase {
 			$this->assertSame([], $this->mails);
 			$this->assertSame(self::ADDRESS, $this->getStoredAddress($share));
 		}
+	}
+
+	private function addShare(string $type, string $userId, string $emailAddress = ''): Share {
+		$share = $this->fm->instance('OCA\Polls\Db\Share');
+		$share->setPollId($this->poll->getId());
+		$share->setType($type);
+		$share->setUserId($userId);
+		$share->setDisplayName($userId);
+		$share->setEmailAddress($emailAddress);
+		$share->setInvitationSent(0);
+		$share->setDeleted(0);
+		return $this->shareMapper->insert($share);
+	}
+
+	private function vote(Share $share): void {
+		$vote = $this->fm->instance('OCA\Polls\Db\Vote');
+		$vote->setPollId($this->poll->getId());
+		$vote->setUserId($share->getUserId());
+		Server::get(VoteMapper::class)->insert($vote);
+	}
+
+	/**
+	 * Invite everyone as owner of the poll
+	 *
+	 * @return string[] addresses, a mail was sent to
+	 */
+	private function inviteAll(): array {
+		Server::get(UserSession::class)->cleanSession();
+		Server::get(IUserSession::class)->setUser(Server::get(IUserManager::class)->get('admin'));
+		$this->shareService->sendAllInvitations($this->poll->getId());
+		return array_column($this->mails, 'to');
+	}
+
+	public function testInviteAllSkipsVoters(): void {
+		$this->addShare(Share::TYPE_EXTERNAL, 'unaware', self::ADDRESS);
+		$this->vote($this->addShare(Share::TYPE_EXTERNAL, 'voter', self::OTHER_ADDRESS));
+
+		$this->assertSame([self::ADDRESS], $this->inviteAll());
+	}
+
+	private function invite(string $type, string $userId, string $emailAddress = ''): Share {
+		$share = $this->addShare($type, $userId, $emailAddress);
+		$this->shareService->sendInvitation($share);
+		return $this->shareMapper->findByToken($share->getToken());
+	}
+
+	public function testInvitedAfterMailWasSent(): void {
+		$this->assertGreaterThan(0, $this->invite(Share::TYPE_EXTERNAL, 'invited', self::ADDRESS)->getInvitationSent());
+	}
+
+	public function testNotInvitedWithoutAddress(): void {
+		$this->assertSame(0, $this->invite(Share::TYPE_EXTERNAL, 'no-address')->getInvitationSent());
+	}
+
+	public function testNotInvitedIfMailFails(): void {
+		$this->isMailServerDown = true;
+		$this->assertSame(0, $this->invite(Share::TYPE_EXTERNAL, 'mail-fails', self::ADDRESS)->getInvitationSent());
+	}
+
+	public function testAccountIsInvitedByNotification(): void {
+		$this->isMailServerDown = true;
+		$this->assertGreaterThan(0, $this->invite(Share::TYPE_USER, 'admin')->getInvitationSent());
 	}
 
 	public function testPublicLinkIsNotSent(): void {
