@@ -220,8 +220,12 @@ class Share extends EntityWithUser implements JsonSerializable {
 		return $this->pollId;
 	}
 
+	/**
+	 * Nobody is allowed to know who has voted in locked anonymous polls (negative value).
+	 * Owner and delegated admins see the votes of all other polls anyway.
+	 */
 	private function getVoted(): int {
-		return ($this->getAnonymizedVotes() ?? 0) > 0 ? 0 : $this->voted;
+		return ($this->getAnonymizedVotes() ?? 0) < 0 ? 0 : $this->voted;
 	}
 
 	/**

@@ -12,6 +12,7 @@ use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Db\Share;
 use OCA\Polls\Db\ShareMapper;
+use OCA\Polls\Db\VoteMapper;
 use OCA\Polls\Tests\Unit\UnitTestCase;
 use OCP\Server;
 
@@ -104,6 +105,39 @@ class ShareMapperTest extends UnitTestCase {
 				$this->shareMapper->findByPollAndUser($share->getPollId(), $share->getUserId())
 			);
 		}
+	}
+
+	/**
+	 * @return array<string, array{int, bool}>
+	 */
+	public static function anonymousProvider(): array {
+		return [
+			'not anonymous' => [0, true],
+			'anonymous' => [1, true],
+			'locked anonymous' => [-1, false],
+		];
+	}
+
+	/**
+	 * @dataProvider anonymousProvider
+	 */
+	public function testVotedIsHiddenInLockedAnonymousPolls(int $anonymous, bool $expected): void {
+		$poll = $this->polls[0];
+		$poll->setAnonymous($anonymous);
+		$this->pollMapper->update($poll);
+
+		$share = $this->fm->instance('OCA\Polls\Db\Share');
+		$share->setPollId($poll->getId());
+		$share->setType(Share::TYPE_EXTERNAL);
+		$share->setUserId('voter');
+		$share = $this->shareMapper->insert($share);
+
+		$vote = $this->fm->instance('OCA\Polls\Db\Vote');
+		$vote->setPollId($poll->getId());
+		$vote->setUserId('voter');
+		Server::get(VoteMapper::class)->insert($vote);
+
+		$this->assertSame($expected, $this->shareMapper->findByToken($share->getToken())->jsonSerialize()['voted']);
 	}
 
 	public function testFindByPollNotInvited(): void {
