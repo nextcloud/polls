@@ -92,7 +92,7 @@ class PollApiController extends BaseApiV2OCSController {
 	#[NoCSRFRequired]
 	#[ApiRoute(verb: 'POST', url: '/api/v1.0/poll')]
 	public function add(string $type, string $title, string $votingVariant = Poll::VARIANT_SIMPLE): DataResponse {
-		return $this->response(fn () => ['poll' => $this->pollService->add($type, $title, $votingVariant)->jsonSerialize()], Http::STATUS_CREATED);
+		return $this->response(fn () => ['poll' => $this->pollService->add($type, $title, votingVariant: $votingVariant)->jsonSerialize()], Http::STATUS_CREATED);
 	}
 
 	/**
@@ -184,7 +184,11 @@ class PollApiController extends BaseApiV2OCSController {
 	#[NoCSRFRequired]
 	#[ApiRoute(verb: 'POST', url: '/api/v1.0/poll/{pollId}/clone')]
 	public function clone(int $pollId): DataResponse {
-		return $this->response(fn () => ['poll' => $this->pollService->clone($pollId)->jsonSerialize()], Http::STATUS_CREATED);
+		return $this->response(function () use ($pollId): array {
+			$poll = $this->pollService->clone($pollId);
+			$this->optionService->clone($pollId, $poll->getId());
+			return ['poll' => $this->pollService->get($poll->getId())->jsonSerialize()];
+		}, Http::STATUS_CREATED);
 	}
 
 	/**

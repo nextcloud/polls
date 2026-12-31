@@ -47,7 +47,8 @@ class BaseApiV2OCSController extends OCSController {
 		try {
 			return new DataResponse($callback(), $successStatus);
 		} catch (DoesNotExistException $e) {
-			throw new OCSNotFoundException($e->getMessage());
+			// The original message contains the database query
+			throw new OCSNotFoundException('Not found');
 		} catch (Exception $e) {
 			throw match ($e->getStatus()) {
 				Http::STATUS_NOT_MODIFIED => new OCSException($e->getMessage(), Http::STATUS_NOT_MODIFIED),
