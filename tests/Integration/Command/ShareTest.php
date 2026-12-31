@@ -8,7 +8,10 @@ declare(strict_types=1);
 
 namespace OCA\Polls\Tests\Integration\Command;
 
+use OCA\Polls\Db\Share;
+use OCA\Polls\Db\ShareMapper;
 use OCA\Polls\Tests\Integration\IntegrationTestCase;
+use OCP\Server;
 
 class ShareTest extends IntegrationTestCase {
 	public function testAddAndRemove(): void {
@@ -31,6 +34,27 @@ class ShareTest extends IntegrationTestCase {
 		$this->occ('polls:share:add', (string)$pollId, "--user={$this->participant->userId}");
 
 		self::assertSame([$token], array_column(self::assertOk($this->owner->ocs('GET', "/poll/$pollId/shares"))['shares'], 'token'));
+	}
+
+	public function testNobodyIsInvitedTwice(): void {
+		$pollId = $this->createPoll();
+		$arguments = ['polls:share:add', (string)$pollId, "--user={$this->participant->userId}", '--email=jane@example.com'];
+		$shareMapper = Server::get(ShareMapper::class);
+
+		$this->occ(...$arguments);
+		$shares = $shareMapper->findByPoll($pollId);
+		self::assertCount(2, $shares);
+		foreach ($shares as $share) {
+			// Sending an invitation would replace the time
+			$share->setInvitationSent(1);
+			$shareMapper->update($share);
+		}
+
+		$this->occ(...$arguments);
+		self::assertSame([1, 1], array_map(
+			static fn (Share $share): int => $share->getInvitationSent(),
+			array_values($shareMapper->findByPoll($pollId)),
+		));
 	}
 
 	public function testUnknownPoll(): void {

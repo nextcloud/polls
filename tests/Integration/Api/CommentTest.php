@@ -43,6 +43,13 @@ class CommentTest extends IntegrationTestCase {
 		self::assertSame([], $this->getComments($this->stranger, $pollId));
 	}
 
+	public function testUnknownCommentDoesNotRevealTheQuery(): void {
+		$response = $this->owner->ocs('DELETE', '/comment/999999999');
+
+		self::assertSame(404, $response->status);
+		self::assertStringNotContainsString('SELECT', $response->body);
+	}
+
 	private function getComments(ApiClient $client, int $pollId): array {
 		return self::assertOk($client->ocs('GET', "/poll/$pollId/comments"))['comments'];
 	}

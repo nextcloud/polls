@@ -11,7 +11,7 @@ namespace OCA\Polls\Command\Share;
 use OC\Core\Command\Base;
 use OCA\Polls\AppInfo\Application;
 use OCA\Polls\Db\Poll;
-use OCA\Polls\Exceptions\ShareAlreadyExistsException;
+use OCA\Polls\Db\Share;
 use OCA\Polls\Model\UserBase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Stecman\Component\Symfony\Console\BashCompletion\CompletionContext;
@@ -68,60 +68,47 @@ class Add extends Base {
 			return 1;
 		}
 
-		$this->inviteUsers($poll, $users);
-		$this->inviteGroups($poll, $groups);
-		$this->inviteEmails($poll, $emails);
+		$this->invite($poll, UserBase::TYPE_USER, $users);
+		$this->invite($poll, UserBase::TYPE_GROUP, $groups);
+		$this->invite($poll, UserBase::TYPE_EMAIL, $emails);
 
 		$output->writeln('<info>Users successfully invited to poll.</info>');
 		return 0;
 	}
 
 	/**
-	 * @param Poll $poll
-	 * @param string[] $userIds
+	 * Share the poll, but do not invite anybody twice
+	 *
+	 * @param string[] $ids User ids, group ids or email addresses
 	 * @psalm-suppress UnusedMethod
 	 */
-	private function inviteUsers(Poll $poll, array $userIds): void {
-		foreach ($userIds as $userId) {
-			try {
-				$share = $this->shareService->add($poll->getId(), UserBase::TYPE_USER, $userId);
+	private function invite(Poll $poll, string $type, array $ids): void {
+		foreach ($ids as $id) {
+			// Returns the existing share of a user or group
+			$share = $this->findByEmailAddress($poll, $type, $id)
+				?? $this->shareService->add($poll->getId(), $type, $id);
+
+			if (!$share->getInvitationSent()) {
 				$this->shareService->sendInvitation($share);
-			} catch (ShareAlreadyExistsException $e) {
-				// silently ignore already existing shares
 			}
 		}
 	}
 
 	/**
-	 * @param Poll $poll
-	 * @param string[] $groupIds
+	 * External shares get a random user id, so they can only be found by their email address
+	 *
 	 * @psalm-suppress UnusedMethod
 	 */
-	private function inviteGroups(Poll $poll, array $groupIds): void {
-		foreach ($groupIds as $groupId) {
-			try {
-				$share = $this->shareService->add($poll->getId(), UserBase::TYPE_GROUP, $groupId);
-				$this->shareService->sendInvitation($share);
-			} catch (ShareAlreadyExistsException $e) {
-				// silently ignore already existing shares
+	private function findByEmailAddress(Poll $poll, string $type, string $emailAddress): ?Share {
+		if ($type !== UserBase::TYPE_EMAIL) {
+			return null;
+		}
+		foreach ($this->shareMapper->findByPoll($poll->getId()) as $share) {
+			if ($share->getType() === UserBase::TYPE_EXTERNAL && $share->getEmailAddress() === $emailAddress) {
+				return $share;
 			}
 		}
-	}
-
-	/**
-	 * @param Poll $poll
-	 * @param string[] $emails
-	 * @psalm-suppress UnusedMethod
-	 */
-	private function inviteEmails(Poll $poll, array $emails): void {
-		foreach ($emails as $email) {
-			try {
-				$share = $this->shareService->add($poll->getId(), UserBase::TYPE_EMAIL, $email);
-				$this->shareService->sendInvitation($share);
-			} catch (ShareAlreadyExistsException $e) {
-				// silently ignore already existing shares
-			}
-		}
+		return null;
 	}
 
 	/**
