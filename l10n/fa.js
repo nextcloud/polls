@@ -647,8 +647,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "منطقه زمانی نظرسنجی: ({timezone})",
     "Email address deleted." : "آدرس ایمیل حذف شد.",
     "Error deleting email address {emailAddress}" : "خطا در حذف آدرس ایمیل {emailAddress}",
-    "Invitation resent to {emailAddress}" : "دعوت‌نامه دوباره برای {emailAddress} ارسال شد.",
-    "Mail could not be resent to {emailAddress}" : "ایمیل دوباره برای {emailAddress} ارسال نشد.",
     "Your votes are reset" : "رأی‌های شما بازنشانی شد.",
     "Error while resetting votes" : "خطا در بازنشانی رأی‌ها",
     "Edit email address" : "ویرایش آدرس ایمیل",

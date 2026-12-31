@@ -374,8 +374,6 @@
     "Public link" : "Публична връзка",
     "Email address deleted." : "Имейл адресът е изтрит.",
     "Error deleting email address {emailAddress}" : "Грешка при изтриването на имейл адреса {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Поканата е изпратена повторно до {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Пощата не можа да бъде изпратена повторно до {emailAddress}",
     "Your votes are reset" : "Вашите гласувания са възстановени",
     "Error while resetting votes" : "Грешка при възстановяването на гласуванията",
     "Switch to table view" : "Превключване към изглед на таблица ",

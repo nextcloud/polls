@@ -639,8 +639,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Časová zóna ankety: ({timezone})",
     "Email address deleted." : "E-mailová adresa smazána.",
     "Error deleting email address {emailAddress}" : "Chyba při mazání e-mailové adresy {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Pozvánka byla znovu odeslána na {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "E-mail se nepodařilo znovu poslat na {emailAddress}",
     "Your votes are reset" : "Vaše hlasy jsou resetovány",
     "Error while resetting votes" : "Chyba při resetování hlasů",
     "Edit email address" : "Upravit e-mailovou adresu",

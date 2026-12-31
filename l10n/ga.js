@@ -647,8 +647,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Crios ama na pobalbhreithe: ({timezone})",
     "Email address deleted." : "Scriosadh an seoladh ríomhphoist.",
     "Error deleting email address {emailAddress}" : "Earráid agus an seoladh ríomhphoist {emailAddress} á scriosadh",
-    "Invitation resent to {emailAddress}" : "Athsheoladh cuireadh chuig {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Níorbh fhéidir ríomhphost a sheoladh arís chuig {emailAddress}",
     "Your votes are reset" : "Déantar do vótaí a athshocrú",
     "Error while resetting votes" : "Earráid agus na vótaí á hathshocrú",
     "Edit email address" : "Cuir an seoladh ríomhphoist in eagar",

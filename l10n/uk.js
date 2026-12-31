@@ -584,8 +584,6 @@ OC.L10N.register(
     "Public link" : "Публічне посилання",
     "Email address deleted." : "Електронну адресу видалено.",
     "Error deleting email address {emailAddress}" : "Помилка під час вилучення електронної адреси {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Запрошення надіслано на {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Неможливо знову надіслати лист на {emailAddress}",
     "Your votes are reset" : "Ваші голоси скасовано",
     "Error while resetting votes" : "Помилка під час видалення голосів",
     "Edit email address" : "Редагувати адресу електронної пошти",

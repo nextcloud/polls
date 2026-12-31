@@ -613,8 +613,6 @@ OC.L10N.register(
     "Public link" : "Нийтийн холбоос",
     "Email address deleted." : "Имэйл хаяг устгагдсан.",
     "Error deleting email address {emailAddress}" : "{emailAddress} имэйл хаяг устгахад алдаа гарлаа",
-    "Invitation resent to {emailAddress}" : "{emailAddress}-д урилга дахин илгээгдсэн",
-    "Mail could not be resent to {emailAddress}" : "{emailAddress}-д имэйл дахин илгээгдсэнгүй",
     "Your votes are reset" : "Таны саналууд шинэчлэгдсэн",
     "Error while resetting votes" : "Саналыг шинэчлэхэд алдаа гарлаа",
     "Edit email address" : "Имэйл хаяг засах",

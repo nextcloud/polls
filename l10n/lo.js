@@ -608,8 +608,6 @@ OC.L10N.register(
     "Public link" : "ລິ້ງສາທາລະນະ",
     "Email address deleted." : "ລຶບທີ່ຢູ່ອີເມວແລ້ວ.",
     "Error deleting email address {emailAddress}" : "ເກີດຂໍ້ຜິດພາດໃນການລຶບທີ່ຢູ່ອີເມວ {emailAddress}",
-    "Invitation resent to {emailAddress}" : "ສົ່ງຄຳເຊີນຄືນໃໝ່ໄປທີ່ {emailAddress} ແລ້ວ",
-    "Mail could not be resent to {emailAddress}" : "ບໍ່ສາມາດສົ່ງອີເມວຄືນໃໝ່ໄປທີ່ {emailAddress} ໄດ້",
     "Your votes are reset" : "ຄະແນນສຽງຂອງທ່ານຖືກຕັ້ງຄ່າຄືນໃໝ່ແລ້ວ",
     "Error while resetting votes" : "ເກີດຂໍ້ຜິດພາດຂະນະຕັ້ງຄ່າຄະແນນສຽງຄືນໃໝ່",
     "Edit email address" : "ແກ້ໄຂທີ່ຢູ່ອີເມວ",

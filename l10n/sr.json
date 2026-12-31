@@ -602,8 +602,6 @@
     "Public link" : "Јавна веза",
     "Email address deleted." : "И-мејл адреса је обрисана.",
     "Error deleting email address {emailAddress}" : "Грешка приликом брисања и-мејл адресе {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Позивница је поново послата на {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Мејл није могао поново да се пошаље на {emailAddress}",
     "Your votes are reset" : "Ваши гласови су ресетовани",
     "Error while resetting votes" : "Грешка приликом ресетовања гласова",
     "Edit email address" : "Уреди и-мејл адресу",

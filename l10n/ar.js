@@ -647,8 +647,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "المنطقة الزمنية للاستبيان: ({timezone})",
     "Email address deleted." : "تم حذف عنوان البريد الإلكتروني.",
     "Error deleting email address {emailAddress}" : "خطأ في حذف عنوان البريد الإلكتروني {emailAddress}",
-    "Invitation resent to {emailAddress}" : "تمت إعادة إرسال الدعوة إلى {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "تعذر إعادة إرسال البريد إلى {emailAddress}",
     "Your votes are reset" : "تمت إعادة تعيين الأصوات الخاصة بك",
     "Error while resetting votes" : "خطأ أثناء إعادة ضبط إعدادات الأصوات",
     "Edit email address" : "تعديل البريد الإلكتروني",

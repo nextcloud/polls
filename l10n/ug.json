@@ -608,8 +608,6 @@
     "Public link" : "ئاممىۋى ئۇلىنىش",
     "Email address deleted." : "ئېلخەت ئادرېسى ئۆچۈرۈلدى.",
     "Error deleting email address {emailAddress}" : "ئېلېكترونلۇق خەت ئادرېسىنى ئۆچۈرۈشتە خاتالىق {emailAddress}",
-    "Invitation resent to {emailAddress}" : "تەكلىپنامە {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "خەت {emailAddress} غا نارازى بولمىدى",
     "Your votes are reset" : "ئاۋازىڭىز ئەسلىگە كەلتۈرۈلدى",
     "Error while resetting votes" : "بېلەتنى ئەسلىگە كەلتۈرۈشتە خاتالىق",
     "Edit email address" : "ئېلخەت ئادىرسىنى تەھرىرلە",

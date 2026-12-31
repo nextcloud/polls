@@ -301,8 +301,6 @@ OC.L10N.register(
     "Public link" : "Javna povezava",
     "Email address deleted." : "Elektronski naslov je izbrisan.",
     "Error deleting email address {emailAddress}" : "Brisanje elektronskega naslova {emailAddress} je spodletelo.",
-    "Invitation resent to {emailAddress}" : "Vabilo je ponovno poslano na naslov {emailAddress}.",
-    "Mail could not be resent to {emailAddress}" : "Vabila ni mogoče ponovno poslati na naslov {emailAddress}.",
     "Your votes are reset" : "Vaša glasovanja so ponastavljena",
     "Error while resetting votes" : "Napaka pri ponastavljanjem glasov",
     "Switch to table view" : "Preklopi na preglednični pogled",

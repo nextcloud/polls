@@ -647,8 +647,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Fuseau horaire du sondage : ({timezone})",
     "Email address deleted." : "Adresse e-mail supprimée.",
     "Error deleting email address {emailAddress}" : "Erreur lors de la suppression de l'adresse e-mail {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Invitation renvoyée à {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Impossible de renvoyer l'invitation à {emailAddress}",
     "Your votes are reset" : "Vos votes ont été annulés",
     "Error while resetting votes" : "Erreur lors de la remise à zéro du vote",
     "Edit email address" : "Modifier l'adresse e-mail",

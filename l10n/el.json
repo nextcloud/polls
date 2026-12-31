@@ -644,8 +644,6 @@
     "Poll timezone: ({timezone})" : "Ζώνη ώρας δημοσκόπησης: ({timezone})",
     "Email address deleted." : "Η διεύθυνση email διαγράφηκε.",
     "Error deleting email address {emailAddress}" : "Σφάλμα κατά τη διαγραφή της διεύθυνσης email {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Η πρόσκληση ξαναστάλθηκε στη διεύθυνση {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Δεν ήταν δυνατή η εκ νέου αποστολή email στη διεύθυνση {emailAddress}",
     "Your votes are reset" : "Οι ψήφοι σας επαναφέρθηκαν",
     "Error while resetting votes" : "Σφάλμα κατά την επαναφορά των ψήφων",
     "Edit email address" : "Επεξεργασία διεύθυνσης email",

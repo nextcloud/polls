@@ -610,8 +610,6 @@ OC.L10N.register(
     "Public link" : "Enlace público",
     "Email address deleted." : "Dirección de email borrada.",
     "Error deleting email address {emailAddress}" : "Error al eliminar tu dirección de email {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Se ha vuelto a mandar la invitación a {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "No se ha podido volver a enviar el correo a {emailAddress}",
     "Your votes are reset" : "Tus votos han sido restablecidos",
     "Error while resetting votes" : "Se ha producido un error mientras se restablecian los votos",
     "Edit email address" : "Editar dirección de correo electrónico",

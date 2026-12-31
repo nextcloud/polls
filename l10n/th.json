@@ -671,8 +671,6 @@
     "Poll timezone: ({timezone})" : "เขตเวลาของแบบสำรวจ: ({timezone})",
     "Email address deleted." : "ลบที่อยู่อีเมลแล้ว",
     "Error deleting email address {emailAddress}" : "เกิดข้อผิดพลาดในการลบที่อยู่อีเมล {emailAddress}",
-    "Invitation resent to {emailAddress}" : "ส่งคำเชิญไปยัง {emailAddress} อีกครั้งแล้ว",
-    "Mail could not be resent to {emailAddress}" : "ไม่สามารถส่งอีเมลไปยัง {emailAddress} อีกครั้งได้",
     "Your votes are reset" : "รีเซ็ตการโหวตของคุณแล้ว",
     "Error while resetting votes" : "เกิดข้อผิดพลาดขณะรีเซ็ตการโหวต",
     "Edit email address" : "แก้ไขที่อยู่อีเมล",
@@ -808,6 +806,7 @@
     "My archived polls" : "แบบสำรวจที่ฉันเก็บเข้าคลัง",
     "Your archived polls are only accessible to you." : "แบบสำรวจที่คุณเก็บเข้าคลังจะเข้าถึงได้โดยคุณเท่านั้น",
     "Administration" : "การดูแลระบบ",
-    "Administrative access" : "การเข้าถึงระดับผู้ดูแล"
+    "Administrative access" : "การเข้าถึงระดับผู้ดูแล",
+    "You can delete, archive, transfer and take over polls in this list, even if you do not have access to them." : "คุณลบ เก็บเข้าคลัง ถ่ายโอน และรับช่วงแบบสำรวจในรายการนี้ได้ แม้ว่าคุณจะไม่มีสิทธิ์เข้าถึงแบบสำรวจเหล่านั้น"
 },"pluralForm" :"nplurals=1; plural=0;"
 }

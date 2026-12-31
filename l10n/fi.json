@@ -252,8 +252,6 @@
     "Public link" : "Julkinen linkki",
     "Email address deleted." : "Sähköpostiosoite poistettu.",
     "Error deleting email address {emailAddress}" : "Virhe poistaessa sähköpostiosoitetta {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Kutsu lähetetty uudelleen osoitteeseen {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Sähköpostia ei voitu lähettää uudelleen osoitteeseen {emailAddress}",
     "Your votes are reset" : "Äänesi on nollattu",
     "Error while resetting votes" : "Virhe ääniä nollatessa",
     "Switch to table view" : "Vaihda taulukkonäkymään",

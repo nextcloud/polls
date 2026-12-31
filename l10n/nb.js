@@ -466,8 +466,6 @@ OC.L10N.register(
     "Public link" : "Offentlig lenke",
     "Email address deleted." : "E-postadresse slettet.",
     "Error deleting email address {emailAddress}" : "Feil under sletting av e-postadresse {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Invitasjon sendt på nytt til {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "E-post kunne ikke sendes på nytt til {emailAddress}",
     "Your votes are reset" : "Dine stemmer er nullstilt",
     "Error while resetting votes" : "Feil under tilbakestilling av stemmer",
     "Switch to table view" : "Bytt til tabellvisning",

@@ -659,8 +659,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Küsitluse ajavöönd: ({timezone})",
     "Email address deleted." : "E-posti aadressi on kustutatud.",
     "Error deleting email address {emailAddress}" : "Viga {emailAddress} e-posti aadressi kustutamisel",
-    "Invitation resent to {emailAddress}" : "Kutse on uuesti saadetud kasutajale {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "E-kirja ei õnnestunud uuesti saata aadressile {emailAddress}",
     "Your votes are reset" : "Sinu antud hääled on nullitud",
     "Error while resetting votes" : "Viga häälte nullimisel",
     "Edit email address" : "Muuda e-posti aadressi",

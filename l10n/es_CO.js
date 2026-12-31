@@ -16,6 +16,7 @@ OC.L10N.register(
     "Delete" : "Borrar",
     "Unknown error" : "Error desconocido",
     "Maybe" : "Tal vez",
+    "Loading …" : "Cargando …",
     "Add" : "Agregar",
     "Error while saving comment" : "Error guardando el comentario",
     "Error while deleting the comment" : "Error borrando el comentario",

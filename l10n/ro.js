@@ -647,8 +647,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Fusul orar al sondajului: ({timezone})",
     "Email address deleted." : "Adresa de e-mail a fost ștearsă.",
     "Error deleting email address {emailAddress}" : "Eroare la ștergerea adresei de e-mail {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Invitația a fost retrimisă la {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "E-mailul nu a putut fi retrimis la {emailAddress}",
     "Your votes are reset" : "Voturile tale au fost resetate",
     "Error while resetting votes" : "Eroare la resetarea voturilor",
     "Edit email address" : "Editează adresa de e-mail",

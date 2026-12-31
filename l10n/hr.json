@@ -191,8 +191,6 @@
     "Public link" : "Javna poveznica",
     "Email address deleted." : "Adresa e-pošte je izbrisana.",
     "Error deleting email address {emailAddress}" : "Pogreška pri brisanju adrese e-pošte {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Pozivnica je ponovno poslana na {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Nije uspjelo ponovno slanje pošte na {emailAddress}",
     "Your votes are reset" : "Vaši su glasovi resetirani",
     "Error while resetting votes" : "Pogreška pri resetiranju glasova",
     "Switch to table view" : "Prebacite na prikaz tablice",

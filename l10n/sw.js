@@ -281,8 +281,6 @@ OC.L10N.register(
     "Anonymized participant" : "Anonymized participant",
     "Public link" : "Kiungio cha umma",
     "Error deleting email address {emailAddress}" : "Error deleting email address {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Invitation resent to {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Mail could not be resent to {emailAddress}",
     "Edit email address" : "Edit email address",
     "Switch to table view" : "Switch to table view",
     "Switch to list view" : "Switch to list view",

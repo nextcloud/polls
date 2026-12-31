@@ -644,8 +644,6 @@
     "Poll timezone: ({timezone})" : "Apklausos laiko juosta: ({timezone})",
     "Email address deleted." : "El. pašto adresas ištrintas.",
     "Error deleting email address {emailAddress}" : "Klaida ištrinant el. pašto adresą {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Pakvietimas išsiųstas iš naujo į {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Nepavyko išsiųsti laiško iš naujo adresu {emailAddress}",
     "Your votes are reset" : "Jūsų balsai yra atstatyti",
     "Error while resetting votes" : "Iš naujo nustatant balsus įvyko klaida",
     "Edit email address" : "Redaguoti el. pašto adresą",

@@ -415,8 +415,6 @@
     "Public link" : "Nyilvános hivatkozás",
     "Email address deleted." : "E-mail cím törölve.",
     "Error deleting email address {emailAddress}" : "Hiba történt a(z) {emailAddress} e-mail-cím törlése során",
-    "Invitation resent to {emailAddress}" : "Meghívó újraküldve a(z) {emailAddress} címre",
-    "Mail could not be resent to {emailAddress}" : "A levelet nem sikerült újraküldeni a(z) {emailAddress} címre",
     "Your votes are reset" : "Szavazatok visszaállítva",
     "Error while resetting votes" : "Hiba a szavazatok visszaállítása során",
     "Switch to table view" : "Váltás táblázatnézetre",

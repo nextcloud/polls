@@ -335,8 +335,6 @@
     "Public link" : "公开链接",
     "Email address deleted." : "已删除电子邮件地址",
     "Error deleting email address {emailAddress}" : "删除电子邮件地址 {emailAddress} 时出错",
-    "Invitation resent to {emailAddress}" : "已重新发送邀请到 {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "无法重新发送邮件到 {emailAddress}",
     "Your votes are reset" : "已重置您的投票",
     "Error while resetting votes" : "重置投票出错",
     "Switch to table view" : "切换为表格视图",

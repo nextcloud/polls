@@ -673,8 +673,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Tijdzone van de peiling: ({timezone})",
     "Email address deleted." : "E-mailadres verwijderd.",
     "Error deleting email address {emailAddress}" : "Fout bij verwijderen e-mailadres {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Uitnodiging opnieuw verzonden naar {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "E-mail kon niet opnieuw verstuurd worden naar {emailAddress}",
     "Your votes are reset" : "Je stemmen zijn gewist",
     "Error while resetting votes" : "Fout bij het wissen van de stemmen",
     "Edit email address" : "E-mailadres bewerken",
@@ -810,6 +808,7 @@ OC.L10N.register(
     "My archived polls" : "Mijn gearchiveerde peilingen",
     "Your archived polls are only accessible to you." : "Je gearchiveerde peilingen zijn alleen voor jou toegankelijk.",
     "Administration" : "Beheer",
-    "Administrative access" : "Beheerderstoegang"
+    "Administrative access" : "Beheerderstoegang",
+    "You can delete, archive, transfer and take over polls in this list, even if you do not have access to them." : "In deze lijst kun je peilingen verwijderen, archiveren, overdragen en overnemen, ook als je er geen toegang toe hebt."
 },
 "nplurals=2; plural=(n != 1);");

@@ -360,8 +360,6 @@ OC.L10N.register(
     "Public link" : "Link publiczny",
     "Email address deleted." : "Adres e-mail został usunięty.",
     "Error deleting email address {emailAddress}" : "Błąd podczas usuwania adresu e-mail {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Zaproszenie ponownie wysłane na {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Nie można wysłać ponownie e-maila na {emailAddress}",
     "Your votes are reset" : "Twoje głosy zostały zresetowane",
     "Error while resetting votes" : "Błąd podczas resetowania głosów",
     "Switch to table view" : "Przełącz na widok tabeli",

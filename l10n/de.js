@@ -673,8 +673,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Umfrage-Zeitzone: ({timezone})",
     "Email address deleted." : "E-Mail-Adresse gelöscht.",
     "Error deleting email address {emailAddress}" : "Fehler beim Löschen der E-Mail-Adresse {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Einladung erneut an {emailAddress} gesendet",
-    "Mail could not be resent to {emailAddress}" : "Einladung konnte nicht erneut an {emailAddress} gesendet werden",
     "Your votes are reset" : "Deine Stimmabgaben werden zurückgesetzt",
     "Error while resetting votes" : "Fehler beim Zurücksetzen der Stimmabgaben",
     "Edit email address" : "E-Mail-Adresse bearbeiten",
@@ -810,6 +808,7 @@ OC.L10N.register(
     "My archived polls" : "Meine archivierten Umfragen",
     "Your archived polls are only accessible to you." : "Deine archivierten Umfragen sind nur für dich zugänglich",
     "Administration" : "Verwaltung",
-    "Administrative access" : "Administrativer Zugriff"
+    "Administrative access" : "Administrativer Zugriff",
+    "You can delete, archive, transfer and take over polls in this list, even if you do not have access to them." : "Umfragen in dieser Liste können gelöscht, archiviert, übertragen und übernommen werden, auch ohne Zugriff darauf."
 },
 "nplurals=2; plural=(n != 1);");

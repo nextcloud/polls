@@ -671,8 +671,6 @@
     "Poll timezone: ({timezone})" : "Часовой пояс опроса: ({timezone})",
     "Email address deleted." : "Адрес электронной почты удалён.",
     "Error deleting email address {emailAddress}" : "Не удалось удалить адрес эл. почты {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Приглашение повторно отправлено на {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Не удалось повторно отправить письмо на {emailAddress}",
     "Your votes are reset" : "Ваши голоса сброшены",
     "Error while resetting votes" : "Ошибка при сбросе голосов",
     "Edit email address" : "Изменить адрес эл. почты",

@@ -647,8 +647,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Zona waktu jajak pendapat: ({timezone})",
     "Email address deleted." : "Alamat email dihapus.",
     "Error deleting email address {emailAddress}" : "Kesalahan saat menghapus alamat email {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Undangan dikirim ulang ke {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Email tidak dapat dikirim ulang ke {emailAddress}",
     "Your votes are reset" : "Suara Anda diatur ulang",
     "Error while resetting votes" : "Kesalahan saat mengatur ulang suara",
     "Edit email address" : "Edit alamat email",

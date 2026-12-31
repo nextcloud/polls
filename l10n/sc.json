@@ -156,8 +156,6 @@
     "Public link" : "Ligòngiu pùblicu",
     "Email address deleted." : "Indiritzu de posta eletrònica cantzelladu.",
     "Error deleting email address {emailAddress}" : "Errore cantzellende s'indiritzu de posta eletrònica {emailAddress} ",
-    "Invitation resent to {emailAddress}" : "Invitu torradu a imbiare a {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "No at fatu a torrare a imbiare su messàgiu de posta eletrònica a  {emailAddress}",
     "Your votes are reset" : "Is votos tuos sunt istados ripristinados",
     "Error while resetting votes" : "Errore ripristinende is votos",
     "Switch to table view" : "Càmbia a sa vista de sa tauledda",

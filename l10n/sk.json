@@ -671,8 +671,6 @@
     "Poll timezone: ({timezone})" : "Časové pásmo ankety: ({timezone})",
     "Email address deleted." : "E-mailová adresa bola vymazaná.",
     "Error deleting email address {emailAddress}" : "Chyba pri odstraňovaní e-mail adresy {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Pozvánka znovu odoslaná na {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "E-mail sa nepodarilo znova odoslať na adresu {emailAddress}",
     "Your votes are reset" : "Vaše hlasy boli vynulované",
     "Error while resetting votes" : "Chyba počas resetovania hlasov",
     "Edit email address" : "Upraviť e-mailovú adresu",

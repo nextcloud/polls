@@ -587,8 +587,6 @@
     "Your timezone: ({timezone})" : "Seu fuso horário: ({timezone})",
     "Poll timezone: ({timezone})" : "Fuso horário da enquete: ({timezone})",
     "Error deleting email address {emailAddress}" : "Erro ao excluir endereço de e-mail {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Convite reenviado para {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "Não foi possível reenvia o e-mail para {emailAddress}",
     "Your votes are reset" : "Seus votos foram redefinidos",
     "Error while resetting votes" : "Erro ao redefinir votos",
     "Edit email address" : "Editar endereço de e-mail",

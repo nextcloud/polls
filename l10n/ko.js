@@ -217,8 +217,6 @@ OC.L10N.register(
     "Public link" : "공개 링크",
     "Email address deleted." : "이메일 주소가 삭제되었습니다.",
     "Error deleting email address {emailAddress}" : "이메일 주소 {emailAddress} 삭제 오류",
-    "Invitation resent to {emailAddress}" : "초대가 {emailAddress}에 재전송됨",
-    "Mail could not be resent to {emailAddress}" : "메일이 {emailAddress}로 재전송 될 수 없습니다.",
     "Error while resetting votes" : "투표 재설정 오류",
     "Switch to list view" : "목록 보기로 전환",
     "Error saving vote" : "투표 저장하는 중 오류 발생",

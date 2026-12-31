@@ -645,8 +645,6 @@
     "Poll timezone: ({timezone})" : "Anket saat dilimi: ({timezone})",
     "Email address deleted." : "E-posta adresi silindi",
     "Error deleting email address {emailAddress}" : "{emailAddress} e-posta adresi silinirken sorun çıktı",
-    "Invitation resent to {emailAddress}" : "Davet {emailAdress} adresine yeniden gönderildi",
-    "Mail could not be resent to {emailAddress}" : "E-posta {emailAddress} adresine yeniden gönderilemedi",
     "Your votes are reset" : "Oylarınız sıfırlandı",
     "Error while resetting votes" : "Oylar sıfırlanırken sorun çıktı",
     "Edit email address" : "E-posta adresini düzenle",

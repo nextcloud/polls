@@ -354,8 +354,6 @@ OC.L10N.register(
     "Public link" : "Liga pública",
     "Email address deleted." : "Dirección de correo electrónico eliminada.",
     "Error deleting email address {emailAddress}" : "Error al eliminar la dirección de correo electrónico {emailAddress}",
-    "Invitation resent to {emailAddress}" : "Invitación reenviada a {emailAddress}",
-    "Mail could not be resent to {emailAddress}" : "No se pudo reenviar el correo electrónico a {emailAddress}",
     "Your votes are reset" : "Tus votos han sido restablecidos",
     "Error while resetting votes" : "Error al restablecer los votos",
     "Switch to table view" : "Cambiar a vista de tabla",

@@ -673,8 +673,6 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Galdeketaren ordu-zona: ({timezone})",
     "Email address deleted." : "E-posta helbidea ezabatuta.",
     "Error deleting email address {emailAddress}" : "Errorea {emailAddress} helbide elektronikoa ezabatzean",
-    "Invitation resent to {emailAddress}" : "Gonbidapena {emailAddress} helbidera bidali da berriro",
-    "Mail could not be resent to {emailAddress}" : "Ezin izan da mezu elektronikoa birbidali {emailAddress} helbidera",
     "Your votes are reset" : "Zure botoak berezarri dira",
     "Error while resetting votes" : "Errorea botoak berezartzean",
     "Edit email address" : "Editatu helbide elektronikoa",
