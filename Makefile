@@ -109,4 +109,4 @@ package: clean
 .PHONY: test
 test: composer setup-dev-composer
 	phpunit --coverage-clover clover.xml -c tests/phpunit.xml
-	phpunit -c phpunit.integration.xml
+	phpunit -c tests/phpunit.integration.xml
