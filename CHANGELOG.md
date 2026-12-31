@@ -66,6 +66,11 @@ All notable changes to this project will be documented in this file.
  - Do not report any actions of participants in locked anonymous polls, neither as activity nor by mail
  - Report actions of participants in anonymous polls to the owner only
  - Registered participants of public polls were remembered for 12 hours instead of 30 days or not at all
+ - The commands `polls:share:add` and `polls:share:remove` always failed
+ - API: Changing the order of an option moved all options to the same position
+ - API: Cloned polls did not contain the options
+ - API: The voting variant of new polls was stored as time zone and the response contained wrong default settings
+ - API: Saving the preferences of new users failed
 
 ### Changes
  - Polls with many options and participants, the poll list and the search load a lot faster, especially on large installations
