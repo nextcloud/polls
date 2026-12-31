@@ -34,6 +34,7 @@ All notable changes to this project will be documented in this file.
  - Adding a share to a poll group failed and broke its share list, broken shares are removed while updating
  - Require edit permission for listing and adding shares of poll groups
  - Mail notifications announced archived polls as deleted
+ - Openly accessible polls were missing in the navigation of users, who are not allowed to create polls
  - Activities for locking and unlocking shares were swapped
  - Locked poll admins got their admin rights back after unlocking
  - Owners could see who has voted in locked anonymous polls, but not in other anonymous polls

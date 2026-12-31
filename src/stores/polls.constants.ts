@@ -120,7 +120,7 @@ export const pollCategories: PollCategoryList = {
 		),
 		pinned: false,
 		iconComponent: OpenPollIcon,
-		showInNavigation: () => useSessionStore().appPermissions.pollCreation,
+		showInNavigation: () => true,
 		filterCondition: (poll: Poll) => !poll.status.isArchived && poll.configuration.access === 'open',
 	},
 	all: {
