@@ -21,7 +21,9 @@ use OCP\IRequest;
 
 /**
  * @psalm-api
+ * @psalm-import-type PollsUser from \OCA\Polls\ResponseDefinitions
  * @psalm-import-type PollsVote from \OCA\Polls\ResponseDefinitions
+ * @psalm-import-type PollsVoteWithVoter from \OCA\Polls\ResponseDefinitions
  */
 class VoteApiV2Controller extends ApiV2BaseOCSController {
 	public function __construct(
@@ -34,9 +36,9 @@ class VoteApiV2Controller extends ApiV2BaseOCSController {
 
 	/**
 	 * Get all votes of a poll
-	 * 200: Returns list of votes
+	 * 200: Returns list of votes and every voter once
 	 * @param int $pollId Poll id
-	 * @return DataResponse<Http::STATUS_OK, array{votes: list<PollsVote>}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{votes: list<PollsVoteWithVoter>, voters: list<PollsUser>}, array{}>
 	 * @throws OCSForbiddenException Not allowed for the current user
 	 * @throws OCSNotFoundException Not found
 	 */
@@ -45,7 +47,7 @@ class VoteApiV2Controller extends ApiV2BaseOCSController {
 	#[NoCSRFRequired]
 	#[ApiRoute(verb: 'GET', url: '/api/v2/poll/{pollId}/votes')]
 	public function list(int $pollId): DataResponse {
-		return $this->response(fn () => ['votes' => $this->serializeList($this->voteService->list($pollId))]);
+		return $this->response(fn () => $this->voteService->listWithVoters($pollId));
 	}
 
 	/**

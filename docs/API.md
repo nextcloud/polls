@@ -84,6 +84,9 @@ Replace `/api/v1.0/` by `/api/v2/` and check these differences:
 - The email address of a participant is set by `PUT /s/{token}/email` with `emailAddress` in the body
   instead of the URL, to keep it out of the log files of the server.
 - Updating an option (`PUT /option/{optionId}`): The parameter is called `isoTimestamp` instead of `isoTimestamo`.
+- Lists of votes contain every participant only once, because repeating them for every vote results in huge responses.
+  The participants are listed in `voters`, and `voter` of a vote is the position in this list (starting with 0).
+  This replaces `user` in the lists of `GET /poll/{pollId}`, `GET /poll/{pollId}/votes` and `POST /poll/{pollId}/option`.
 - Adding an option (`POST /poll/{pollId}/option`): `repetitions` was removed from the response,
   because it contained the same as `options`.
 

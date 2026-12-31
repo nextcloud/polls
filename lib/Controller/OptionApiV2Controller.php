@@ -28,7 +28,8 @@ use OCP\IRequest;
 /**
  * @psalm-api
  * @psalm-import-type PollsOption from \OCA\Polls\ResponseDefinitions
- * @psalm-import-type PollsVote from \OCA\Polls\ResponseDefinitions
+ * @psalm-import-type PollsUser from \OCA\Polls\ResponseDefinitions
+ * @psalm-import-type PollsVoteWithVoter from \OCA\Polls\ResponseDefinitions
  * @psalm-import-type PollsSimpleOption from \OCA\Polls\ResponseDefinitions
  * @psalm-import-type PollsSequence from \OCA\Polls\ResponseDefinitions
  */
@@ -65,7 +66,7 @@ class OptionApiV2Controller extends ApiV2BaseOCSController {
 	 * @param PollsSimpleOption $option The array containing the option data
 	 * @param bool $voteYes Vote yes for this option and for all generated sequence
 	 * @param PollsSequence|null $sequence Sequence of the option
-	 * @return DataResponse<Http::STATUS_CREATED, array{option: PollsOption, options: list<PollsOption>, votes: list<PollsVote>}, array{}>
+	 * @return DataResponse<Http::STATUS_CREATED, array{option: PollsOption, options: list<PollsOption>, votes: list<PollsVoteWithVoter>, voters: list<PollsUser>}, array{}>
 	 * @throws OCSBadRequestException Invalid input
 	 * @throws OCSForbiddenException Not allowed for the current user
 	 * @throws OCSNotFoundException Not found
@@ -90,7 +91,7 @@ class OptionApiV2Controller extends ApiV2BaseOCSController {
 			return [
 				'option' => $result['option']->jsonSerialize(),
 				'options' => $this->serializeList($this->optionService->list($pollId)),
-				'votes' => $this->serializeList($this->voteService->list($pollId)),
+				...$this->voteService->listWithVoters($pollId),
 			];
 		}, Http::STATUS_CREATED);
 	}

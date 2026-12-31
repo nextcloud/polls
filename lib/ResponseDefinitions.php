@@ -204,6 +204,19 @@ namespace OCA\Polls;
  *   answerSymbol: string,
  * }
  *
+ * `voter` is the position in the list of voters, which is part of the same response
+ *
+ * @psalm-type PollsVoteWithVoter = array{
+ *   id: int,
+ *   pollId: int,
+ *   optionText: string,
+ *   answer: string,
+ *   deleted: int,
+ *   optionId: ?int,
+ *   voter: int,
+ *   answerSymbol: string,
+ * }
+ *
  * @psalm-type PollsShare = array{
  *   id: int,
  *   token: string,

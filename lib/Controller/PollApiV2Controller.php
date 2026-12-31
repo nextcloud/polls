@@ -30,7 +30,8 @@ use OCP\IRequest;
  * @psalm-api
  * @psalm-import-type PollsPoll from \OCA\Polls\ResponseDefinitions
  * @psalm-import-type PollsOption from \OCA\Polls\ResponseDefinitions
- * @psalm-import-type PollsVote from \OCA\Polls\ResponseDefinitions
+ * @psalm-import-type PollsUser from \OCA\Polls\ResponseDefinitions
+ * @psalm-import-type PollsVoteWithVoter from \OCA\Polls\ResponseDefinitions
  * @psalm-import-type PollsComment from \OCA\Polls\ResponseDefinitions
  * @psalm-import-type PollsShare from \OCA\Polls\ResponseDefinitions
  */
@@ -65,7 +66,7 @@ class PollApiV2Controller extends ApiV2BaseOCSController {
 	 * Get complete poll with all related data
 	 * 200: Returns complete poll data
 	 * @param int $pollId Poll id
-	 * @return DataResponse<Http::STATUS_OK, array{poll: PollsPoll, options: list<PollsOption>, votes: list<PollsVote>, comments: list<PollsComment>, shares: list<PollsShare>, subscribed: bool}, array{}>
+	 * @return DataResponse<Http::STATUS_OK, array{poll: PollsPoll, options: list<PollsOption>, votes: list<PollsVoteWithVoter>, voters: list<PollsUser>, comments: list<PollsComment>, shares: list<PollsShare>, subscribed: bool}, array{}>
 	 * @throws OCSForbiddenException Not allowed for the current user
 	 * @throws OCSNotFoundException Not found
 	 */
@@ -77,7 +78,7 @@ class PollApiV2Controller extends ApiV2BaseOCSController {
 		return $this->response(fn () => [
 			'poll' => $this->pollService->get($pollId)->jsonSerialize(),
 			'options' => $this->serializeList($this->optionService->list($pollId)),
-			'votes' => $this->serializeList($this->voteService->list($pollId)),
+			...$this->voteService->listWithVoters($pollId),
 			'comments' => $this->serializeList($this->commentService->list($pollId)),
 			'shares' => $this->serializeList($this->shareService->list($pollId)),
 			'subscribed' => $this->subscriptionService->get($pollId),

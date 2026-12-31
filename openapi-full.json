@@ -1042,6 +1042,51 @@
                     }
                 }
             },
+            "VoteWithVoter": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "pollId",
+                    "optionText",
+                    "answer",
+                    "deleted",
+                    "optionId",
+                    "voter",
+                    "answerSymbol"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "pollId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "optionText": {
+                        "type": "string"
+                    },
+                    "answer": {
+                        "type": "string"
+                    },
+                    "deleted": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "optionId": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "voter": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "answerSymbol": {
+                        "type": "string"
+                    }
+                }
+            },
             "Watch": {
                 "type": "object",
                 "required": [
@@ -3635,7 +3680,8 @@
                                                     "required": [
                                                         "option",
                                                         "options",
-                                                        "votes"
+                                                        "votes",
+                                                        "voters"
                                                     ],
                                                     "properties": {
                                                         "option": {
@@ -3650,7 +3696,13 @@
                                                         "votes": {
                                                             "type": "array",
                                                             "items": {
-                                                                "$ref": "#/components/schemas/Vote"
+                                                                "$ref": "#/components/schemas/VoteWithVoter"
+                                                            }
+                                                        },
+                                                        "voters": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/User"
                                                             }
                                                         }
                                                     }
@@ -6004,6 +6056,7 @@
                                                         "poll",
                                                         "options",
                                                         "votes",
+                                                        "voters",
                                                         "comments",
                                                         "shares",
                                                         "subscribed"
@@ -6021,7 +6074,13 @@
                                                         "votes": {
                                                             "type": "array",
                                                             "items": {
-                                                                "$ref": "#/components/schemas/Vote"
+                                                                "$ref": "#/components/schemas/VoteWithVoter"
+                                                            }
+                                                        },
+                                                        "voters": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/User"
                                                             }
                                                         },
                                                         "comments": {
@@ -12174,7 +12233,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Returns list of votes",
+                        "description": "Returns list of votes and every voter once",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -12196,13 +12255,20 @@
                                                 "data": {
                                                     "type": "object",
                                                     "required": [
-                                                        "votes"
+                                                        "votes",
+                                                        "voters"
                                                     ],
                                                     "properties": {
                                                         "votes": {
                                                             "type": "array",
                                                             "items": {
-                                                                "$ref": "#/components/schemas/Vote"
+                                                                "$ref": "#/components/schemas/VoteWithVoter"
+                                                            }
+                                                        },
+                                                        "voters": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/User"
                                                             }
                                                         }
                                                     }
