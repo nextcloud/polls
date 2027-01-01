@@ -38,7 +38,8 @@ interface Props {
 const computedIsGuest = computed(() => route.meta.publicVotePage || user.isNoUser !== false)
 
 const avatarUserId = computed(() => {
-	if (virtualUserType || user.isNoUser) {
+	// The ids of users are hidden on public pages
+	if (virtualUserType || computedIsGuest.value) {
 		return user.displayName
 	}
 	return user.id
