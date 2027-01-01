@@ -11,7 +11,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # Required to push to the wiki
+  contents: write
 
 jobs:
   sync:
@@ -21,9 +22,9 @@ jobs:
 
       - name: Push docs to Wiki
         env:
-          WIKI_PAT: ${{ secrets.WIKI_PAT }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git clone https://x-access-token:${WIKI_PAT}@github.com/nextcloud/polls.wiki.git wiki
+          git clone https://x-access-token:${GITHUB_TOKEN}@github.com/nextcloud/polls.wiki.git wiki
           cp docs/*.md wiki/
           cd wiki
           git config user.name "github-actions[bot]"
