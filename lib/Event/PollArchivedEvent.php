@@ -18,18 +18,7 @@ class PollArchivedEvent extends PollEvent {
 		$this->eventId = self::ARCHIVE;
 	}
 
-	public function getNotification(): array {
-		if ($this->getActor() === $this->getPollOwner()) {
-			return [];
-		}
-
-		return [
-			'msgId' => Notifier::NOTIFY_POLL_ARCHIVED_BY_OTHER,
-			'objectType' => 'poll',
-			'objectValue' => $this->getPollId(),
-			'recipient' => $this->getPollOwner(),
-			'actor' => $this->getActor(),
-			'pollTitle' => $this->getPollTitle(),
-		];
+	public function getNotifications(): array {
+		return $this->createNotifications(Notifier::NOTIFY_POLL_ARCHIVED_BY_OTHER, $this->getPollOwner());
 	}
 }

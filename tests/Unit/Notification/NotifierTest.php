@@ -100,6 +100,26 @@ class NotifierTest extends UnitTestCase {
 		$this->assertSame('Someone invited you to a poll', $notification->getParsedSubject());
 	}
 
+	public function testRestoredPollNotification(): void {
+		$notification = $this->notifier->prepare($this->notification(Notifier::NOTIFY_POLL_RESTORED_BY_OTHER, [
+			'actor' => 'admin',
+			'pollTitle' => 'Notified poll',
+		]), 'en');
+
+		$this->assertStringContainsString('restored your poll', $notification->getParsedSubject());
+		$this->assertStringContainsString('Notified poll', $notification->getRichSubject());
+	}
+
+	public function testReceivedPollNotification(): void {
+		$notification = $this->notifier->prepare($this->notification(Notifier::NOTIFY_POLL_RECEIVED, [
+			'actor' => 'admin',
+			'pollTitle' => 'Notified poll',
+		]), 'en');
+
+		$this->assertStringContainsString('made you the owner of a poll', $notification->getParsedSubject());
+		$this->assertStringContainsString('Notified poll', $notification->getRichSubject());
+	}
+
 	public function testDeletedPollNotificationWorksWithoutPoll(): void {
 		$notification = $this->notification(Notifier::NOTIFY_POLL_DELETED_BY_OTHER, [
 			'actor' => 'admin',

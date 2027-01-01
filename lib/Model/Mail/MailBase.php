@@ -211,7 +211,7 @@ abstract class MailBase {
 		return Container::findShare($this->poll->getId(), $this->recipient->getId())->getURL();
 	}
 
-	private function getPoll(int $pollId) : Poll {
+	protected function getPoll(int $pollId) : Poll {
 		return Container::getPoll($pollId);
 	}
 

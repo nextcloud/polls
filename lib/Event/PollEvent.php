@@ -29,4 +29,27 @@ abstract class PollEvent extends BaseEvent {
 		parent::__construct($poll);
 		$this->activityObjectType = 'poll';
 	}
+
+	/**
+	 * Notify somebody about the action of somebody else
+	 *
+	 * @param string $messageId One of the Notifier::NOTIFY_* constants
+	 * @param array<string, string> $parameters Additional parameters
+	 * @return list<array<string, string|int>> Empty, if the recipient is the actor
+	 */
+	protected function createNotifications(string $messageId, string $recipient, array $parameters = []): array {
+		if ($recipient === $this->getActor()) {
+			return [];
+		}
+
+		return [[
+			'msgId' => $messageId,
+			'objectType' => 'poll',
+			'objectValue' => $this->getPollId(),
+			'recipient' => $recipient,
+			'actor' => $this->getActor(),
+			'pollTitle' => $this->getPollTitle(),
+			...$parameters,
+		]];
+	}
 }

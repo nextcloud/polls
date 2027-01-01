@@ -26,6 +26,8 @@ use Psr\Log\LoggerInterface;
 class Notifier implements INotifier {
 	public const NOTIFY_POLL_DELETED_BY_OTHER = 'deletePollByOther';
 	public const NOTIFY_POLL_ARCHIVED_BY_OTHER = 'softDeletePollByOther';
+	public const NOTIFY_POLL_RESTORED_BY_OTHER = 'restorePollByOther';
+	public const NOTIFY_POLL_RECEIVED = 'pollReceived';
 	public const NOTIFY_POLL_TAKEOVER = 'takeOverPoll';
 	public const NOTIFY_POLL_CHANGED_OWNER = 'PollChangedOwner';
 	public const NOTIFY_INVITATION = 'invitation';
@@ -182,6 +184,14 @@ class Notifier implements INotifier {
 			self::NOTIFY_POLL_ARCHIVED_BY_OTHER => [
 				self::SUBJECT_PARSED => $l->t('%s archived your poll', $actorName),
 				self::SUBJECT_RICH => $l->t('{actor} archived your poll "%s".', $pollTitle),
+			],
+			self::NOTIFY_POLL_RESTORED_BY_OTHER => [
+				self::SUBJECT_PARSED => $l->t('%s restored your poll', $actorName),
+				self::SUBJECT_RICH => $l->t('{actor} restored your poll "%s".', $pollTitle),
+			],
+			self::NOTIFY_POLL_RECEIVED => [
+				self::SUBJECT_PARSED => $l->t('%s made you the owner of a poll', $actorName),
+				self::SUBJECT_RICH => $l->t('{actor} made you the owner of the poll "%s".', $pollTitle),
 			],
 			// Unknown subject => Unknown notification => throw
 			default => throw new UnknownNotificationException(),

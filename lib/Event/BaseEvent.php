@@ -84,7 +84,12 @@ abstract class BaseEvent extends Event {
 		return '';
 	}
 
-	public function getNotification(): array {
+	/**
+	 * Notifications, which are sent independent of the activity settings
+	 *
+	 * @return list<array<string, string|int>>
+	 */
+	public function getNotifications(): array {
 		return [];
 	}
 
