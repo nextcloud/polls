@@ -38,6 +38,12 @@
     "The poll has been reopened." : "Опрос снова открыт.",
     "A voting option has been unconfirmed." : "Подтверждение варианта в опросе отменено.",
     "%s has left a comment." : "%s оставил(а) комментарий.",
+    "Your personal link to the poll \"%s\"" : "Ваша личная ссылка на опрос «%s»",
+    "This email is sent to you, because the personal link to this poll was requested for your email address. If you did not request it, you can ignore this email." : "Вы получили это письмо, потому что для вашего адреса эл. почты запросили личную ссылку на этот опрос. Если вы её не запрашивали, просто не обращайте на письмо внимания.",
+    "Here is your personal link to the poll \"{title}\". Use it to return to the poll and to change your answers, on any device." : "Ваша личная ссылка на опрос «{title}». По ней можно вернуться к опросу и изменить ответы с любого устройства.",
+    "Your participation in the poll \"%s\"" : "Ваше участие в опросе «%s»",
+    "This email is sent to you, because your email address was entered when registering for this poll. Your name and your email address are recorded in this poll. If you want to get removed from this poll, contact the site administrator or the initiator of this poll." : "Вы получили это письмо, потому что ваш адрес эл. почты указали при регистрации в этом опросе. Ваше имя и адрес эл. почты сохранены в опросе. Чтобы их удалили, обратитесь к администратору сайта или к создателю опроса.",
+    "You are taking part in the poll \"{title}\" by {owner}. Use your personal link to return to the poll and to change your answers, on any device." : "Вы участвуете в опросе «{title}» (автор: {owner}). По личной ссылке можно вернуться к опросу и изменить ответы с любого устройства.",
     "Reminder for poll \"%s\"" : "Напоминание для опроса «%s»",
     "Check your votes" : "Проверьте свои голоса",
     "The first poll option is away less than {leftPeriod} hours ({dateTime}, {timezone})." : "До первого варианта опроса осталось менее {leftPeriod} ч ({dateTime}, {timezone}).",
@@ -671,6 +677,8 @@
     "Poll timezone: ({timezone})" : "Часовой пояс опроса: ({timezone})",
     "Email address deleted." : "Адрес электронной почты удалён.",
     "Error deleting email address {emailAddress}" : "Не удалось удалить адрес эл. почты {emailAddress}",
+    "Your personal link was sent to {emailAddress}" : "Личная ссылка отправлена на {emailAddress}",
+    "Your personal link could not be sent to {emailAddress}" : "Не удалось отправить личную ссылку на {emailAddress}",
     "Your votes are reset" : "Ваши голоса сброшены",
     "Error while resetting votes" : "Ошибка при сбросе голосов",
     "Edit email address" : "Изменить адрес эл. почты",
@@ -806,6 +814,7 @@
     "My archived polls" : "Мой архив опросов",
     "Your archived polls are only accessible to you." : "Архив опросов доступен только вам.",
     "Administration" : "Администрирование",
-    "Administrative access" : "Административный доступ"
+    "Administrative access" : "Административный доступ",
+    "You can delete, archive, transfer and take over polls in this list, even if you do not have access to them." : "В этом списке можно удалять, архивировать и передавать опросы, а также становиться их владельцем, даже если у вас нет к ним доступа."
 },"pluralForm" :"nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);"
 }

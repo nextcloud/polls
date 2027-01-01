@@ -165,6 +165,7 @@ OC.L10N.register(
     "Add some!" : "¡Agrega algunas!",
     "Unknown error" : "Error desconocido",
     "Maybe" : "Tal vez",
+    "Loading …" : "Cargando …",
     "Previous day" : "Día anterior",
     "Next day" : "Día siguiente",
     "Add" : "Agregar",

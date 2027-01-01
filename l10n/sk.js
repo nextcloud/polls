@@ -40,6 +40,12 @@ OC.L10N.register(
     "The poll has been reopened." : "Anketa bola znova otvorená.",
     "A voting option has been unconfirmed." : "Potvrdenie možnosti v hlasovaní bolo zrušené.",
     "%s has left a comment." : "%s zanechal komentár.",
+    "Your personal link to the poll \"%s\"" : "Váš osobný odkaz na anketu „%s“",
+    "This email is sent to you, because the personal link to this poll was requested for your email address. If you did not request it, you can ignore this email." : "Tento e-mail vám bol odoslaný, pretože o osobný odkaz na túto anketu bolo požiadané s použitím vašej e-mailovej adresy. Ak ste oň nepožiadali, môžete tento e-mail ignorovať.",
+    "Here is your personal link to the poll \"{title}\". Use it to return to the poll and to change your answers, on any device." : "Tu je váš osobný odkaz na anketu „{title}“. Použite ho na návrat k ankete a zmenu svojich odpovedí na akomkoľvek zariadení.",
+    "Your participation in the poll \"%s\"" : "Vaša účasť v ankete „%s“",
+    "This email is sent to you, because your email address was entered when registering for this poll. Your name and your email address are recorded in this poll. If you want to get removed from this poll, contact the site administrator or the initiator of this poll." : "Tento e-mail vám bol odoslaný, pretože pri registrácii do tejto ankety bola zadaná vaša e-mailová adresa. Vaše meno a e-mailová adresa sa zaznamenávajú v tejto ankete. Ak chcete z ankety odstrániť svoje údaje, obráťte sa na správcu stránky alebo iniciátora ankety.",
+    "You are taking part in the poll \"{title}\" by {owner}. Use your personal link to return to the poll and to change your answers, on any device." : "Zúčastňujete sa ankety „{title}“ od používateľa {owner}. Použite svoj osobný odkaz na návrat k ankete a zmenu svojich odpovedí na akomkoľvek zariadení.",
     "Reminder for poll \"%s\"" : "Pripomienka pre anketu „%s“",
     "Check your votes" : "Skontrolovať vaše hlasy",
     "The first poll option is away less than {leftPeriod} hours ({dateTime}, {timezone})." : "Prvá možnosť ankety nastane o menej ako {leftPeriod} hodín ({dateTime}, {timezone}).",
@@ -673,6 +679,8 @@ OC.L10N.register(
     "Poll timezone: ({timezone})" : "Časové pásmo ankety: ({timezone})",
     "Email address deleted." : "E-mailová adresa bola vymazaná.",
     "Error deleting email address {emailAddress}" : "Chyba pri odstraňovaní e-mail adresy {emailAddress}",
+    "Your personal link was sent to {emailAddress}" : "Váš osobný odkaz bol odoslaný na adresu {emailAddress}.",
+    "Your personal link could not be sent to {emailAddress}" : "Váš osobný odkaz sa nepodarilo odoslať na adresu {emailAddress}.",
     "Your votes are reset" : "Vaše hlasy boli vynulované",
     "Error while resetting votes" : "Chyba počas resetovania hlasov",
     "Edit email address" : "Upraviť e-mailovú adresu",
@@ -808,6 +816,7 @@ OC.L10N.register(
     "My archived polls" : "Moje archivované ankety",
     "Your archived polls are only accessible to you." : "Vaše archivované ankety sú prístupné iba vám.",
     "Administration" : "Administrácia",
-    "Administrative access" : "Správcovský prístup"
+    "Administrative access" : "Správcovský prístup",
+    "You can delete, archive, transfer and take over polls in this list, even if you do not have access to them." : "V tomto zozname môžete ankety odstraňovať, archivovať, prevádzať na iných používateľov a preberať ich správu, aj keď k nim nemáte prístup."
 },
 "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);");
