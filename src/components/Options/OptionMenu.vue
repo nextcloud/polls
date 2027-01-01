@@ -89,6 +89,7 @@ function confirmOption() {
 		<NcActionButton
 			v-if="deleteAllowed"
 			:name="deleteOrRestoreStaticText"
+			:aria-label="deleteOrRestoreStaticText"
 			closeAfterClick
 			@click="deleteRestoreOption()">
 			<template #icon>
@@ -100,6 +101,7 @@ function confirmOption() {
 		<NcActionButton
 			v-if="cloneAllowed"
 			:name="t('polls', 'Clone option')"
+			:aria-label="t('polls', 'Clone option')"
 			closeAfterClick
 			@click="cloneOptionModal()">
 			<template #icon>
@@ -131,6 +133,7 @@ function confirmOption() {
 			v-if="useSort && pollStore.permissions.edit"
 			closeAfterClick
 			:name="t('polls', 'Sort by answers of this option')"
+			:aria-label="t('polls', 'Sort by answers of this option')"
 			@click="votesStore.setSort({ optionId: option.id })">
 			<template #icon>
 				<OptionSortIcon />

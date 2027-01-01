@@ -77,7 +77,7 @@ const deletable = computed(() => comment.user.id === sessionStore.currentUser?.i
 </script>
 
 <template>
-	<div class="comment-item" :class="[{ 'current-user': isCurrentUser }, deletable]">
+	<li class="comment-item" :class="[{ 'current-user': isCurrentUser }, deletable]">
 		<UserItem
 			v-if="!preferencesStore.user.useCommentsAlternativeStyling"
 			:user="comment.user"
@@ -127,7 +127,7 @@ const deletable = computed(() => comment.user.id === sessionStore.currentUser?.i
 					@delete="deleteComment(subComment)" />
 			</div>
 		</div>
-	</div>
+	</li>
 </template>
 
 <style lang="scss">

@@ -27,7 +27,6 @@ const alternativestyle = preferencesStore.user.useCommentsAlternativeStyling
 		<CommentItem
 			v-for="comment in commentsStore.groupedComments"
 			:key="comment.id"
-			:comment="comment"
-			tag="li" />
+			:comment="comment" />
 	</TransitionGroup>
 </template>
