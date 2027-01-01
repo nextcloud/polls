@@ -96,8 +96,8 @@ class User extends UserBase {
 		return $this->getId();
 	}
 
-	public function isEnabled(): bool {
-		return $this->user->isEnabled();
+	public function getIsDisabled(): bool {
+		return !$this->user->isEnabled();
 	}
 
 	public function getDescription(): string {

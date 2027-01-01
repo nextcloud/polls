@@ -51,7 +51,7 @@ class ShareMapper extends QBMapper {
 		}
 
 		$this->joinUserVoteCount($qb, self::TABLE);
-		$this->joinAnon($qb, self::TABLE);
+		$this->joinPoll($qb, self::TABLE);
 
 		return $this->findEntities($qb);
 	}
@@ -162,7 +162,7 @@ class ShareMapper extends QBMapper {
 			$qb->andWhere($expr->eq(self::TABLE . '.deleted', $expr->literal(0, IQueryBuilder::PARAM_INT)));
 		}
 		$this->joinUserVoteCount($qb, self::TABLE);
-		$this->joinAnon($qb, self::TABLE);
+		$this->joinPoll($qb, self::TABLE);
 
 		try {
 			return $this->findEntity($qb);
@@ -187,7 +187,7 @@ class ShareMapper extends QBMapper {
 		}
 
 		$this->joinUserVoteCount($qb, self::TABLE);
-		$this->joinAnon($qb, self::TABLE);
+		$this->joinPoll($qb, self::TABLE);
 
 		try {
 			return $this->findEntity($qb);
@@ -245,17 +245,19 @@ class ShareMapper extends QBMapper {
 	}
 
 	/**
-	 * Joins anonymous setting of poll
+	 * Joins anonymous setting and owner of poll
 	 */
-	protected function joinAnon(
+	protected function joinPoll(
 		IQueryBuilder &$qb,
 		string $fromAlias,
-		string $joinAlias = 'anon',
+		string $joinAlias = 'poll',
 	): void {
 
 		$qb->selectAlias($joinAlias . '.anonymous', 'anonymizedVotes')
+			->selectAlias($joinAlias . '.owner', 'poll_owner_id')
 			->addGroupBy(
 				$joinAlias . '.anonymous',
+				$joinAlias . '.owner',
 			);
 
 		$qb->leftJoin(

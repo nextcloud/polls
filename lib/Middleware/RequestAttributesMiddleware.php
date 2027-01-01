@@ -9,6 +9,8 @@ namespace OCA\Polls\Middleware;
 
 use Exception;
 use OCA\Polls\Attributes\ShareTokenRequired;
+use OCA\Polls\Db\Share;
+use OCA\Polls\Db\UserMapper;
 use OCA\Polls\Exceptions\ShareNotFoundException;
 use OCA\Polls\UserSession;
 use OCP\AppFramework\Controller;
@@ -22,6 +24,7 @@ use OCP\AppFramework\Middleware;
 use OCP\AppFramework\OCS\OCSException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\AppFramework\OCSController;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\ISession;
 use OCP\IURLGenerator;
@@ -45,6 +48,8 @@ class RequestAttributesMiddleware extends Middleware {
 		protected UserSession $userSession,
 		protected IThrottler $throttler,
 		protected IURLGenerator $urlGenerator,
+		protected UserMapper $userMapper,
+		protected IAppConfig $appConfig,
 	) {
 	}
 
@@ -86,7 +91,7 @@ class RequestAttributesMiddleware extends Middleware {
 	 * brute force settings (auth.bruteforce.*, bruteforcesettings allow list).
 	 *
 	 * @throws MaxDelayReached if the maximum of failed attempts is reached
-	 * @throws ShareNotFoundException if the share token does not exist
+	 * @throws ShareNotFoundException if the share token does not exist or the poll owner is disabled
 	 */
 	private function protectShareToken(): void {
 		$remoteAddress = $this->request->getRemoteAddress();
@@ -98,12 +103,29 @@ class RequestAttributesMiddleware extends Middleware {
 		}
 
 		try {
-			$this->userSession->getShare();
+			$share = $this->userSession->getShare();
 		} catch (ShareNotFoundException $e) {
 			$this->throttler->registerAttempt(self::BRUTEFORCE_ACTION, $remoteAddress);
 			$this->rejectedToken = $e;
 			throw $e;
 		}
+
+		if ($this->isHiddenDisabledOwnerShare($share)) {
+			$this->rejectedToken = new ShareNotFoundException('Token ' . $share->getToken() . ' does not exist');
+			throw $this->rejectedToken;
+		}
+	}
+
+	/**
+	 * Shares of polls owned by a disabled account are hidden, following the
+	 * server's files_sharing.hide_disabled_user_shares setting
+	 */
+	private function isHiddenDisabledOwnerShare(Share $share): bool {
+		if ($this->appConfig->getValueString('files_sharing', 'hide_disabled_user_shares', 'yes') !== 'yes') {
+			return false;
+		}
+
+		return $this->userMapper->getUser((string)$share->getPollOwnerId())->getIsDisabled();
 	}
 
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {

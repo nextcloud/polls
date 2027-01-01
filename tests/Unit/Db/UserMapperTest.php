@@ -19,6 +19,8 @@ use OCA\Polls\Model\User\Ghost;
 use OCA\Polls\Model\User\User;
 use OCA\Polls\Model\UserBase;
 use OCA\Polls\Tests\Unit\UnitTestCase;
+use OCP\IGroupManager;
+use OCP\IUserManager;
 use OCP\Server;
 
 class UserMapperTest extends UnitTestCase {
@@ -85,6 +87,36 @@ class UserMapperTest extends UnitTestCase {
 		// User doesn't exist in NC, no share exists → falls back to Ghost
 		$user = $this->userMapper->getUser('nonexistent_user_xyzzy_' . bin2hex(random_bytes(4)), null);
 		$this->assertInstanceOf(Ghost::class, $user);
+	}
+
+	public function testDisabledAccountIsReported(): void {
+		$account = Server::get(IUserManager::class)->createUser('polls_disabled_owner', 'Xy12-polls-password');
+		try {
+			$this->assertFalse($this->userMapper->getUserFromUserBase('polls_disabled_owner')->getIsDisabled());
+			$account->setEnabled(false);
+			$this->assertTrue($this->userMapper->getUserFromUserBase('polls_disabled_owner')->getIsDisabled());
+		} finally {
+			$account->delete();
+		}
+	}
+
+	public function testDisabledAccountIsNoGroupMember(): void {
+		$account = Server::get(IUserManager::class)->createUser('polls_disabled_member', 'Xy12-polls-password');
+		$group = Server::get(IGroupManager::class)->createGroup('polls_disabled_group');
+		try {
+			$group->addUser($account);
+			$this->assertCount(1, (new Group('polls_disabled_group'))->getMembers());
+			$account->setEnabled(false);
+			$this->assertCount(0, (new Group('polls_disabled_group'))->getMembers());
+		} finally {
+			$group->delete();
+			$account->delete();
+		}
+	}
+
+	public function testUsersWithoutAccountAreNotDisabled(): void {
+		$this->assertFalse($this->userMapper->getUser('')->getIsDisabled());
+		$this->assertFalse((new Ghost('deleted_owner'))->getIsDisabled());
 	}
 
 	public function testGetUserReturnsShareUserWhenNotInUserBase(): void {

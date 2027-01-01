@@ -23,7 +23,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * Joined Attributes
  * @method int getAnonymized()
- * @method string getPollOwnerId()
+ * @method ?string getPollOwnerId()
  * @method string getPollShowResults()
  * @method int getPollExpire()
  * @method string getShareType()
@@ -31,7 +31,7 @@ use OCP\AppFramework\Db\Entity;
 
 abstract class EntityWithUser extends Entity {
 	protected int $anonymized = 0;
-	protected string $pollOwnerId = '';
+	protected ?string $pollOwnerId = '';
 	protected string $pollShowResults = '';
 	protected int $pollExpire = 0;
 	protected ?string $shareType = '';

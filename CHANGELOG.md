@@ -60,6 +60,7 @@ All notable changes to this project will be documented in this file.
  - Indices of Polls were reported as unexpected by `occ db:schema:check`
  - Remove an orphaned index of the shares table, which was left over from former versions
  - Require edit permission for shifting date options
+ - Public links of polls stayed accessible after disabling the account of the owner
  - The text of options could be changed via API, although somebody already voted
  - Unclear error message, if a vote was rejected by a limit, and rejected votes were still displayed
  - Votes in public polls, which were rejected by a limit, resulted in a server error
