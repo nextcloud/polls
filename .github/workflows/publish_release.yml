@@ -57,7 +57,7 @@ jobs:
 
     - name: Draft Release
       if: success()
-      uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # 3.0.6
+      uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # 3.1.1
       with:
         body: "# Changelog ${{ steps.appinfo.outputs.app-version }} \n ${{ steps.extract-release-notes.outputs.release_notes }} "
         prerelease: false
