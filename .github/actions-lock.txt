@@ -13,6 +13,6 @@ d390d57a1a0b1eb1ad51f90539a96e4c openapi.yml
 822b8e689f3140df74e7a711745cf55e phpunit-sqlite.yml
 c0309c46b2599b0b071961a28fa3e3e8 pr-feedback.yml
 dde62e8cd5c812f023244b41d2427136 psalm-matrix.yml
-3e3f2e8c60b239e731d4ebe4508aca65 release-relay.yml
+7ba4e6b584196dc093441c7a7c86d13c release-relay.yml
 5e9f2d17ce026870ff3644530d2405f6 reuse.yml
-b98678f4eb572e57fe3e06eee6196b0c sync-workflow-templates.yml
+0763e50ddc1eb00829aa73441854b6a2 sync-workflow-templates.yml
