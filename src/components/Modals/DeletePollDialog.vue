@@ -42,8 +42,8 @@ const dialogProps = {
 	buttons: [
 		{ label: t('polls', 'Cancel') },
 		{
-			label: t('polls', 'OK'),
-			variant: 'primary' as ButtonVariant,
+			label: t('polls', 'Delete poll'),
+			variant: 'error' as ButtonVariant,
 			callback: () => {
 				dialogOK()
 			},
@@ -54,8 +54,8 @@ const dialogProps = {
 
 <template>
 	<NcDialog v-model:open="model" v-bind="dialogProps">
-		<span>
+		<p>
 			{{ dialogText }}
-		</span>
+		</p>
 	</NcDialog>
 </template>
