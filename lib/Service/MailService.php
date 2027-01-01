@@ -25,6 +25,7 @@ use OCA\Polls\Model\Mail\ConfirmationMail;
 use OCA\Polls\Model\Mail\InvitationMail;
 use OCA\Polls\Model\Mail\MailBase;
 use OCA\Polls\Model\Mail\NotificationMail;
+use OCA\Polls\Model\Mail\OwnerMail;
 use OCA\Polls\Model\Mail\PersonalLinkMail;
 use OCA\Polls\Model\Mail\RegistrationMail;
 use OCA\Polls\Model\Mail\ReminderMail;
@@ -237,6 +238,27 @@ class MailService {
 		$this->sendPersonalMail(new PersonalLinkMail($share->getUserId(), $share->getPollIdOrFail(), $emailAddress), $sentResult);
 
 		return $sentResult;
+	}
+
+	/**
+	 * Inform somebody, that the own poll was deleted or has a new owner
+	 *
+	 * @param array $notification Parameters of the notification
+	 */
+	public function sendOwnerMail(array $notification): void {
+		if ($this->userMapper->getUser($notification['recipient'])->getIsNoUser()) {
+			// The account was deleted meanwhile
+			return;
+		}
+
+		$this->sendPersonalMail(new OwnerMail(
+			$notification['recipient'],
+			$notification['objectValue'],
+			$notification['msgId'],
+			$notification['pollTitle'],
+			$notification['actor'],
+			$notification['newOwner'] ?? '',
+		), new SentResult());
 	}
 
 	private function setInvitationSent(Share $share): void {

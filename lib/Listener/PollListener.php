@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace OCA\Polls\Listener;
 
 use OCA\Polls\AuditLog\Operation;
+use OCA\Polls\Cron\OwnerMailJob;
 use OCA\Polls\Db\Watch;
 use OCA\Polls\Event\PollArchivedEvent;
 use OCA\Polls\Event\PollAutoDeletedEvent;
@@ -17,6 +18,7 @@ use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\PollOwnerChangeEvent;
 use OCA\Polls\Event\PollRestoredEvent;
 use OCA\Polls\Exceptions\InvalidClassException;
+use OCA\Polls\Model\Mail\OwnerMail;
 use OCP\EventDispatcher\Event;
 
 class PollListener extends BaseListener {
@@ -29,11 +31,14 @@ class PollListener extends BaseListener {
 
 	public function handle(Event $event) : void {
 		if ($event instanceof PollDeletedEvent || $event instanceof PollAutoDeletedEvent) {
-			// The poll is already gone. Log, activity and watch entries
+			// The poll is already gone. Log, watch and regular activity entries
 			// reference the poll and can't be written anymore
 			$this->event = $event;
 			$this->addAudit();
 			$this->createNotification();
+			if ($event instanceof PollAutoDeletedEvent && $event->getReason() === PollAutoDeletedEvent::REASON_RETENTION) {
+				$this->activityService->addAutoDeletedActivity($event);
+			}
 			return;
 		}
 		parent::handle($event);
@@ -83,8 +88,13 @@ class PollListener extends BaseListener {
 		if (!($this->event instanceof PollEvent)) {
 			return;
 		}
-		if (!empty($this->event->getNotification())) {
-			$this->notificationService->createNotification($this->event->getNotification());
+		foreach ($this->event->getNotifications() as $notification) {
+			$this->notificationService->createNotification($notification);
+
+			// Losing a poll is too important to rely on notifications only
+			if (in_array($notification['msgId'], OwnerMail::MESSAGE_IDS, true)) {
+				$this->jobList->add(OwnerMailJob::class, $notification);
+			}
 		}
 	}
 }

@@ -28,15 +28,18 @@ class PollOwnerChangeEvent extends PollEvent {
 		return $this->newOwner;
 	}
 
-	public function getNotification(): array {
+	public function getNotifications(): array {
+		if ($this->oldOwner === $this->newOwner) {
+			return [];
+		}
+
+		$messageId = $this->newOwner === $this->getActor()
+			? Notifier::NOTIFY_POLL_TAKEOVER
+			: Notifier::NOTIFY_POLL_CHANGED_OWNER;
+
 		return [
-			'msgId' => Notifier::NOTIFY_POLL_CHANGED_OWNER,
-			'objectType' => 'poll',
-			'objectValue' => $this->getPollId(),
-			'recipient' => $this->oldOwner,
-			'newOwner' => $this->newOwner,
-			'actor' => $this->getActor(),
-			'pollTitle' => $this->getPollTitle(),
+			...$this->createNotifications($messageId, $this->oldOwner, ['newOwner' => $this->newOwner]),
+			...$this->createNotifications(Notifier::NOTIFY_POLL_RECEIVED, $this->newOwner),
 		];
 	}
 }

@@ -10,12 +10,14 @@ namespace OCA\Polls\Tests\Unit\Settings;
 
 use OCA\Polls\Event\CommentEvent;
 use OCA\Polls\Event\OptionEvent;
+use OCA\Polls\Event\PollAutoDeletedEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\ShareEvent;
 use OCA\Polls\Event\VoteEvent;
 use OCA\Polls\Filter\ActivityFilter;
 use OCA\Polls\Model\Settings\AppSettings;
 use OCA\Polls\Service\ActivityService;
+use OCA\Polls\Settings\Activity\AutoDeletedSetting;
 use OCA\Polls\Settings\Activity\InvitationSetting;
 use OCA\Polls\Settings\Activity\VoteSetting;
 use OCP\Activity\IManager;
@@ -81,6 +83,23 @@ class ActivitySettingsTest extends TestCase {
 		$this->assertTrue($setting->isDefaultEnabledMail());
 		$this->assertTrue($setting->canChangeNotification());
 		$this->assertTrue($setting->isDefaultEnabledNotification());
+	}
+
+	public function testAutomaticDeletionCanAlwaysBeChosen(): void {
+		$this->assertInstanceOf(
+			AutoDeletedSetting::class,
+			Server::get(IManager::class)->getSettingById(PollAutoDeletedEvent::ACTIVITY_TYPE),
+		);
+		$this->assertContains(PollAutoDeletedEvent::ACTIVITY_TYPE, Server::get(ActivityFilter::class)->filterTypes([]));
+
+		$appSettings = $this->createMock(AppSettings::class);
+		$appSettings->method('getUseActivity')->willReturn(false);
+		$setting = new AutoDeletedSetting($this->createMock(IL10N::class), $appSettings);
+
+		$this->assertTrue($setting->canChangeMail());
+		$this->assertTrue($setting->isDefaultEnabledMail());
+		$this->assertTrue($setting->canChangeNotification());
+		$this->assertFalse($setting->isDefaultEnabledNotification());
 	}
 
 	public function testSettingsDependOnActivityUsage(): void {
