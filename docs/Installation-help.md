@@ -14,13 +14,13 @@ To fix this follow these steps:
 * call `occ app:disable polls`
 * call `occ maintenance:mode --off`
 * call `occ app:enable polls`
-After that the site should be up again and Polls updated to the latest version. If this actions lead to no success end the site ended in maintenance mode again, keep polls disabled and turn off the maintenance mode. Please report that issue [here](https://github.com/nextcloud/polls/issues).
+After that the site should be up again and Polls updated to the latest version. If these actions lead to no success and the site ended in maintenance mode again, keep polls disabled and turn off the maintenance mode. Please report that issue [here](https://github.com/nextcloud/polls/issues).
 
 ## Polls stays disabled
 If Polls just did not get enabled and the update terminated with an error message, try to enable it again.
 After that Polls should be updated to the latest version. If Polls resumed back to disabled state again, keep polls disabled and please report that issue [here](https://github.com/nextcloud/polls/issues).
 
-**This should be no issue anymore since v8.3, because Polls uses versions for schema definitions wich force the updater to use the new/changed classes.**
+**This should be no issue anymore since v8.3, because Polls uses versions for schema definitions which force the updater to use the new/changed classes.**
 
 # Installation variants
 ## Install via Git
@@ -36,7 +36,7 @@ git clone https://github.com/nextcloud/polls.git
 * Install dev environment with `make setup-dev`
 
 ## Install via Appstore
-Got to your apps page (https://nc.foo.com/settings/apps) and search for Polls. Just enable or install the app with the button.
+Go to your apps page (https://nc.foo.com/settings/apps) and search for Polls. Just enable or install the app with the button.
 
 ## Install via occ
 Call `occ app:install polls` or `occ app:enable polls`
@@ -82,4 +82,4 @@ Call `occ polls:db:purge` to remove Polls completely.
 * removes all Polls related migration records
 * removes all Polls related app config records (this also disables Polls)
 
-This does not remove Polls' files (call `occ app:remove polls` to remove it complete afterwards) but it resets Polls into an 'uninstalled' state. Enabling the app afterwards is equivalent to a first time install and runs all migration classes and the `install` repair steps.
+This does not remove Polls' files (call `occ app:remove polls` to remove it completely afterwards) but it resets Polls into an 'uninstalled' state. Enabling the app afterwards is equivalent to a first time install and runs all migration classes and the `install` repair steps.
