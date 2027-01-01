@@ -89,7 +89,7 @@ const dialogProps = computed(() => ({
 	buttons: [
 		{ label: t('polls', 'Cancel') },
 		{
-			label: t('polls', 'OK'),
+			label: t('polls', 'Transfer poll'),
 			variant: 'primary' as ButtonVariant,
 			disabled: !newUser.value,
 			callback: () => {
@@ -104,12 +104,20 @@ const dialogProps = computed(() => ({
 	<NcDialog v-model:open="model" v-bind="dialogProps">
 		<UserSearch
 			v-model="newUser"
+			class="new-owner"
 			:searchTypes="[0]"
 			:inputLabel="t('polls', 'Select the user to transfer the ownership to')"
 			closeOnSelect
 			@userSelected="(user: UserSearchResult) => (newUser = user)" />
-		<span>
+		<p>
 			{{ dialogText }}
-		</span>
+		</p>
 	</NcDialog>
 </template>
+
+<style lang="scss" scoped>
+.new-owner {
+	width: 100%;
+	margin-block: 8px;
+}
+</style>

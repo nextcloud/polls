@@ -29,6 +29,7 @@ All notable changes to this project will be documented in this file.
  - Deleted groups were not removed from the app settings, remaining ones are removed after updating
  - Saving a single app setting overwrote changes of other admins
  - Emptying number and date inputs broke dialogs or saved wrong values
+ - Dialogs for deleting and transferring polls had misplaced texts and unclear buttons
  - Votes got lost, if the dates of a poll were shifted by somebody in another time zone
  - Shifting dates failed, if a date was deleted shortly before
  - Adding a date from another time zone could create duplicates and did not bring back the votes of a deleted date
