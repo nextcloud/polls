@@ -11,6 +11,7 @@ namespace OCA\Polls\Filter;
 use OCA\Polls\AppInfo\Application;
 use OCA\Polls\Event\CommentEvent;
 use OCA\Polls\Event\OptionEvent;
+use OCA\Polls\Event\PollAutoDeletedEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\ShareEvent;
 use OCA\Polls\Event\VoteEvent;
@@ -29,6 +30,7 @@ class ActivityFilter implements \OCP\Activity\IFilter {
 		VoteEvent::ACTIVITY_TYPE,
 		CommentEvent::ACTIVITY_TYPE,
 		ShareEvent::ACTIVITY_TYPE,
+		PollAutoDeletedEvent::ACTIVITY_TYPE,
 		// Types of activities created by former versions
 		ShareEvent::ADD,
 		ShareEvent::ADD_PUBLIC,

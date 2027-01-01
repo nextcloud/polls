@@ -31,11 +31,14 @@ class PollListener extends BaseListener {
 
 	public function handle(Event $event) : void {
 		if ($event instanceof PollDeletedEvent || $event instanceof PollAutoDeletedEvent) {
-			// The poll is already gone. Log, activity and watch entries
+			// The poll is already gone. Log, watch and regular activity entries
 			// reference the poll and can't be written anymore
 			$this->event = $event;
 			$this->addAudit();
 			$this->createNotification();
+			if ($event instanceof PollAutoDeletedEvent && $event->getReason() === PollAutoDeletedEvent::REASON_RETENTION) {
+				$this->activityService->addAutoDeletedActivity($event);
+			}
 			return;
 		}
 		parent::handle($event);

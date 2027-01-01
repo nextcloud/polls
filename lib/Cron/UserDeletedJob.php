@@ -68,8 +68,8 @@ class UserDeletedJob extends QueuedJob {
 
 		$this->pollMapper->deleteByUserId(
 			$userId,
-			fn (int $pollId, string $owner) => $this->eventDispatcher->dispatchTyped(
-				new PollAutoDeletedEvent($pollId, $owner, PollAutoDeletedEvent::REASON_OWNER_DELETED)
+			fn (int $pollId, string $owner, string $title) => $this->eventDispatcher->dispatchTyped(
+				new PollAutoDeletedEvent($pollId, $owner, $title, PollAutoDeletedEvent::REASON_OWNER_DELETED)
 			)
 		);
 		$this->logMapper->deleteByUserId($userId);

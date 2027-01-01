@@ -14,12 +14,17 @@ use OCP\EventDispatcher\Event;
  * A poll was permanently deleted by a background job
  */
 class PollAutoDeletedEvent extends Event {
+	// Has its own activity setting
+	public const ACTIVITY_TYPE = 'polls_auto_deleted';
+	public const AUTO_DELETE = 'poll_auto_delete';
+
 	public const REASON_RETENTION = 'retention time of archived polls expired';
 	public const REASON_OWNER_DELETED = 'account of the owner was deleted';
 
 	public function __construct(
 		private int $pollId,
 		private string $pollOwner,
+		private string $pollTitle,
 		private string $reason,
 	) {
 		parent::__construct();
@@ -31,6 +36,10 @@ class PollAutoDeletedEvent extends Event {
 
 	public function getPollOwner(): string {
 		return $this->pollOwner;
+	}
+
+	public function getPollTitle(): string {
+		return $this->pollTitle;
 	}
 
 	/**

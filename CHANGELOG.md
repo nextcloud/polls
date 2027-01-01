@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
  - Show the title and the beginning of the description in link previews of public polls, e.g. in messengers
  - Log poll actions to the admin audit log
  - Send a mail, if somebody else deletes your poll or removes you as the owner
+ - Activity setting to get informed, if your archived polls are deleted automatically
  - Notifications about getting the ownership of a poll and about restored polls
  - Version 2 of the API with proper error codes, see `docs/API.md`
 

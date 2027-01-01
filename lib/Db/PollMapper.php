@@ -162,7 +162,7 @@ class PollMapper extends QBMapper {
 	/**
 	 * Delete polls per deletion timestamp
 	 *
-	 * @param callable(int, string): void $onDeleted called with the id and the owner of every deleted poll
+	 * @param callable(int, string, string): void $onDeleted called with the id, the owner and the title of every deleted poll
 	 */
 	public function deleteArchivedPolls(int $offset, callable $onDeleted): int {
 		return $this->deleteEach(static function (IQueryBuilder $qb) use ($offset): void {
@@ -186,7 +186,7 @@ class PollMapper extends QBMapper {
 	/**
 	 * Delete polls of named owner
 	 *
-	 * @param callable(int, string): void $onDeleted called with the id and the owner of every deleted poll
+	 * @param callable(int, string, string): void $onDeleted called with the id, the owner and the title of every deleted poll
 	 */
 	public function deleteByUserId(string $userId, callable $onDeleted): void {
 		$this->deleteEach(static function (IQueryBuilder $qb) use ($userId): void {
@@ -199,7 +199,7 @@ class PollMapper extends QBMapper {
 	 * The candidates are read in chunks to limit the memory usage.
 	 *
 	 * @param callable(IQueryBuilder): void $addConditions
-	 * @param callable(int, string): void $onDeleted
+	 * @param callable(int, string, string): void $onDeleted
 	 */
 	private function deleteEach(callable $addConditions, callable $onDeleted): int {
 		$count = 0;
@@ -207,7 +207,7 @@ class PollMapper extends QBMapper {
 
 		do {
 			$select = $this->db->getQueryBuilder();
-			$select->select('id', 'owner')
+			$select->select('id', 'owner', 'title')
 				->from($this->getTableName())
 				->where($select->expr()->gt('id', $select->createNamedParameter($lastId, IQueryBuilder::PARAM_INT)))
 				->orderBy('id')
@@ -226,7 +226,7 @@ class PollMapper extends QBMapper {
 				$addConditions($delete);
 				if ($delete->executeStatement() > 0) {
 					$count++;
-					$onDeleted($lastId, (string)$row['owner']);
+					$onDeleted($lastId, (string)$row['owner'], (string)$row['title']);
 				}
 			}
 		} while (count($rows) === self::DELETE_CHUNK_SIZE);

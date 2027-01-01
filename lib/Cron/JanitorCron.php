@@ -91,8 +91,8 @@ class JanitorCron extends TimedJob {
 			if ($this->appSettings->getAutoDeleteEnabled() && $autoDeleteOffset > 0) {
 				$deleted['archived poll'] = $this->pollMapper->deleteArchivedPolls(
 					time() - ($autoDeleteOffset * 86400),
-					fn (int $pollId, string $owner) => $this->eventDispatcher->dispatchTyped(
-						new PollAutoDeletedEvent($pollId, $owner, PollAutoDeletedEvent::REASON_RETENTION)
+					fn (int $pollId, string $owner, string $title) => $this->eventDispatcher->dispatchTyped(
+						new PollAutoDeletedEvent($pollId, $owner, $title, PollAutoDeletedEvent::REASON_RETENTION)
 					)
 				);
 			}

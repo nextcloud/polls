@@ -13,9 +13,13 @@ use OCA\Polls\Cron\UserDeletedJob;
 use OCA\Polls\Db\Poll;
 use OCA\Polls\Db\PollMapper;
 use OCA\Polls\Event\PollAutoDeletedEvent;
+use OCA\Polls\Listener\PollListener;
 use OCA\Polls\Model\Settings\AppSettings;
+use OCA\Polls\Service\ActivityService;
 use OCA\Polls\Tests\Unit\AuditLog\RecordsAuditEvents;
 use OCA\Polls\Tests\Unit\UnitTestCase;
+use OCP\Activity\IEvent;
+use OCP\Activity\IManager as ActivityManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -102,6 +106,34 @@ class AutoDeletedPollsTest extends UnitTestCase {
 		$this->assertFalse($this->pollExists($first));
 		$this->assertFalse($this->pollExists($second));
 		$this->assertTrue($this->pollExists($other));
+	}
+
+	/**
+	 * The owner decides in the activity settings how to be informed
+	 */
+	public function testOwnerIsInformedAboutExpiredPollsOnly(): void {
+		$activities = [];
+		$activityManager = $this->createMock(ActivityManager::class);
+		$activityManager->method('generateEvent')->willReturnCallback(Server::get(ActivityManager::class)->generateEvent(...));
+		$activityManager->method('publish')->willReturnCallback(function (IEvent $event) use (&$activities): void {
+			$activities[] = $event;
+		});
+		$activityService = clone Server::get(ActivityService::class);
+		(new ReflectionProperty($activityService, 'activityManager'))->setValue($activityService, $activityManager);
+		$listener = clone Server::get(PollListener::class);
+		(new ReflectionProperty($listener, 'activityService'))->setValue($listener, $activityService);
+
+		$listener->handle(new PollAutoDeletedEvent(1, 'retention_owner', 'Summer party', PollAutoDeletedEvent::REASON_RETENTION));
+		$listener->handle(new PollAutoDeletedEvent(2, 'deleted_owner', 'Other party', PollAutoDeletedEvent::REASON_OWNER_DELETED));
+
+		$this->assertCount(1, $activities);
+		$this->assertSame('retention_owner', $activities[0]->getAffectedUser());
+		$this->assertSame(PollAutoDeletedEvent::ACTIVITY_TYPE, $activities[0]->getType());
+		$this->assertSame('Summer party', $activities[0]->getSubjectParameters()['pollTitle']['name']);
+		$this->assertSame(
+			'Your archived poll {pollTitle} was deleted automatically',
+			$activityService->getActivityMessage($activities[0], 'en'),
+		);
 	}
 
 	private function createPoll(string $owner, int $deleted): Poll {

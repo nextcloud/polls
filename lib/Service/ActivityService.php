@@ -13,6 +13,7 @@ use OCA\Polls\Db\Share;
 use OCA\Polls\Event\BaseEvent;
 use OCA\Polls\Event\CommentEvent;
 use OCA\Polls\Event\OptionEvent;
+use OCA\Polls\Event\PollAutoDeletedEvent;
 use OCA\Polls\Event\PollEvent;
 use OCA\Polls\Event\ShareEvent;
 use OCA\Polls\Event\VoteEvent;
@@ -71,6 +72,27 @@ class ActivityService {
 		$this->baseEvent = $baseEvent;
 		$this->createActivityEvent();
 		$this->publishActivityEvent();
+	}
+
+	/**
+	 * Inform the owner about the automatic deletion of an archived poll
+	 * The poll does not exist anymore, so the activity can't link to it
+	 */
+	public function addAutoDeletedActivity(PollAutoDeletedEvent $event): void {
+		$this->activityManager->publish($this->activityManager->generateEvent()
+			->setApp(Application::APP_ID)
+			->setType(PollAutoDeletedEvent::ACTIVITY_TYPE)
+			->setAuthor('')
+			->setAffectedUser($event->getPollOwner())
+			->setObject('poll', $event->getPollId())
+			->setSubject(PollAutoDeletedEvent::AUTO_DELETE, [
+				'pollTitle' => [
+					'type' => 'highlight',
+					'id' => (string)$event->getPollId(),
+					'name' => $event->getPollTitle(),
+				],
+			])
+			->setTimestamp(time()));
 	}
 
 	private function createActivityEvent(): void {
@@ -195,6 +217,10 @@ class ActivityService {
 				self::FIRST_PERSON_FILTERED => $this->l10n->t('You have reopened this poll'),
 				self::THIRD_PERSON_FILTERED => $this->l10n->t('{actor} has reopened this poll'),
 			],
+			PollAutoDeletedEvent::AUTO_DELETE => array_fill_keys(
+				[self::FIRST_PERSON_FULL, self::THIRD_PERSON_FULL, self::FIRST_PERSON_FILTERED, self::THIRD_PERSON_FILTERED],
+				$this->l10n->t('Your archived poll {pollTitle} was deleted automatically'),
+			),
 			PollEvent::OWNER_CHANGE => [
 				self::FIRST_PERSON_FULL => $this->l10n->t('You have changed the owner of poll {pollTitle}'),
 				self::THIRD_PERSON_FULL => $this->l10n->t('{actor} has changed the owner of poll {pollTitle}'),
