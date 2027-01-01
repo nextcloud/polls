@@ -18,6 +18,8 @@ use OCA\Polls\Event\OptionUpdatedEvent;
 use OCA\Polls\Event\PollOptionReorderedEvent;
 use OCA\Polls\Exceptions\ForbiddenException;
 use OCA\Polls\Exceptions\InsufficientAttributesException;
+use OCA\Polls\Model\Sequence;
+use OCA\Polls\Model\SequenceUnit;
 use OCA\Polls\Model\SimpleOption;
 use OCA\Polls\Service\OptionService;
 use OCA\Polls\Tests\Unit\RecordsEvents;
@@ -134,6 +136,56 @@ class OptionServiceTest extends UnitTestCase {
 		$countAfter = count($this->optionService->list($this->textPoll->getId()));
 		// array_unique in addBulk means only 1 new option added despite 2 lines
 		$this->assertSame($countBefore + 1, $countAfter);
+	}
+
+	/**
+	 * The limits apply to the automatic vote too, the options are added anyway
+	 */
+	#[DataProvider('limitProvider')]
+	public function testAutomaticVoteRespectsLimits(int $voteLimit, int $optionLimit, int $expectedVotes): void {
+		$this->datePoll->setVoteLimit($voteLimit);
+		$this->datePoll->setOptionLimit($optionLimit);
+		$this->pollMapper->update($this->datePoll);
+		$pollId = $this->datePoll->getId();
+
+		$this->optionService->addWithSequenceAndAutoVote(
+			$pollId,
+			(new SimpleOption())->setDateTime('2030-01-01T10:00:00+00:00'),
+			true,
+			new Sequence(new SequenceUnit(SequenceUnit::REPETITION_DAY), 1, 2),
+		);
+
+		$votes = array_filter(
+			Server::get(VoteMapper::class)->findByPoll($pollId),
+			fn (Vote $vote): bool => $vote->getVoteAnswer() === Vote::VOTE_YES,
+		);
+		$this->assertCount(3, $this->optionService->list($pollId));
+		$this->assertCount($expectedVotes, $votes);
+	}
+
+	/**
+	 * A deleted option gets back its votes, when it is added again
+	 */
+	public function testAutomaticVoteRespectsRestoredVotes(): void {
+		$this->textPoll->setOptionLimit(1);
+		$this->pollMapper->update($this->textPoll);
+		$voteMapper = Server::get(VoteMapper::class);
+		$vote = $this->textOption->getNewVote('otherUser');
+		$vote->setVoteAnswer(Vote::VOTE_YES);
+		$voteMapper->insert($vote);
+		$this->optionService->delete($this->textOption->getId());
+
+		$this->optionService->add($this->textPoll->getId(), (new SimpleOption())->setText('Initial option'), true);
+
+		$this->assertSame([], $voteMapper->findByPollAndUser($this->textPoll->getId(), 'admin'));
+	}
+
+	public static function limitProvider(): array {
+		return [
+			'no limit' => [0, 0, 3],
+			'votes per participant' => [2, 0, 2],
+			'votes per option' => [0, 1, 3],
+		];
 	}
 
 	// --- list ---

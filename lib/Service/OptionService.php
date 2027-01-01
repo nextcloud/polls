@@ -24,6 +24,7 @@ use OCA\Polls\Event\PollOptionReorderedEvent;
 use OCA\Polls\Exceptions\ForbiddenException;
 use OCA\Polls\Exceptions\InsufficientAttributesException;
 use OCA\Polls\Exceptions\InvalidPollTypeException;
+use OCA\Polls\Exceptions\VoteLimitExceededException;
 use OCA\Polls\Model\DateInterval;
 use OCA\Polls\Model\DateTimeImmutable;
 use OCA\Polls\Model\Sequence;
@@ -161,8 +162,12 @@ class OptionService {
 		}
 
 		if ($voteYes) {
-			// Set the vote for the new option on request
-			$this->voteService->set($newOption, Vote::VOTE_YES);
+			try {
+				// Set the vote for the new option on request
+				$this->voteService->set($newOption->getId(), Vote::VOTE_YES);
+			} catch (VoteLimitExceededException) {
+				// Keep the new option without a vote, if a limit is reached
+			}
 		}
 
 		$this->eventDispatcher->dispatchTyped(new OptionCreatedEvent($newOption));

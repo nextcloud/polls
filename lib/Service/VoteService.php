@@ -101,12 +101,9 @@ class VoteService {
 	/**
 	 * Set vote
 	 */
-	public function set(Option|int $optionOrOptionId, string $setTo): ?Vote {
-		if ($optionOrOptionId instanceof Option) {
-			$option = $optionOrOptionId;
-		} else {
-			$option = $this->optionMapper->find($optionOrOptionId);
-		}
+	public function set(int $optionId, string $setTo): ?Vote {
+		// Always load the option, since the limits depend on the current votes
+		$option = $this->optionMapper->find($optionId);
 		$poll = $this->pollMapper->get($option->getPollId())
 			->request(Poll::PERMISSION_VOTE_EDIT);
 
