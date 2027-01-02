@@ -95,6 +95,19 @@ class PollTest extends IntegrationTestCase {
 		return array_combine(array_map(static fn (array $request): string => "$request[0] $request[1]", $requests), $requests);
 	}
 
+	public function testRecipientsOfStrictlyAnonymousPollsAreNotNamed(): void {
+		$pollId = $this->createPoll();
+		$optionId = $this->createOption($pollId);
+		$this->invite($pollId, $this->participant);
+		self::assertOk($this->participant->web('PUT', '/vote', ['optionId' => $optionId, 'setTo' => 'yes']));
+		self::assertOk($this->owner->web('PUT', "/poll/$pollId", ['poll' => ['anonymous' => true]]));
+		self::assertOk($this->owner->web('PUT', "/poll/$pollId/lockAnonymous"));
+
+		$result = self::assertOk($this->owner->web('POST', "/poll/$pollId/confirmation"))['confirmations'];
+		self::assertSame([[], []], [$result['sentMails'], $result['abortedMails']]);
+		self::assertSame(1, $result['countSentMails'] + $result['countAbortedMails']);
+	}
+
 	public function testPollGroup(): void {
 		$pollId = $this->createPoll();
 		$group = self::assertOk($this->owner->web('POST', "/pollgroup/new/poll/$pollId", ['pollGroupName' => 'Group']))['pollGroup'];

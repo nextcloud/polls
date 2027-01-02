@@ -22,6 +22,14 @@ class SentResult implements \JsonSerializable {
 	/** @var list<PollsAbortedMailInfo> */
 	private array $abortedMails = [];
 
+	/**
+	 * @param bool $hideRecipients Only count the mails
+	 */
+	public function __construct(
+		private bool $hideRecipients = false,
+	) {
+	}
+
 	public function AddSentMail(UserBase $recipient): void {
 		array_push($this->sentMails, [
 			'emailAddress' => $recipient->getEmailAddress(),
@@ -40,8 +48,8 @@ class SentResult implements \JsonSerializable {
 	/** @return PollsSentResult */
 	public function jsonSerialize(): array {
 		return	[
-			'sentMails' => $this->sentMails,
-			'abortedMails' => $this->abortedMails,
+			'sentMails' => $this->hideRecipients ? [] : $this->sentMails,
+			'abortedMails' => $this->hideRecipients ? [] : $this->abortedMails,
 			'countSentMails' => count($this->sentMails),
 			'countAbortedMails' => count($this->abortedMails),
 		];

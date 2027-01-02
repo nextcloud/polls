@@ -311,12 +311,19 @@ class MailService {
 	}
 
 	/**
+	 * In strictly anonymous polls, not even the owner gets to know, who has voted
+	 */
+	private function hasSecretVoters(Poll $poll): bool {
+		return $poll->getAnonymous() < 0;
+	}
+
+	/**
 	 * Send a confirmation mail for the poll to all participants
 	 */
 	public function sendConfirmations(int $pollId): SentResult {
-		$this->pollMapper->get($pollId)
+		$poll = $this->pollMapper->get($pollId)
 			->request(Poll::PERMISSION_POLL_EDIT);
-		$sentResult = new SentResult();
+		$sentResult = new SentResult($this->hasSecretVoters($poll));
 
 		$participants = $this->userMapper->getParticipants($pollId);
 
